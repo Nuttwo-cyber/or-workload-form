@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบแบบฟอร์มห้องผ่าตัด — Work load &amp; ขออนุมัติอัตรากำลังเสริม</title>
+<meta name="theme-color" content="#1e3a8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OR Forms">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="pageStyle">@page { size: A4 landscape; margin: 7mm; }</style>
+<style>
+  :root { --ink:#111; --accent:#0f766e; --accent2:#1e3a8a; --bg:#e5eaf0; --rowh:7.5mm; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:"Sarabun", Tahoma, sans-serif; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar { position:sticky; top:0; z-index:30; display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+             padding:8px 12px; background:#fff; border-bottom:1px solid #cbd5e1; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+  .tabs { display:inline-flex; background:#e2e8f0; padding:3px; border-radius:10px; gap:3px; margin-right:4px; }
+  .tab { font:inherit; font-size:14px; font-weight:600; padding:5px 12px; border:0; border-radius:8px;
+         background:transparent; color:#334155; cursor:pointer; white-space:nowrap; }
+  .tab.active { background:var(--accent2); color:#fff; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  .btn { font:inherit; font-size:14px; padding:6px 11px; border:1px solid #cbd5e1; background:#f8fafc;
+         border-radius:8px; cursor:pointer; color:inherit; white-space:nowrap; }
+  .btn:hover { background:#eef2f7; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.blue { background:var(--accent2); border-color:var(--accent2); color:#fff; }
+  .btn.danger { color:#b91c1c; }
+  .btn.sm { font-size:12.5px; padding:3px 9px; }
+  .btn:disabled { opacity:.5; cursor:wait; }
+  select.btn { max-width:240px; }
+  .status { font-size:12px; color:#64748b; margin-left:auto; }
+  .ver { font-size:11px; color:#475569; background:#e2e8f0; padding:2px 7px; border-radius:99px; font-weight:600; }
+  body.mode-wl .only-memo { display:none !important; }
+  body.mode-memo .only-wl { display:none !important; }
+
+  /* ---------- Layout ---------- */
+  .workspace { display:flex; gap:12px; padding:14px; align-items:flex-start; }
+  .sheet-wrap { flex:1; min-width:0; display:flex; justify-content:center; }
+  .paper { background:#fff; box-shadow:0 4px 22px rgba(0,0,0,.16); flex:none; }
+  .paper-wl { width:297mm; height:210mm; padding:7mm; }
+  .paper-memo { width:210mm; min-height:297mm; padding:14mm 18mm 14mm 24mm; }
+  body.mode-wl .paper-memo { display:none; }
+  body.mode-memo .paper-wl { display:none; }
+
+  /* ---------- Form 1: Work load (A4 Landscape) ---------- */
+  .sheet { width:283mm; height:196mm; display:flex; flex-direction:column; font-size:10.5pt; line-height:1.25; }
+  .sheet input, .sheet textarea, .memo input, .memo textarea {
+    font:inherit; color:inherit; background:transparent; border:0; outline:none; padding:0 2px; margin:0; min-width:0; }
+  .sheet input:focus, .sheet textarea:focus, .memo input:focus, .memo textarea:focus { background:#fef9c3; }
+  .grid td textarea { display:block; resize:none; overflow:hidden; font-size:10pt; line-height:1.12; white-space:pre-wrap; word-break:break-word; }
+  .grid td textarea.hn-cell { white-space:pre; word-break:normal; text-align:center; line-height:1.05; }
+  .dot { border-bottom:1px dotted #000 !important; text-align:center; }
+  .title { display:flex; justify-content:center; align-items:baseline; gap:5px; font-size:12pt; height:9mm; white-space:nowrap; }
+  .frame { flex:1; min-height:0; border:1px solid #000; display:flex; flex-direction:column; }
+  .team { height:100%; padding:1.2mm 4mm 0; }
+  .team h3 { margin:0 0 .5mm; font-size:10.5pt; font-weight:400; text-align:center; }
+  .scrub { display:flex; align-items:baseline; gap:6px; margin-left:20mm; height:6.2mm; }
+  .scrub span { width:13mm; font-weight:400; }
+  .scrub input { width:62mm; text-align:left; font-weight:400; }
+  table.grid { width:100%; border-collapse:collapse; table-layout:fixed; }
+  .grid th, .grid td { border:1px solid #000; padding:0; }
+  .grid thead tr.team-row th { border-top:0; height:26mm; vertical-align:top; text-align:left; font-weight:400; }
+  .grid thead tr.col-head th { height:6.5mm; font-weight:400; font-size:10pt; text-align:center; }
+  .grid td { height:var(--rowh); vertical-align:top; }
+  .grid .cell { position:relative; width:100%; height:var(--rowh); overflow:hidden; }
+  .grid .cell > textarea, .grid .cell > .tick { position:absolute; inset:0; width:100%; height:100%; }
+  .grid tr > :first-child { border-left:0; }
+  .grid tr > :last-child { border-right:0; }
+  .grid tbody tr:last-child td { border-bottom:0; }
+  .grid .mid-sep { border-left:1.5px solid #000; }
+  .grid td.c { text-align:center; }
+  .tick { border:0; background:transparent; cursor:pointer; font:inherit; font-size:12pt; font-weight:700; padding:0; color:#000; display:flex; align-items:center; justify-content:center; }
+  .tick:hover { background:#e0f2fe; }
+  .bottom { border-top:1px solid #000; flex:1; display:flex; flex-direction:column; }
+  .totals { display:grid; grid-template-columns:1fr 1fr; height:8mm; align-items:center; }
+  .totals > div { display:flex; align-items:baseline; gap:5px; padding:0 2mm; }
+  .totals input { width:32mm; }
+  .calc-hint { font-size:8.5pt; color:#0f766e; }
+  .sign { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6mm; padding-right:30mm; }
+
+  /* ---------- Form 2: บันทึกข้อความขออนุมัติอัตรากำลังเสริม (A4 Portrait) ---------- */
+  .memo { width:100%; font-size:12.5pt; line-height:1.38; color:#000; }
+  .memo-top { position:relative; display:flex; align-items:flex-end; justify-content:center; height:15mm; margin-bottom:2mm; }
+  .garuda-box { position:absolute; left:0; bottom:0; width:15mm; height:15mm; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .garuda-box img, .garuda-box svg { max-width:15mm; max-height:15mm; object-fit:contain; }
+  .garuda-box.hidden { visibility:hidden; }
+  .memo-heading { font-size:24pt; font-weight:700; line-height:1; letter-spacing:0.3px; }
+  .memo-field { display:flex; align-items:baseline; gap:4px; margin-bottom:1mm; }
+  .memo-field .lbl { font-size:14.5pt; font-weight:700; white-space:nowrap; }
+  .memo-field .dot-in { flex:1; border-bottom:1px dotted #000 !important; text-align:left; padding:0 4px; font-size:12.5pt; }
+  .memo-to { display:flex; align-items:baseline; gap:6px; margin:3mm 0 2.5mm; }
+  .memo-to .lbl { font-weight:700; font-size:13.5pt; white-space:nowrap; }
+  .memo-to input { flex:1; font-size:12.5pt; }
+  .memo-p { margin:0 0 1.6mm; text-align:justify; }
+  .memo-indent { text-indent:18mm; }
+  .memo-chk-inline { display:inline-flex; align-items:center; justify-content:center; vertical-align:-1.5px;
+                     width:13px; height:13px; border:1px solid #000; background:#fff; margin-right:4px;
+                     font-size:11px; font-weight:700; cursor:pointer; padding:0; line-height:1; text-indent:0; }
+  .memo-chk-inline:hover, .sig-chk:hover { background:#e0f2fe; }
+  .memo-other { display:flex; align-items:flex-start; gap:5px; margin:0 0 1.6mm; padding-left:18mm; }
+  .memo-other .memo-chk-inline { margin-top:4px; margin-right:0; flex:none; }
+  .memo-other-lbl { white-space:nowrap; flex:none; }
+  .memo-other-in { flex:1; resize:none; overflow:hidden; line-height:1.38; font-size:12.5pt;
+                   border-bottom:1px dotted #000 !important; padding:0 3px; min-height:1.45em; }
+  .memo-other-in::placeholder { color:#94a3b8; font-size:11pt; }
+  .memo-other.empty-other .memo-other-lbl, .memo-other.empty-other .memo-chk-inline { opacity:.55; }
+  table.memo-table { width:100%; border-collapse:collapse; table-layout:fixed; margin:2mm 0 1.5mm; font-size:12pt; }
+  .memo-table th { border:1px solid #000; padding:1.2mm 1mm; font-weight:700; text-align:center; line-height:1.15; vertical-align:middle; }
+  .memo-table td { border-left:1px solid #000; border-right:1px solid #000; border-top:1px dotted #000; border-bottom:1px dotted #000;
+                   height:7.6mm; padding:0; vertical-align:middle; }
+  .memo-table tbody tr:first-child td { border-top:1px solid #000; }
+  .memo-table tbody tr:last-child td { border-bottom:1px solid #000; }
+  .memo-table td input { width:100%; height:100%; font-size:12pt; padding:0 3px; text-align:center; }
+  .memo-table td.left input { text-align:left; padding:0 4px; }
+  .memo-row-bar { display:flex; gap:6px; align-items:center; margin-bottom:2mm; }
+  .memo-close { margin:2.5mm 0 3mm; text-indent:18mm; }
+
+  .sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:5mm 8mm; margin-top:1.5mm; font-size:12pt; line-height:1.45; }
+  .sig-box { display:flex; flex-direction:column; align-items:center; }
+  .sig-box.top-left { padding-top:5mm; }
+  .sig-box.bot-left { padding-top:5mm; }
+  .sig-checks { display:flex; gap:14px; justify-content:center; align-items:center; margin-bottom:2.5mm; width:100%; }
+  .sig-chk-wrap { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
+  .sig-chk { width:13px; height:13px; border:1px solid #000; background:#fff; display:inline-flex;
+             align-items:center; justify-content:center; font-size:11px; font-weight:700; padding:0; cursor:pointer; }
+  .sig-line { display:flex; align-items:baseline; justify-content:center; gap:2px; width:100%; white-space:nowrap; }
+  .sig-dots { border-bottom:1px dotted #000; display:inline-block; height:1em; }
+  .sig-name-in { border-bottom:1px dotted #000 !important; width:45mm; text-align:center; font-size:12pt; }
+  .sig-pos-in { border-bottom:1px dotted #000 !important; width:45mm; text-align:center; font-size:12pt; }
+  .sig-date-in { border-bottom:1px dotted #000 !important; width:36mm; text-align:center; font-size:11.5pt; }
+
+  /* ---------- Autocomplete Dropdown ---------- */
+  #acMenu { position:fixed; z-index:999; display:none; background:#fff; border:1px solid #94a3b8; border-radius:8px;
+            box-shadow:0 8px 24px rgba(15,23,42,.2); max-height:240px; overflow-y:auto; min-width:220px; max-width:340px; font-size:13.5px; }
+  #acMenu.open { display:block; }
+  .ac-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 10px; cursor:pointer; border-bottom:1px solid #f1f5f9; }
+  .ac-item:last-child { border-bottom:0; }
+  .ac-item:hover, .ac-item.active { background:#e0f2fe; }
+  .ac-name { font-weight:600; color:#0f172a; }
+  .ac-name mark { background:#fef08a; color:inherit; padding:0 1px; border-radius:2px; }
+  .ac-pos { font-size:11.5px; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:130px; }
+  .ac-add { padding:6px 10px; font-size:12.5px; color:var(--accent); font-weight:600; cursor:pointer; background:#f0fdfa; }
+  .ac-add:hover { background:#ccfbf1; }
+
+  /* ---------- Scan panel ---------- */
+  .panel { display:none; width:380px; flex:none; background:#fff; border-radius:12px; box-shadow:0 4px 22px rgba(0,0,0,.12);
+           padding:14px; position:sticky; top:62px; max-height:calc(100vh - 80px); overflow:auto; font-size:14px; }
+  .panel.open { display:block; }
+  .panel-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .panel h4 { margin:12px 0 6px; font-size:14px; color:var(--accent2); }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .drop { margin-top:8px; border:2px dashed #94a3b8; border-radius:10px; padding:12px; text-align:center; color:#64748b; font-size:13px; }
+  .drop.over { border-color:var(--accent); background:#f0fdfa; }
+  #preview { display:none; width:100%; margin-top:8px; border-radius:8px; border:1px solid #e2e8f0; }
+  .panel label.opt { display:flex; gap:6px; align-items:flex-start; margin:4px 0; cursor:pointer; }
+  .panel input[type=password], .panel input[type=text], .panel select, .panel textarea,
+  dialog input[type=text], dialog input[type=number], dialog select, dialog textarea {
+    font:inherit; font-size:14px; width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; }
+  .panel textarea { height:200px; font-family:Consolas, "Sarabun", monospace; font-size:12px; }
+  .hint { font-size:12px; color:#64748b; margin:6px 0; }
+  #ocrStatus { font-size:13px; margin:8px 0; min-height:18px; }
+  #ocrStatus.err { color:#b91c1c; } #ocrStatus.ok { color:#15803d; }
+  .badge { font-size:11px; font-weight:400; padding:1px 8px; border-radius:99px; margin-left:4px; }
+  .badge.ok { background:#dcfce7; color:#166534; } .badge.no { background:#fee2e2; color:#991b1b; }
+
+  /* ---------- Dialogs ---------- */
+  dialog { border:0; border-radius:14px; padding:18px 20px; width:min(620px, 95vw); max-height:90vh; overflow:auto;
+           box-shadow:0 10px 40px rgba(0,0,0,.25); font-size:14px; }
+  dialog::backdrop { background:rgba(15,23,42,.45); }
+  dialog h3 { margin:0 0 10px; color:var(--accent2); }
+  dialog h4 { margin:12px 0 6px; color:#0f766e; font-size:14px; border-bottom:1px solid #e2e8f0; padding-bottom:3px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
+  .grid2 .full { grid-column:1 / -1; }
+  dialog label span { display:block; font-size:12px; color:#475569; margin-bottom:2px; }
+  .staff-list { max-height:260px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px; margin-top:8px; }
+  .staff-row { display:grid; grid-template-columns:1.3fr 1fr auto; gap:6px; align-items:center; padding:6px 10px; border-bottom:1px solid #f1f5f9; }
+  .staff-row:last-child { border-bottom:0; }
+  .staff-row.head { background:#f8fafc; font-weight:700; font-size:12.5px; color:#475569; position:sticky; top:0; }
+  .staff-empty { padding:18px; text-align:center; color:#64748b; }
+
+  @media (max-width: 1100px) {
+    .workspace { flex-direction:column; }
+    .panel { width:100%; position:static; max-height:none; }
+    .sheet-wrap { width:100%; justify-content:flex-start; overflow-x:auto; }
+  }
+
+  /* ---------- Print ---------- */
+  @media print {
+    html, body { background:#fff; }
+    .toolbar, .panel, .no-print, dialog, #acMenu { display:none !important; }
+    .workspace { display:block; padding:0; }
+    .sheet-wrap { display:block; overflow:visible; }
+    .paper { zoom:1 !important; box-shadow:none; }
+    .paper-wl { width:auto; height:auto; padding:0; }
+    .paper-memo { width:210mm; min-height:0; height:auto; padding:13mm 17mm 10mm 23mm; }
+    .memo-other.empty-other { display:none !important; }
+    .memo-other.print-blank { display:flex !important; }
+    .memo-other.print-blank .memo-other-lbl, .memo-other.print-blank .memo-chk-inline { opacity:1 !important; }
+    .sheet input:focus, .sheet textarea:focus, .memo input:focus, .memo textarea:focus { background:transparent; }
+    input::placeholder, textarea::placeholder { color:transparent; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body class="mode-wl">
+
+<div class="toolbar">
+  <div class="tabs">
+    <button class="tab active" id="tabWl">🏥 1. บันทึก Work load</button>
+    <button class="tab" id="tabMemo">📝 2. ขอเสริมเจ้าหน้าที่</button>
+  </div>
+  <select class="btn" id="recordSelect" title="เลือกบันทึกที่เคยทำไว้"></select>
+  <button class="btn" id="btnNew">➕ ใบใหม่</button>
+  <button class="btn" id="btnCopy">📄 ทำสำเนา</button>
+  <button class="btn danger" id="btnDelete">🗑 ลบ</button>
+  <button class="btn" id="btnStaff">👥 รายชื่อ (<span id="staffCount">0</span>)</button>
+  <button class="btn blue only-wl" id="btnScan">📷 อ่านจากรูปถ่าย</button>
+  <button class="btn blue only-memo" id="btnPullWl" title="ดึงวันที่ เวร และรายชื่อ scrub จากใบ Work load ปัจจุบัน">📋 ดึงชื่อจาก Work load</button>
+  <button class="btn" id="btnExport">💾 บันทึกไฟล์</button>
+  <button class="btn" id="btnImport">📂 เปิดไฟล์</button>
+  <input type="file" id="importInput" accept=".json,application/json" hidden>
+  <button class="btn" id="btnSettings">⚙ ตั้งค่า</button>
+  <button class="btn" id="btnPrintBlank">🖨 ฟอร์มเปล่า</button>
+  <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
+  <span class="status" id="status"></span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v1.4</span>
+</div>
+
+<div class="workspace">
+  <div class="sheet-wrap" id="sheetWrap">
+
+    <!-- ==================== FORM 1: Work load (A4 Landscape) ==================== -->
+    <div class="paper paper-wl" id="paperWl">
+      <div class="sheet" id="sheet">
+        <div class="title">
+          <span id="lblTitle"></span>
+          <input class="dot" style="width:38mm" data-f="header.work">
+          <span>ประจำวันที่</span><input class="dot" style="width:11mm" data-f="header.day">
+          <span>เดือน</span><input class="dot" style="width:27mm" data-f="header.month">
+          <span>พ.ศ.</span><input class="dot" style="width:15mm" data-f="header.year">
+          <span>เวร</span><input class="dot" style="width:16mm" data-f="header.shift">
+        </div>
+        <div class="frame">
+          <div id="halves"></div>
+          <div class="bottom">
+            <div class="totals">
+              <div><span class="lblTotal"></span><input class="dot" data-f="team1.total"><span>บาท</span><span class="calc-hint no-print" id="hint-team1"></span></div>
+              <div><span class="lblTotal"></span><input class="dot" data-f="team2.total"><span>บาท</span><span class="calc-hint no-print" id="hint-team2"></span></div>
+            </div>
+            <div class="sign">
+              <div>...............................................</div>
+              <div id="lblSigner"></div>
+              <div id="lblSignerTitle"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== FORM 2: บันทึกข้อความขออนุมัติอัตรากำลังเสริม (A4 Portrait) ==================== -->
+    <div class="paper paper-memo" id="paperMemo">
+      <div class="memo" id="memoSheet">
+        <div class="memo-top">
+          <div class="garuda-box" id="garudaBox" title="เปลี่ยนหรือซ่อนรูปตราครุฑได้ที่ปุ่ม ⚙ ตั้งค่า"></div>
+          <div class="memo-heading">บันทึกข้อความ</div>
+        </div>
+
+        <div class="memo-field">
+          <span class="lbl">ส่วนราชการ</span>
+          <input class="dot-in" data-m="org">
+        </div>
+        <div class="memo-field">
+          <span class="lbl">ที่</span>
+          <input class="dot-in" style="flex:0.82" data-m="docNo">
+          <span class="lbl" style="margin-left:6px">วันที่</span>
+          <input class="dot-in" style="flex:1" data-m="date">
+        </div>
+        <div class="memo-field">
+          <span class="lbl">เรื่อง</span>
+          <input class="dot-in" data-m="subject">
+        </div>
+
+        <div class="memo-to">
+          <span class="lbl">เรียน</span>
+          <input data-m="to">
+        </div>
+
+        <p class="memo-p memo-indent">ด้วยงานห้องผ่าตัด กลุ่มการพยาบาล มีความจำเป็นต้องจัดอัตรากำลังเสริม เนื่องจาก</p>
+
+        <p class="memo-p memo-indent">
+          <button type="button" class="memo-chk-inline" data-m-chk="reason1" aria-label="เหตุผลข้อ 1"></button>๑. กรณีทีมเวรกำลังผ่าตัดอยู่ แล้วมีแพทย์จำเป็นต้องการเปิดผ่าตัดอีก ๑ ทีม เพิ่มเติมจากทีมปกติตามแต่ละเวรที่มีอัตรากำลังปฏิบัติงานนั้น (อัตรากำลังปกติเวรบ่าย Scrub ๖ คน ผู้ช่วยเหลือคนไข้ ๒ คน และคนงาน ๒ คน/เวรเช้าวันหยุด Scrub ๓ คน ผู้ช่วยเหลือคนไข้ ๑ คน คนงาน ๑ คน) หัวหน้าเวรประสานงานกับแพทย์เจ้าของไข้ก่อนว่าสามารถรอได้หรือไม่ ถ้ารอไม่ได้ ให้ตามทีมเพิ่มอีก ๑ ทีม (Scrub nurse = 3 คน,ผู้ช่วยเหลือคนไข้ 1 คน หรือคนงาน 1 คน หากมีการใช้อุปกรณ์ในการสนับสนุนการผ่าตัดเพิ่ม เช่น การใช้ Fluoroscope)
+        </p>
+
+        <p class="memo-p memo-indent">
+          <button type="button" class="memo-chk-inline" data-m-chk="reason2" aria-label="เหตุผลข้อ 2"></button>๒. กรณี เวรดึกมี Case ผ่าตัดใหญ่ หรือมี Case Exploration laparotomy ที่มีภาวะแทรกซ้อน เช่น Rupture Small Bowel/Multiple Fracture ที่มีการผ่าตัดยุ่งยาก ซับซ้อนให้ขอเสริมพยาบาล Scrub nurse เพิ่มจำนวน ๑ คน
+        </p>
+
+        <div class="memo-other empty-other" id="memoOtherBox">
+          <button type="button" class="memo-chk-inline" data-m-chk="reason3" aria-label="เหตุผลข้อ 3 อื่นๆ"></button>
+          <span class="memo-other-lbl">๓. อื่นๆ</span>
+          <textarea rows="1" class="memo-other-in" data-m="reason3Text" placeholder="คลิกพิมพ์เหตุผลอื่นที่ขออัตรากำลังเสริมเพิ่มเติม (ถ้าไม่พิมพ์จะซ่อนตอนพิมพ์)"></textarea>
+        </div>
+
+        <p class="memo-p memo-indent">ในการนี้ กลุ่มงานการพยาบาลผู้ป่วยห้องผ่าตัด จึงขอความเห็นชอบและอนุมัติให้ดำเนินการจัดอัตรากำลัง ดังนี้</p>
+
+        <table class="memo-table">
+          <colgroup>
+            <col style="width:13%">
+            <col style="width:8%">
+            <col style="width:15%">
+            <col style="width:33%">
+            <col style="width:21%">
+            <col style="width:10%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>วันที่</th>
+              <th>เวร</th>
+              <th>เวลา</th>
+              <th>ชื่อ-สกุล</th>
+              <th>ตำแหน่ง</th>
+              <th>จำนวน<br>OT</th>
+            </tr>
+          </thead>
+          <tbody id="memoRows"></tbody>
+        </table>
+
+        <div class="memo-row-bar no-print">
+          <button type="button" class="btn sm" id="btnMemoAddRow">➕ เพิ่มแถว</button>
+          <button type="button" class="btn sm" id="btnMemoDelRow">➖ ลบแถวสุดท้าย</button>
+          <span class="hint" style="margin:0">💡 พิมพ์ชื่อนำเพียง 1–2 ตัวอักษรในช่อง "ชื่อ-สกุล" เพื่อเลือกจากรายชื่อที่จำไว้ (จำชื่อ+ตำแหน่งให้อัตโนมัติทุกครั้งที่เพิ่ม)</span>
+        </div>
+
+        <p class="memo-close">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติ</p>
+
+        <div class="sig-grid">
+          <!-- ซ้ายบน: ผู้เสนอ -->
+          <div class="sig-box top-left">
+            <div class="sig-line"><span>(ลงชื่อ)</span><span class="sig-dots" style="width:36mm"></span><span>ผู้เสนอ</span></div>
+            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig1.name" data-staff="1"><span>)</span></div>
+            <div>หัวหน้าเวรพยาบาลงานห้องผ่าตัด</div>
+            <div class="sig-line"><input class="sig-date-in" data-m="sig1.date" placeholder="......../................/........"></div>
+          </div>
+
+          <!-- ขวาบน: เห็นควรอนุมัติ -->
+          <div class="sig-box">
+            <div class="sig-checks">
+              <span class="sig-chk-wrap" data-m-radio="sig2.decision:approve"><button type="button" class="sig-chk"></button><span>เห็นควรอนุมัติ</span></span>
+              <span class="sig-chk-wrap" data-m-radio="sig2.decision:reject"><button type="button" class="sig-chk"></button><span>เห็นควรไม่อนุมัติ</span></span>
+            </div>
+            <div class="sig-line"><span>(ลงชื่อ)</span><span class="sig-dots" style="width:46mm"></span></div>
+            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig2.name" data-staff="1" data-pos-m="sig2.pos"><span>)</span></div>
+            <div class="sig-line"><span>ตำแหน่ง</span><input class="sig-pos-in" data-m="sig2.pos"></div>
+            <div class="sig-line"><input class="sig-date-in" data-m="sig2.date" placeholder="......../................/........"></div>
+          </div>
+
+          <!-- ซ้ายล่าง: ผู้ตรวจการพยาบาล -->
+          <div class="sig-box bot-left">
+            <div class="sig-line"><span>(ลงชื่อ)</span><span class="sig-dots" style="width:46mm"></span></div>
+            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig3.name" data-staff="1"><span>)</span></div>
+            <div>ผู้ตรวจการพยาบาล</div>
+            <div class="sig-line"><input class="sig-date-in" data-m="sig3.date" placeholder="......../................/........"></div>
+          </div>
+
+          <!-- ขวาล่าง: ผู้อนุมัติ -->
+          <div class="sig-box">
+            <div class="sig-checks">
+              <span class="sig-chk-wrap" data-m-radio="sig4.decision:approve"><button type="button" class="sig-chk"></button><span>อนุมัติ</span></span>
+              <span class="sig-chk-wrap" data-m-radio="sig4.decision:reject"><button type="button" class="sig-chk"></button><span>ไม่อนุมัติ</span></span>
+            </div>
+            <div class="sig-line"><span>(ลงชื่อ)</span><span class="sig-dots" style="width:46mm"></span></div>
+            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig4.name" data-staff="1" data-pos-m="sig4.pos"><span>)</span></div>
+            <div class="sig-line"><span>ตำแหน่ง</span><input class="sig-pos-in" data-m="sig4.pos"></div>
+            <div class="sig-line"><input class="sig-date-in" data-m="sig4.date" placeholder="......../................/........"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== SCAN PANEL (Form 1) ==================== -->
+  <aside class="panel only-wl" id="scanPanel">
+    <div class="panel-head">
+      <b>📷 อ่านข้อมูลจากรูปถ่ายแล้วเติมลงช่อง</b>
+      <button class="btn" id="btnCloseScan">✕</button>
+    </div>
+    <div class="row">
+      <label class="btn primary">📸 ถ่ายรูป<input type="file" id="camInput" accept="image/*" capture="environment" hidden></label>
+      <label class="btn">🖼 เลือกรูปจากเครื่อง<input type="file" id="fileInput" accept="image/*" hidden></label>
+    </div>
+    <div class="drop" id="dropZone">หรือลากรูปมาวางที่นี่ / กด Ctrl+V เพื่อวางรูป</div>
+    <label class="opt" style="margin-top:8px"><input type="checkbox" id="autoScan"><span><b>อ่านและเติมลงฟอร์มอัตโนมัติ</b> ทันทีที่ถ่าย/เลือกรูป</span></label>
+    <img id="preview" alt="รูปที่เลือก">
+
+    <h4>วิธีอ่านข้อมูล</h4>
+    <label class="opt"><input type="radio" name="ocrMode" value="gemini" checked>
+      <span><b>AI Gemini (แนะนำ)</b> — อ่านลายมือไทย/อังกฤษ แยกลงช่องให้อัตโนมัติ (ต้องมี API Key ฟรีจาก Google)</span></label>
+    <label class="opt"><input type="radio" name="ocrMode" value="tesseract">
+      <span><b>OCR ทั่วไป (ฟรี ไม่ต้องใช้ Key)</b> — เหมาะกับตัวพิมพ์ ได้ข้อความดิบ แล้วเลือกข้อความไปใส่ช่องเอง</span></label>
+
+    <div id="geminiOpts">
+      <h4>Gemini API Key <span id="keyBadge" class="badge"></span></h4>
+      <div class="row" style="flex-wrap:nowrap">
+        <input type="password" id="apiKey" placeholder="วาง API Key ที่นี่ (ใส่ครั้งเดียว)" autocomplete="off">
+        <button class="btn" id="btnTestKey">✔ ทดสอบ</button>
+      </div>
+      <label class="opt"><input type="checkbox" id="rememberKey" checked><span>จำ Key ไว้ในเบราว์เซอร์เครื่องนี้ (ใส่ครั้งเดียว ใช้ได้ตลอด)</span></label>
+      <div class="hint">ยังไม่มี Key? <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>กดที่นี่เพื่อขอ Key ฟรี</b></a> → ล็อกอิน Google → Create API key → คัดลอกมาวาง แล้วกด "ทดสอบ" · Key ไม่ถูกบันทึกลงไฟล์โปรแกรม</div>
+    </div>
+
+    <h4>เติมข้อมูลลงที่ไหน</h4>
+    <div class="grid2">
+      <label><span>ตำแหน่ง</span>
+        <select id="target">
+          <option value="auto">อัตโนมัติ (ตามตำแหน่งในรูป)</option>
+          <option value="team1">ทีม 1 (ซ้าย) ทั้งหมด</option>
+          <option value="team2">ทีม 2 (ขวา) ทั้งหมด</option>
+        </select></label>
+      <label><span>วิธีเติม</span>
+        <select id="fillMode">
+          <option value="empty">เติมเฉพาะช่อง/แถวที่ว่าง</option>
+          <option value="replace">แทนที่ข้อมูลเดิม</option>
+        </select></label>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <button class="btn blue" id="btnRunOcr">🔍 อ่านข้อมูลจากรูป</button>
+    </div>
+    <div id="ocrStatus"></div>
+
+    <h4>ผลลัพธ์ (ตรวจ/แก้ไขได้ก่อนเติม)</h4>
+    <textarea id="ocrResult" placeholder="ผลการอ่านจะแสดงที่นี่ — หรือวางข้อมูล JSON ที่ได้จากผู้ช่วย AI แล้วกด 'เติมลงฟอร์ม'"></textarea>
+    <div class="row" style="margin-top:6px">
+      <button class="btn primary" id="btnApply">✅ เติมลงฟอร์ม</button>
+      <button class="btn" id="btnInsertSel">➕ ใส่ข้อความที่เลือก → ช่องที่คลิกล่าสุด</button>
+    </div>
+    <div class="hint">เคล็ดลับ: ถ่ายรูปตรงๆ แสงสว่างพอ ไม่มีเงา เห็นทั้งแผ่น · ตรวจทานข้อมูลทุกครั้งก่อนพิมพ์ (ช่องที่ AI ไม่แน่ใจจะมีเครื่องหมาย (?))</div>
+  </aside>
+</div>
+
+<!-- ==================== AUTOCOMPLETE POPUP ==================== -->
+<div id="acMenu" role="listbox"></div>
+
+<!-- ==================== STAFF DIRECTORY DIALOG ==================== -->
+<dialog id="staffDlg">
+  <h3>👥 คลังรายชื่อเจ้าหน้าที่ (ใช้ร่วมกันทั้ง 2 ฟอร์ม)</h3>
+  <div class="hint" style="margin-top:0">ทุกครั้งที่คุณพิมพ์ชื่อในช่อง <b>scrub 1–3</b> (ใบ Work load) หรือ <b>ชื่อ-สกุล / ผู้ลงนาม</b> (ใบขอเสริมเจ้าหน้าที่) โปรแกรมจะจำชื่อและตำแหน่งให้อัตโนมัติ ครั้งต่อไปพิมพ์นำแค่ 1–2 ตัวอักษรก็กดเลือกได้เลย</div>
+
+  <div class="grid2" style="margin-top:8px">
+    <label><span>ชื่อ-สกุล (เช่น นางสมใจ ดีมาก)</span><input type="text" id="newStaffName" placeholder="พิมพ์ชื่อ-สกุล"></label>
+    <label><span>ตำแหน่ง (ไม่บังคับ เช่น พยาบาลวิชาชีพ)</span><input type="text" id="newStaffPos" placeholder="เช่น พยาบาลวิชาชีพ / ผู้ช่วยเหลือคนไข้ / คนงาน"></label>
+  </div>
+  <div class="row" style="margin-top:8px;justify-content:space-between">
+    <button type="button" class="btn primary" id="btnAddStaff">➕ เพิ่มลงคลังรายชื่อ</button>
+    <input type="text" id="staffSearch" placeholder="🔍 ค้นหารายชื่อ..." style="width:220px">
+  </div>
+
+  <div class="staff-list" id="staffList"></div>
+
+  <details style="margin-top:10px">
+    <summary style="cursor:pointer;color:var(--accent2);font-weight:600">📋 เพิ่มทีละหลายคน (วางหลายบรรทัด)</summary>
+    <div class="hint">พิมพ์บรรทัดละ 1 คน รูปแบบ <code>ชื่อ-สกุล</code> หรือ <code>ชื่อ-สกุล, ตำแหน่ง</code></div>
+    <textarea id="bulkStaff" rows="4" placeholder="นางสมใจ ดีมาก, พยาบาลวิชาชีพชำนาญการ&#10;น.ส.วรรณา ใจงาม, พยาบาลวิชาชีพปฏิบัติการ&#10;นายปิยะ รักงาน, ผู้ช่วยเหลือคนไข้"></textarea>
+    <button type="button" class="btn sm primary" id="btnBulkAdd" style="margin-top:6px">➕ เพิ่มทั้งหมด</button>
+  </details>
+
+  <div class="row" style="margin-top:14px;justify-content:flex-end">
+    <button type="button" class="btn primary" id="btnStaffClose">ปิดหน้าต่าง</button>
+  </div>
+</dialog>
+
+<!-- ==================== SETTINGS DIALOG ==================== -->
+<dialog id="settingsDlg">
+  <h3>⚙ ตั้งค่าแบบฟอร์ม</h3>
+
+  <h4>ใบที่ 1: บันทึกค่าตอบแทน Work load</h4>
+  <div class="grid2">
+    <label class="full"><span>หัวเรื่องแบบฟอร์ม</span><input type="text" id="sTitle"></label>
+    <label class="full"><span>ข้อความช่องรวมเงิน</span><input type="text" id="sTotalLabel"></label>
+    <label><span>ชื่อผู้ลงนาม</span><input type="text" id="sSigner"></label>
+    <label><span>ตำแหน่งผู้ลงนาม</span><input type="text" id="sSignerTitle"></label>
+    <label><span>จำนวนแถวต่อทีม (8–24)</span><input type="number" id="sRows" min="8" max="24"></label>
+    <label><span>ชื่อโมเดล Gemini</span><input type="text" id="sModel"></label>
+    <label class="full opt" style="display:flex;gap:6px"><input type="checkbox" id="sAutoCalc" style="width:auto"> คำนวณ "รวมค่าตอบแทน 1 คน" อัตโนมัติจากจำนวนเคสเล็ก/ใหญ่</label>
+    <label><span>อัตราเคสเล็ก (บาท/เคส)</span><input type="number" id="sRateSmall" min="0" step="any"></label>
+    <label><span>อัตราเคสใหญ่ (บาท/เคส)</span><input type="number" id="sRateBig" min="0" step="any"></label>
+    <label class="full opt" style="display:flex;gap:6px"><input type="checkbox" id="sDivide" style="width:auto"> หารด้วยจำนวน scrub ที่มีชื่อในทีม (ได้ยอดต่อ 1 คน)</label>
+  </div>
+
+  <h4>ใบที่ 2: บันทึกข้อความขออนุมัติอัตรากำลังเสริม</h4>
+  <div class="grid2">
+    <label class="full"><span>ส่วนราชการ (ค่าเริ่มต้นใบใหม่)</span><input type="text" id="sMemoOrg"></label>
+    <label><span>ที่ (ค่าเริ่มต้น)</span><input type="text" id="sMemoDocNo"></label>
+    <label><span>เรื่อง (ค่าเริ่มต้น)</span><input type="text" id="sMemoSubject"></label>
+    <label class="full"><span>เรียน (ค่าเริ่มต้น)</span><input type="text" id="sMemoTo"></label>
+    <label class="full opt" style="display:flex;gap:6px"><input type="checkbox" id="sShowGaruda" style="width:auto"> แสดงตราครุฑหัวกระดาษ (เอาออกหากพิมพ์บนกระดาษหัวครุฑ)</label>
+    <div class="full row">
+      <label class="btn sm">🖼 อัปโหลดรูปตราครุฑทางการ (PNG/JPG)<input type="file" id="garudaFile" accept="image/*" hidden></label>
+      <button type="button" class="btn sm" id="btnResetGaruda">ใช้รูปครุฑเริ่มต้น</button>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:14px;justify-content:space-between">
+    <div class="row">
+      <button class="btn" id="btnBackup">🗄 สำรองข้อมูลทั้งหมด (2 ฟอร์ม + รายชื่อ)</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnSettingsCancel">ยกเลิก</button>
+      <button class="btn primary" id="btnSettingsSave">บันทึกการตั้งค่า</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const LS = {
+  rec: "orwl.records.v1", cur: "orwl.current.v1",
+  memoRec: "orwl.memo.records.v1", memoCur: "orwl.memo.current.v1",
+  staff: "orwl.staff.v1", tab: "orwl.tab.v1",
+  set: "orwl.settings.v1", key: "orwl.gkey", garuda: "orwl.garuda.v1"
+};
+const THAI_MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const TEAMS = ["team1", "team2"];
+const DEFAULT_SETTINGS = {
+  rows: 16,
+  titleText: "บันทึกค่าตอบแทน Work load งาน",
+  totalLabel: "รวมค่าตอบแทนพยาบาลห้องผ่าตัด 1 คน",
+  signerName: "นางสาลินี พุทธชิน",
+  signerTitle: "หัวหน้ากลุ่มงานการพยาบาลผู้ป่วยห้องผ่าตัด",
+  autoCalc: false, rateSmall: 0, rateBig: 0, divideByScrub: false,
+  model: "gemini-3.8-flash", autoScan: true,
+  memoOrg: "โรงพยาบาลอำนาจเจริญ  กลุ่มภารกิจด้านการพยาบาล  โทร. ๑๒๔๑-๒",
+  memoDocNo: "อจ ๐๐๓๓.๒๐๔/",
+  memoSubject: "ขออนุมัติอัตรากำลังเสริม",
+  memoTo: "ผู้อำนวยการโรงพยาบาลอำนาจเจริญ",
+  showGaruda: true
+};
+
+// รูปตราครุฑลายเส้นเรียบสำหรับหัวบันทึกข้อความ (เปลี่ยนเป็นภาพทางการของหน่วยงานได้ใน ⚙ ตั้งค่า)
+const DEFAULT_GARUDA_SVG = `<img src="data:image/png;base64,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" alt="ตราครุฑ">`;
+
+function load(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } }
+let settings = { ...DEFAULT_SETTINGS, ...load(LS.set, {}) };
+if (!settings.model || settings.model === "gemini-2.5-flash" || settings.model === "models/gemini-2.5-flash") {
+  settings.model = DEFAULT_SETTINGS.model;
+  try { localStorage.setItem(LS.set, JSON.stringify(settings)); } catch {}
+} else {
+  settings.model = settings.model.replace(/^models\//, "");
+}
+
+let records = load(LS.rec, {});
+let memoRecords = load(LS.memoRec, {});
+let staffList = load(LS.staff, []);
+if (!Array.isArray(staffList)) staffList = [];
+let activeTab = localStorage.getItem(LS.tab) === "memo" ? "memo" : "wl";
+let current = null;
+let currentMemo = null;
+let blankMode = false;
+let lastField = null;
+let imageDataUrl = null;
+
+/* ---------- Helpers ---------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const getPath = (o, p) => p.split(".").reduce((a, k) => (a == null ? undefined : a[k]), o);
+function setPath(o, p, v) { const ks = p.split("."); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; }
+function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function todayThaiLong() { const d = new Date(); return `${d.getDate()} ${THAI_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`; }
+function todayThaiShort() { const d = new Date(); return `${d.getDate()}/${d.getMonth() + 1}/${String(d.getFullYear() + 543).slice(-2)}`; }
+function setStatus(t) { $("#status").textContent = t; }
+
+/* ---------- Staff Directory & Smart Autocomplete ---------- */
+const THAI_PREFIX_RE = /^(?:นางสาว|น\.ส\.|นาง|นาย|พว\.|ดร\.|นพ\.|พญ\.|ทพ\.|ภก\.|คุณ)\s*/;
+function stripPrefix(name) { return String(name || "").trim().replace(THAI_PREFIX_RE, ""); }
+
+function saveStaffList() {
+  try { localStorage.setItem(LS.staff, JSON.stringify(staffList)); } catch {}
+  $("#staffCount").textContent = staffList.length;
+}
+function rememberStaff(rawName, rawPos = "") {
+  const name = String(rawName || "").replace(/\s+/g, " ").trim();
+  const pos = String(rawPos || "").replace(/\s+/g, " ").trim();
+  if (name.length < 2 || /\(\?\)|\.\.\./.test(name)) return false;
+  const idx = staffList.findIndex((s) => s.name === name);
+  const now = Date.now();
+  if (idx >= 0) {
+    if (pos) staffList[idx].position = pos;
+    staffList[idx].usedAt = now;
+  } else {
+    staffList.unshift({ name, position: pos, usedAt: now });
+  }
+  saveStaffList();
+  return idx < 0;
+}
+function findStaffMatches(query) {
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) return [...staffList].sort((a, b) => (b.usedAt || 0) - (a.usedAt || 0)).slice(0, 12);
+  const qNoPre = stripPrefix(q);
+  const scored = [];
+  for (const s of staffList) {
+    const full = s.name.toLowerCase();
+    const body = stripPrefix(s.name).toLowerCase();
+    let score = 0;
+    if (body.startsWith(q) || (qNoPre && body.startsWith(qNoPre))) score = 100;
+    else if (full.startsWith(q)) score = 90;
+    else if (body.includes(q)) score = 70;
+    else if (full.includes(q)) score = 60;
+    else if ((s.position || "").toLowerCase().includes(q)) score = 40;
+    if (score > 0) scored.push({ s, score });
+  }
+  scored.sort((a, b) => b.score - a.score || (b.s.usedAt || 0) - (a.s.usedAt || 0) || a.s.name.localeCompare(b.s.name, "th"));
+  return scored.slice(0, 10).map((x) => x.s);
+}
+function highlightMatch(text, query) {
+  const safe = escapeHtml(text);
+  const q = String(query || "").trim();
+  if (!q) return safe;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx < 0) return safe;
+  return escapeHtml(text.slice(0, idx)) + "<mark>" + escapeHtml(text.slice(idx, idx + q.length)) + "</mark>" + escapeHtml(text.slice(idx + q.length));
+}
+
+// Seed staff directory from any existing saved records (first upgrade)
+function harvestExistingStaff() {
+  let changedAny = false;
+  for (const r of Object.values(records)) {
+    for (const t of TEAMS) {
+      if (!r || !r[t]) continue;
+      for (const k of [1, 2, 3]) {
+        const v = (r[t]["scrub" + k] || "").trim();
+        if (v && !staffList.some((s) => s.name === v)) {
+          staffList.push({ name: v, position: "", usedAt: r.updatedAt || 0 });
+          changedAny = true;
+        }
+      }
+    }
+  }
+  for (const m of Object.values(memoRecords)) {
+    for (const row of (m?.rows || [])) {
+      const v = (row.name || "").trim();
+      if (v && !staffList.some((s) => s.name === v)) {
+        staffList.push({ name: v, position: (row.pos || "").trim(), usedAt: m.updatedAt || 0 });
+        changedAny = true;
+      }
+    }
+  }
+  if (changedAny) saveStaffList();
+  else $("#staffCount").textContent = staffList.length;
+}
+
+/* ---------- Floating Autocomplete Controller ---------- */
+const acMenu = $("#acMenu");
+let acTarget = null;
+let acItems = [];
+let acIndex = -1;
+
+function positionAcMenu(el) {
+  const rect = el.getBoundingClientRect();
+  const top = rect.bottom + 2;
+  const spaceBelow = window.innerHeight - top;
+  acMenu.style.left = Math.max(6, Math.min(rect.left, window.innerWidth - 260)) + "px";
+  acMenu.style.minWidth = Math.max(210, Math.round(rect.width)) + "px";
+  if (spaceBelow < 180 && rect.top > 200) {
+    acMenu.style.top = "auto";
+    acMenu.style.bottom = (window.innerHeight - rect.top + 2) + "px";
+  } else {
+    acMenu.style.bottom = "auto";
+    acMenu.style.top = top + "px";
+  }
+}
+function openAc(el) {
+  acTarget = el;
+  const q = el.value.trim();
+  acItems = findStaffMatches(q);
+  acIndex = acItems.length ? 0 : -1;
+  const exactExists = q && staffList.some((s) => s.name === q);
+  if (!acItems.length && q.length < 2) { closeAc(); return; }
+  let html = acItems.map((s, i) =>
+    `<div class="ac-item${i === acIndex ? " active" : ""}" data-ac-idx="${i}">` +
+      `<span class="ac-name">${highlightMatch(s.name, q)}</span>` +
+      (s.position ? `<span class="ac-pos">${escapeHtml(s.position)}</span>` : "") +
+    `</div>`
+  ).join("");
+  if (q.length >= 2 && !exactExists) {
+    html += `<div class="ac-add" data-ac-add="1">➕ บันทึก "${escapeHtml(q)}" เข้าคลังรายชื่อ</div>`;
+  }
+  if (!html) { closeAc(); return; }
+  acMenu.innerHTML = html;
+  acMenu.classList.add("open");
+  positionAcMenu(el);
+}
+function closeAc() { acMenu.classList.remove("open"); acTarget = null; acItems = []; acIndex = -1; }
+function getLinkedPosInput(nameEl) {
+  const pm = nameEl?.dataset?.posM;
+  return pm ? $(`#memoSheet [data-m="${pm}"]`) : null;
+}
+function pickStaff(item) {
+  if (!acTarget || !item) return;
+  acTarget.value = item.name;
+  acTarget.dispatchEvent(new Event("input", { bubbles: true }));
+  const posEl = getLinkedPosInput(acTarget);
+  if (posEl && item.position) {
+    posEl.value = item.position;
+    posEl.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  rememberStaff(item.name, item.position || (posEl ? posEl.value : ""));
+  closeAc();
+}
+function updateAcActive() {
+  $$("#acMenu .ac-item").forEach((el, i) => el.classList.toggle("active", i === acIndex));
+  const act = $("#acMenu .ac-item.active");
+  if (act) act.scrollIntoView({ block: "nearest" });
+}
+acMenu.addEventListener("mousedown", (e) => {
+  e.preventDefault(); // กันไม่ให้ช่องพิมพ์เสียโฟกัสก่อนเลือก
+  const itemEl = e.target.closest("[data-ac-idx]");
+  if (itemEl) { pickStaff(acItems[Number(itemEl.dataset.acIdx)]); return; }
+  if (e.target.closest("[data-ac-add]") && acTarget) {
+    const posEl = getLinkedPosInput(acTarget);
+    rememberStaff(acTarget.value, posEl ? posEl.value : "");
+    setStatus(`✔ จำรายชื่อ "${acTarget.value.trim()}" แล้ว`);
+    closeAc();
+  }
+});
+document.addEventListener("focusin", (e) => {
+  const el = e.target;
+  if (el.dataset && el.dataset.staff === "1") openAc(el);
+  else if (!el.closest("#acMenu")) closeAc();
+});
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.dataset && el.dataset.staff === "1") openAc(el);
+});
+document.addEventListener("focusout", (e) => {
+  const el = e.target;
+  if (el.dataset && el.dataset.staff === "1") {
+    const posEl = getLinkedPosInput(el);
+    if (el.value.trim().length >= 2) rememberStaff(el.value, posEl ? posEl.value : "");
+    setTimeout(() => { if (acTarget === el && document.activeElement !== el) closeAc(); }, 120);
+  }
+  // เมื่อพิมพ์ตำแหน่งในใบที่ 2 ให้จำคู่กับชื่อในแถว/บล็อกเดียวกันด้วย
+  if (el.dataset && el.dataset.m && /\.(pos)$/.test(el.dataset.m)) {
+    const namePath = el.dataset.m.replace(/\.pos$/, ".name");
+    const nameEl = $(`#memoSheet [data-m="${namePath}"]`);
+    if (nameEl && nameEl.value.trim().length >= 2 && el.value.trim()) {
+      rememberStaff(nameEl.value, el.value);
+    }
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (!acMenu.classList.contains("open") || !acTarget) return;
+  if (e.key === "ArrowDown" && acItems.length) { e.preventDefault(); acIndex = (acIndex + 1) % acItems.length; updateAcActive(); }
+  else if (e.key === "ArrowUp" && acItems.length) { e.preventDefault(); acIndex = (acIndex - 1 + acItems.length) % acItems.length; updateAcActive(); }
+  else if (e.key === "Enter" && acIndex >= 0 && acItems[acIndex]) { e.preventDefault(); e.stopPropagation(); pickStaff(acItems[acIndex]); }
+  else if (e.key === "Escape") { closeAc(); }
+}, true);
+window.addEventListener("scroll", () => { if (acTarget && acMenu.classList.contains("open")) positionAcMenu(acTarget); }, true);
+
+/* ---------- Staff Manager Modal ---------- */
+const staffDlg = $("#staffDlg");
+function renderStaffModal() {
+  const q = ($("#staffSearch").value || "").trim().toLowerCase();
+  const list = staffList.filter((s) => !q || s.name.toLowerCase().includes(q) || (s.position || "").toLowerCase().includes(q));
+  if (!list.length) {
+    $("#staffList").innerHTML = `<div class="staff-empty">${staffList.length ? "ไม่พบรายชื่อที่ค้นหา" : "ยังไม่มีรายชื่อ — พิมพ์เพิ่มด้านบน หรือพิมพ์ในช่องชื่อของแบบฟอร์มได้เลย ระบบจะจำให้อัตโนมัติ"}</div>`;
+    return;
+  }
+  $("#staffList").innerHTML =
+    `<div class="staff-row head"><span>ชื่อ-สกุล</span><span>ตำแหน่ง</span><span>จัดการ</span></div>` +
+    list.map((s) => {
+      const idx = staffList.indexOf(s);
+      return `<div class="staff-row">` +
+        `<input type="text" value="${escapeHtml(s.name)}" data-staff-edit-name="${idx}">` +
+        `<input type="text" value="${escapeHtml(s.position || "")}" placeholder="-" data-staff-edit-pos="${idx}">` +
+        `<button type="button" class="btn sm danger" data-staff-del="${idx}">🗑</button>` +
+      `</div>`;
+    }).join("");
+}
+$("#btnStaff").onclick = () => { $("#staffSearch").value = ""; renderStaffModal(); staffDlg.showModal(); $("#newStaffName").focus(); };
+$("#btnStaffClose").onclick = () => staffDlg.close();
+$("#staffSearch").addEventListener("input", renderStaffModal);
+function addFromModal() {
+  const n = $("#newStaffName").value.trim(), p = $("#newStaffPos").value.trim();
+  if (n.length < 2) return alert("กรุณาพิมพ์ชื่อ-สกุลอย่างน้อย 2 ตัวอักษร");
+  rememberStaff(n, p);
+  $("#newStaffName").value = ""; $("#newStaffPos").value = "";
+  renderStaffModal(); $("#newStaffName").focus();
+}
+$("#btnAddStaff").onclick = addFromModal;
+$("#newStaffPos").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addFromModal(); } });
+$("#newStaffName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#newStaffPos").focus(); } });
+$("#btnBulkAdd").onclick = () => {
+  const lines = $("#bulkStaff").value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  let count = 0;
+  for (const line of lines) {
+    const parts = line.split(/[,\t]/);
+    if (parts[0] && parts[0].trim().length >= 2) {
+      rememberStaff(parts[0].trim(), (parts[1] || "").trim());
+      count++;
+    }
+  }
+  $("#bulkStaff").value = "";
+  renderStaffModal();
+  if (count) setStatus(`✔ เพิ่ม/อัปเดตรายชื่อแล้ว ${count} คน`);
+};
+$("#staffList").addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.dataset.staffEditName != null) {
+    const i = Number(t.dataset.staffEditName);
+    const v = t.value.trim();
+    if (v.length >= 2 && staffList[i]) { staffList[i].name = v; saveStaffList(); }
+  } else if (t.dataset.staffEditPos != null) {
+    const i = Number(t.dataset.staffEditPos);
+    if (staffList[i]) { staffList[i].position = t.value.trim(); saveStaffList(); }
+  }
+});
+$("#staffList").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-staff-del]");
+  if (!btn) return;
+  const i = Number(btn.dataset.staffDel);
+  if (staffList[i] && confirm(`ลบ "${staffList[i].name}" ออกจากคลังรายชื่อ?`)) {
+    staffList.splice(i, 1); saveStaffList(); renderStaffModal();
+  }
+});
+
+/* ==================== FORM 1: Work load ==================== */
+const emptyRow = () => ({ name: "", hn: "", diagnosis: "", operation: "", small: false, big: false });
+const emptyTeam = (n) => ({ scrub1: "", scrub2: "", scrub3: "", total: "", rows: Array.from({ length: n }, emptyRow) });
+const isRowEmpty = (r) => !r || (!r.name && !r.hn && !r.diagnosis && !r.operation && !r.small && !r.big);
+function newRecord() {
+  const d = new Date();
+  return { id: uid(), updatedAt: Date.now(),
+    header: { work: "", day: String(d.getDate()), month: THAI_MONTHS[d.getMonth()], year: String(d.getFullYear() + 543), shift: "" },
+    team1: emptyTeam(settings.rows), team2: emptyTeam(settings.rows) };
+}
+function normalize(r) {
+  r.id = r.id || uid();
+  r.header = { work: "", day: "", month: "", year: "", shift: "", ...(r.header || {}) };
+  for (const t of TEAMS) {
+    r[t] = { ...emptyTeam(0), ...(r[t] || {}) };
+    r[t].rows = (r[t].rows || []).map((x) => ({ ...emptyRow(), ...x }));
+    while (r[t].rows.length < settings.rows) r[t].rows.push(emptyRow());
+  }
+  return r;
+}
+function recordLabel(r) {
+  const h = r.header || {};
+  const date = [h.day, h.month, h.year].filter(Boolean).join(" ");
+  return (date || "ไม่ระบุวันที่") + (h.shift ? " · เวร " + h.shift : "") + (h.work ? " · " + h.work : "");
+}
+
+function buildSheet() {
+  const n = settings.rows;
+  document.documentElement.style.setProperty("--rowh", (120 / n).toFixed(2) + "mm");
+  $("#lblTitle").textContent = settings.titleText;
+  $$(".lblTotal").forEach((e) => (e.textContent = settings.totalLabel));
+  $("#lblSigner").textContent = settings.signerName ? `(${settings.signerName})` : "(.............................................)";
+  $("#lblSignerTitle").textContent = settings.signerTitle;
+  const teamHead = (t, label) =>
+    `<div class="team"><h3>${label}</h3>` +
+    [1, 2, 3].map((k) => `<div class="scrub"><span>scrub ${k}</span><input class="dot" data-f="${t}.scrub${k}" data-staff="1" autocomplete="off"></div>`).join("") +
+    `</div>`;
+  const rowCells = (t, i, mid) => {
+    const p = `${t}.rows.${i}`, sep = mid ? ' class="mid-sep"' : "";
+    return `<td${sep}><div class="cell"><textarea rows="1" data-f="${p}.name"></textarea></div></td>` +
+           `<td><div class="cell"><textarea rows="2" class="hn-cell" data-f="${p}.hn"></textarea></div></td>` +
+           `<td><div class="cell"><textarea rows="1" data-f="${p}.diagnosis"></textarea></div></td>` +
+           `<td><div class="cell"><textarea rows="1" data-f="${p}.operation"></textarea></div></td>` +
+           `<td class="c"><div class="cell"><button type="button" class="tick" data-f="${p}.small"></button></div></td>` +
+           `<td class="c"><div class="cell"><button type="button" class="tick" data-f="${p}.big"></button></div></td>`;
+  };
+  let rows = "";
+  for (let i = 0; i < n; i++) rows += `<tr>${rowCells("team1", i, false)}${rowCells("team2", i, true)}</tr>`;
+  const cols = `<col style="width:11%"><col style="width:6.5%"><col style="width:11.5%"><col style="width:16%"><col style="width:2.5%"><col style="width:2.5%">`;
+  $("#halves").innerHTML =
+    `<table class="grid"><colgroup>${cols}${cols}</colgroup>` +
+    `<thead>` +
+      `<tr class="team-row"><th colspan="6">${teamHead("team1", "รายชื่อทีม 1")}</th><th colspan="6" class="mid-sep">${teamHead("team2", "รายชื่อทีม 2")}</th></tr>` +
+      `<tr class="col-head">` +
+        `<th>ชื่อ-สกุล</th><th>HN/AN</th><th>Diagnosis</th><th>Operation</th><th>เล็ก</th><th>ใหญ่</th>` +
+        `<th class="mid-sep">ชื่อ-สกุล</th><th>HN/AN</th><th>Diagnosis</th><th>Operation</th><th>เล็ก</th><th>ใหญ่</th>` +
+      `</tr>` +
+    `</thead><tbody>${rows}</tbody></table>`;
+}
+
+function autoGrow(el) {
+  el.style.height = "auto";
+  el.style.height = Math.max(22, el.scrollHeight) + "px";
+}
+function fit(el) {
+  if (el.classList.contains("memo-other-in")) return autoGrow(el);
+  if (el.tagName === "TEXTAREA") return fitArea(el);
+  if (el.tagName !== "INPUT") return;
+  el.style.fontSize = "";
+  if (!el.value) return;
+  const base = parseFloat(getComputedStyle(el).fontSize);
+  let s = base;
+  while (el.scrollWidth > el.clientWidth + 1 && s > base * 0.55) { s -= 0.5; el.style.fontSize = s + "px"; }
+}
+function fitArea(el) {
+  el.style.fontSize = ""; el.style.paddingTop = "0px";
+  if (!el.value) return;
+  const box = el.parentElement.clientHeight || el.clientHeight;
+  const isHn = el.classList.contains("hn-cell");
+  const contentH = () => {
+    el.style.height = "0px"; el.style.bottom = "auto";
+    const h = el.scrollHeight;
+    el.style.height = ""; el.style.bottom = "";
+    return h;
+  };
+  const base = parseFloat(getComputedStyle(el).fontSize);
+  const minSize = base * (isHn ? 0.5 : 0.55);
+  let s = base, h = contentH();
+  while ((h > box || (isHn && el.scrollWidth > el.clientWidth + 1)) && s > minSize) {
+    s -= 0.5; el.style.fontSize = s + "px"; h = contentH();
+  }
+  el.style.paddingTop = Math.max(0, (box - h) / 2) + "px";
+}
+function fillSheet() {
+  for (const el of $$("#sheet [data-f]")) {
+    const v = getPath(current, el.dataset.f);
+    if (el.classList.contains("tick")) el.textContent = v ? "✓" : "";
+    else { el.value = v ?? ""; fit(el); }
+  }
+  updateHints();
+}
+function teamCounts(t) {
+  const rows = current[t].rows.slice(0, settings.rows);
+  return { s: rows.filter((r) => r.small).length, b: rows.filter((r) => r.big).length,
+           scrubs: [1, 2, 3].filter((k) => (current[t]["scrub" + k] || "").trim()).length };
+}
+function recalc() {
+  if (!settings.autoCalc) return;
+  for (const t of TEAMS) {
+    const c = teamCounts(t);
+    let total = c.s * Number(settings.rateSmall || 0) + c.b * Number(settings.rateBig || 0);
+    if (settings.divideByScrub && c.scrubs > 0) total = total / c.scrubs;
+    current[t].total = (c.s + c.b) ? total.toLocaleString("th-TH", { maximumFractionDigits: 2 }) : "";
+    const el = $(`#sheet [data-f="${t}.total"]`); if (el) { el.value = current[t].total; fit(el); }
+  }
+}
+function updateHints() {
+  for (const t of TEAMS) {
+    const c = teamCounts(t);
+    $("#hint-" + t).textContent = (c.s || c.b) ? `(เล็ก ${c.s} / ใหญ่ ${c.b})` : "";
+  }
+}
+
+/* ==================== FORM 2: บันทึกข้อความขออนุมัติอัตรากำลังเสริม ==================== */
+const emptyMemoRow = () => ({ date: "", shift: "", time: "", name: "", pos: "", ot: "" });
+function newMemoRecord() {
+  return {
+    id: uid(), type: "memo", updatedAt: Date.now(),
+    org: settings.memoOrg,
+    docNo: settings.memoDocNo,
+    date: todayThaiLong(),
+    subject: settings.memoSubject,
+    to: settings.memoTo,
+    reason1: false, reason2: false, reason3: false, reason3Text: "",
+    rows: [emptyMemoRow(), emptyMemoRow(), emptyMemoRow()],
+    sig1: { name: "", date: "" },
+    sig2: { decision: "", name: "", pos: "", date: "" },
+    sig3: { name: "", date: "" },
+    sig4: { decision: "", name: "", pos: "", date: "" }
+  };
+}
+function normalizeMemo(m) {
+  const def = newMemoRecord();
+  m = { ...def, ...(m || {}), type: "memo" };
+  m.id = m.id || uid();
+  m.sig1 = { ...def.sig1, ...(m.sig1 || {}) };
+  m.sig2 = { ...def.sig2, ...(m.sig2 || {}) };
+  m.sig3 = { ...def.sig3, ...(m.sig3 || {}) };
+  m.sig4 = { ...def.sig4, ...(m.sig4 || {}) };
+  m.rows = Array.isArray(m.rows) && m.rows.length ? m.rows.map((r) => ({ ...emptyMemoRow(), ...r })) : def.rows;
+  return m;
+}
+function memoLabel(m) {
+  const firstStaff = (m.rows || []).find((r) => (r.name || "").trim())?.name || "";
+  const d = (m.date || "").trim() || "ไม่ระบุวันที่";
+  return d + (firstStaff ? " · " + firstStaff : "") + (m.rows?.length ? ` (${m.rows.filter((r) => r.name?.trim()).length} คน)` : "");
+}
+function renderGaruda() {
+  const box = $("#garudaBox");
+  box.classList.toggle("hidden", !settings.showGaruda);
+  const custom = localStorage.getItem(LS.garuda);
+  box.innerHTML = custom ? `<img src="${custom}" alt="ตราครุฑ">` : DEFAULT_GARUDA_SVG;
+}
+function buildMemoRows() {
+  const rows = currentMemo.rows;
+  $("#memoRows").innerHTML = rows.map((_, i) =>
+    `<tr>` +
+      `<td><input data-m="rows.${i}.date"></td>` +
+      `<td><input data-m="rows.${i}.shift"></td>` +
+      `<td><input data-m="rows.${i}.time"></td>` +
+      `<td class="left"><input data-m="rows.${i}.name" data-staff="1" data-pos-m="rows.${i}.pos" autocomplete="off"></td>` +
+      `<td class="left"><input data-m="rows.${i}.pos"></td>` +
+      `<td><input data-m="rows.${i}.ot"></td>` +
+    `</tr>`
+  ).join("");
+}
+function fillMemo() {
+  buildMemoRows();
+  renderGaruda();
+  for (const el of $$("#memoSheet [data-m]")) {
+    const v = getPath(currentMemo, el.dataset.m);
+    el.value = v ?? "";
+    fit(el);
+  }
+  for (const el of $$("#memoSheet [data-m-chk]")) {
+    el.textContent = getPath(currentMemo, el.dataset.mChk) ? "✓" : "";
+  }
+  for (const el of $$("#memoSheet [data-m-radio]")) {
+    const [path, val] = el.dataset.mRadio.split(":");
+    el.querySelector(".sig-chk").textContent = getPath(currentMemo, path) === val ? "✓" : "";
+  }
+  syncMemoOtherBox();
+}
+function syncMemoOtherBox() {
+  const box = $("#memoOtherBox");
+  if (!box) return;
+  const hasAny = !!currentMemo.reason3 || !!(currentMemo.reason3Text || "").trim();
+  box.classList.toggle("empty-other", !hasAny);
+  box.classList.toggle("print-blank", blankMode);
+}
+
+$("#btnMemoAddRow").onclick = () => {
+  if (currentMemo.rows.length >= 10) return alert("เพิ่มได้สูงสุด 10 แถวเพื่อให้พอดีกระดาษ A4 1 หน้า");
+  currentMemo.rows.push(emptyMemoRow());
+  fillMemo(); changed();
+};
+$("#btnMemoDelRow").onclick = () => {
+  if (currentMemo.rows.length <= 1) return;
+  currentMemo.rows.pop();
+  fillMemo(); changed();
+};
+$("#btnPullWl").onclick = () => {
+  const h = current.header || {};
+  const wlDate = [h.day, h.month, h.year].filter(Boolean).join(" ");
+  const shortDate = h.day && h.month ? `${h.day} ${h.month.slice(0, 3)} ${String(h.year || "").slice(-2)}` : todayThaiShort();
+  const names = [];
+  for (const t of ["team2", "team1"]) {
+    for (const k of [1, 2, 3]) {
+      const nm = (current[t]["scrub" + k] || "").trim();
+      if (nm && !names.includes(nm)) names.push(nm);
+    }
+  }
+  if (!names.length) return alert("ยังไม่มีรายชื่อ scrub ในใบ Work load ปัจจุบัน");
+  if (wlDate) currentMemo.date = wlDate;
+  while (currentMemo.rows.length < names.length) currentMemo.rows.push(emptyMemoRow());
+  names.forEach((nm, i) => {
+    const saved = staffList.find((s) => s.name === nm);
+    currentMemo.rows[i] = {
+      date: currentMemo.rows[i].date || shortDate,
+      shift: currentMemo.rows[i].shift || h.shift || "",
+      time: currentMemo.rows[i].time || "",
+      name: nm,
+      pos: currentMemo.rows[i].pos || saved?.position || "พยาบาลวิชาชีพ",
+      ot: currentMemo.rows[i].ot || ""
+    };
+  });
+  fillMemo(); changed();
+  setStatus(`📋 ดึงรายชื่อจากใบ Work load แล้ว ${names.length} คน`);
+};
+
+/* ---------- Save / Records / Tabs ---------- */
+let saveTimer = null;
+function changed() {
+  if (blankMode) return;
+  if (activeTab === "wl") {
+    current.updatedAt = Date.now();
+    recalc(); updateHints();
+  } else {
+    currentMemo.updatedAt = Date.now();
+  }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 300);
+}
+function saveNow() {
+  if (blankMode) return;
+  try {
+    if (activeTab === "wl") {
+      records[current.id] = current;
+      localStorage.setItem(LS.rec, JSON.stringify(records));
+      localStorage.setItem(LS.cur, current.id);
+    } else {
+      memoRecords[currentMemo.id] = currentMemo;
+      localStorage.setItem(LS.memoRec, JSON.stringify(memoRecords));
+      localStorage.setItem(LS.memoCur, currentMemo.id);
+    }
+    setStatus("✔ บันทึกอัตโนมัติแล้ว " + new Date().toLocaleTimeString("th-TH"));
+  } catch {
+    setStatus("⚠ บันทึกไม่ได้: พื้นที่เต็ม — กรุณา 'สำรองข้อมูลทั้งหมด' แล้วลบใบเก่า");
+  }
+  refreshRecordList();
+}
+function refreshRecordList() {
+  const sel = $("#recordSelect");
+  if (activeTab === "wl") {
+    const list = Object.values(records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    sel.innerHTML = list.map((r) => `<option value="${r.id}">${escapeHtml(recordLabel(r))}</option>`).join("");
+    sel.value = current.id;
+  } else {
+    const list = Object.values(memoRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    sel.innerHTML = list.map((r) => `<option value="${r.id}">${escapeHtml(memoLabel(r))}</option>`).join("");
+    sel.value = currentMemo.id;
+  }
+}
+function openRecord(r) { current = normalize(r); fillSheet(); saveNow(); }
+function openMemo(m) { currentMemo = normalizeMemo(m); fillMemo(); saveNow(); }
+
+function switchTab(tab) {
+  closeAc();
+  activeTab = tab === "memo" ? "memo" : "wl";
+  localStorage.setItem(LS.tab, activeTab);
+  document.body.classList.toggle("mode-wl", activeTab === "wl");
+  document.body.classList.toggle("mode-memo", activeTab === "memo");
+  $("#tabWl").classList.toggle("active", activeTab === "wl");
+  $("#tabMemo").classList.toggle("active", activeTab === "memo");
+  $("#pageStyle").textContent = activeTab === "wl"
+    ? "@page { size: A4 landscape; margin: 7mm; }"
+    : "@page { size: A4 portrait; margin: 0; }";
+  refreshRecordList();
+  fitZoom();
+  if (activeTab === "wl") $$("#sheet input, #sheet textarea").forEach(fit);
+  else $$("#memoSheet input, #memoSheet textarea").forEach(fit);
+}
+$("#tabWl").onclick = () => switchTab("wl");
+$("#tabMemo").onclick = () => switchTab("memo");
+
+/* ---------- Sheet 1 Events ---------- */
+const sheet = $("#sheet");
+sheet.addEventListener("input", (e) => {
+  const el = e.target; if (!el.dataset.f) return;
+  if (el.tagName === "TEXTAREA" && !el.classList.contains("hn-cell") && /[\r\n]/.test(el.value)) {
+    el.value = el.value.replace(/\s*[\r\n]+\s*/g, " ");
+  }
+  setPath(current, el.dataset.f, el.value); fit(el); changed();
+});
+sheet.addEventListener("click", (e) => {
+  const el = e.target.closest(".tick"); if (!el) return;
+  const f = el.dataset.f, v = !getPath(current, f);
+  setPath(current, f, v);
+  if (v) {
+    const other = f.endsWith(".small") ? f.replace(/small$/, "big") : f.replace(/big$/, "small");
+    setPath(current, other, false);
+  }
+  fillSheet(); changed();
+});
+sheet.addEventListener("focusin", (e) => { if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") lastField = e.target; });
+sheet.addEventListener("keydown", (e) => {
+  const el = e.target, f = el.dataset && el.dataset.f;
+  if (!f || !/\.rows\.\d+\./.test(f)) return;
+  if (e.shiftKey && e.key === "Enter") return;
+  if (el.classList.contains("hn-cell") && el.value.includes("\n") && (e.key === "ArrowUp" || e.key === "ArrowDown")) return;
+  if (!["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+  const m = f.match(/^(team\d)\.rows\.(\d+)\.(\w+)$/);
+  const i = Number(m[2]) + (e.key === "ArrowUp" ? -1 : 1);
+  const next = $(`#sheet [data-f="${m[1]}.rows.${i}.${m[3]}"]`);
+  if (next) { e.preventDefault(); next.focus(); }
+});
+
+/* ---------- Sheet 2 (Memo) Events ---------- */
+const memoSheet = $("#memoSheet");
+memoSheet.addEventListener("input", (e) => {
+  const el = e.target; if (!el.dataset.m) return;
+  setPath(currentMemo, el.dataset.m, el.value);
+  if (el.dataset.m === "reason3Text") {
+    currentMemo.reason3 = !!el.value.trim();
+    const chk = $('#memoSheet [data-m-chk="reason3"]');
+    if (chk) chk.textContent = currentMemo.reason3 ? "✓" : "";
+    syncMemoOtherBox();
+  }
+  fit(el); changed();
+});
+memoSheet.addEventListener("click", (e) => {
+  const chk = e.target.closest("[data-m-chk]");
+  if (chk) {
+    const path = chk.dataset.mChk;
+    setPath(currentMemo, path, !getPath(currentMemo, path));
+    fillMemo(); changed(); return;
+  }
+  const rad = e.target.closest("[data-m-radio]");
+  if (rad) {
+    const [path, val] = rad.dataset.mRadio.split(":");
+    setPath(currentMemo, path, getPath(currentMemo, path) === val ? "" : val);
+    fillMemo(); changed(); return;
+  }
+});
+memoSheet.addEventListener("keydown", (e) => {
+  const el = e.target, f = el.dataset && el.dataset.m;
+  if (!f || !/^rows\.\d+\./.test(f)) return;
+  if (!["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+  const m = f.match(/^rows\.(\d+)\.(\w+)$/);
+  const i = Number(m[1]) + (e.key === "ArrowUp" ? -1 : 1);
+  const next = $(`#memoSheet [data-m="rows.${i}.${m[2]}"]`);
+  if (next) { e.preventDefault(); next.focus(); }
+});
+
+/* ---------- Toolbar Actions ---------- */
+$("#recordSelect").addEventListener("change", (e) => {
+  const id = e.target.value;
+  if (activeTab === "wl" && records[id]) openRecord(records[id]);
+  else if (activeTab === "memo" && memoRecords[id]) openMemo(memoRecords[id]);
+});
+$("#btnNew").onclick = () => {
+  if (activeTab === "wl") openRecord(newRecord());
+  else openMemo(newMemoRecord());
+};
+$("#btnCopy").onclick = () => {
+  if (activeTab === "wl") {
+    const c = JSON.parse(JSON.stringify(current)); c.id = uid(); c.updatedAt = Date.now();
+    openRecord(c);
+  } else {
+    const c = JSON.parse(JSON.stringify(currentMemo)); c.id = uid(); c.updatedAt = Date.now();
+    openMemo(c);
+  }
+  setStatus("📄 ทำสำเนาแล้ว — กำลังแก้ไขใบสำเนา");
+};
+$("#btnDelete").onclick = () => {
+  if (activeTab === "wl") {
+    if (!confirm(`ลบบันทึก "${recordLabel(current)}" ใช่หรือไม่?`)) return;
+    delete records[current.id];
+    const rest = Object.values(records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    openRecord(rest[0] || newRecord());
+  } else {
+    if (!confirm(`ลบบันทึกข้อความ "${memoLabel(currentMemo)}" ใช่หรือไม่?`)) return;
+    delete memoRecords[currentMemo.id];
+    const rest = Object.values(memoRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    openMemo(rest[0] || newMemoRecord());
+  }
+};
+function download(name, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const safeName = (s) => String(s || "").replace(/[\\/:*?"<>|\s]+/g, "-");
+$("#btnExport").onclick = () => {
+  if (activeTab === "wl") {
+    const h = current.header;
+    download(`workload_${safeName(h.year)}-${safeName(h.month)}-${safeName(h.day)}_เวร${safeName(h.shift)}.json`, current);
+  } else {
+    download(`memo_ขอเสริม_${safeName(currentMemo.date)}.json`, currentMemo);
+  }
+};
+$("#btnImport").onclick = () => $("#importInput").click();
+$("#importInput").onchange = async (e) => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  try {
+    const obj = JSON.parse(await file.text());
+    if (Array.isArray(obj.records) || Array.isArray(obj.memoRecords) || Array.isArray(obj.staffList)) {
+      let cWl = 0, cMemo = 0, cStaff = 0;
+      (obj.records || []).forEach((r) => { const n = normalize(r); records[n.id] = n; cWl++; });
+      (obj.memoRecords || []).forEach((m) => { const n = normalizeMemo(m); memoRecords[n.id] = n; cMemo++; });
+      (obj.staffList || []).forEach((s) => { if (s?.name) { rememberStaff(s.name, s.position || ""); cStaff++; } });
+      if (obj.records?.length) openRecord(normalize(obj.records[0]));
+      if (obj.memoRecords?.length) openMemo(normalizeMemo(obj.memoRecords[0]));
+      setStatus(`📂 นำเข้า Work load ${cWl} ใบ, ขอเสริม ${cMemo} ใบ, รายชื่อ ${cStaff} คน`);
+    } else if (obj.type === "memo" || (obj.subject && obj.sig1)) {
+      switchTab("memo"); openMemo(normalizeMemo(obj)); setStatus("📂 เปิดใบขอเสริมเรียบร้อย");
+    } else if (obj.header || obj.team1 || obj.team2) {
+      switchTab("wl"); openRecord(normalize(obj)); setStatus("📂 เปิดใบ Work load เรียบร้อย");
+    } else throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+  } catch (err) { alert("เปิดไฟล์ไม่ได้: " + err.message); }
+};
+$("#btnPrint").onclick = () => {
+  closeAc();
+  if (activeTab === "wl") $$("#sheet input, #sheet textarea").forEach(fit);
+  else $$("#memoSheet input, #memoSheet textarea").forEach(fit);
+  window.print();
+};
+$("#btnPrintBlank").onclick = () => {
+  closeAc();
+  blankMode = true;
+  const savedWl = current, savedMemo = currentMemo;
+  if (activeTab === "wl") {
+    current = normalize({ header: {}, team1: {}, team2: {} });
+    fillSheet();
+  } else {
+    currentMemo = normalizeMemo({ ...newMemoRecord(), date: "", rows: [emptyMemoRow(), emptyMemoRow(), emptyMemoRow()] });
+    fillMemo();
+  }
+  const restore = () => {
+    window.removeEventListener("afterprint", restore);
+    current = savedWl; currentMemo = savedMemo; blankMode = false;
+    if (activeTab === "wl") fillSheet(); else fillMemo();
+  };
+  window.addEventListener("afterprint", restore);
+  window.print();
+  setTimeout(() => { if (blankMode) restore(); }, 1500);
+};
+
+/* ---------- Settings ---------- */
+const dlg = $("#settingsDlg");
+$("#btnSettings").onclick = () => {
+  $("#sTitle").value = settings.titleText; $("#sTotalLabel").value = settings.totalLabel;
+  $("#sSigner").value = settings.signerName; $("#sSignerTitle").value = settings.signerTitle;
+  $("#sRows").value = settings.rows; $("#sModel").value = settings.model;
+  $("#sAutoCalc").checked = settings.autoCalc; $("#sRateSmall").value = settings.rateSmall;
+  $("#sRateBig").value = settings.rateBig; $("#sDivide").checked = settings.divideByScrub;
+  $("#sMemoOrg").value = settings.memoOrg; $("#sMemoDocNo").value = settings.memoDocNo;
+  $("#sMemoSubject").value = settings.memoSubject; $("#sMemoTo").value = settings.memoTo;
+  $("#sShowGaruda").checked = settings.showGaruda !== false;
+  dlg.showModal();
+};
+$("#btnSettingsCancel").onclick = () => dlg.close();
+$("#btnSettingsSave").onclick = () => {
+  settings = { ...settings,
+    titleText: $("#sTitle").value.trim() || DEFAULT_SETTINGS.titleText,
+    totalLabel: $("#sTotalLabel").value.trim() || DEFAULT_SETTINGS.totalLabel,
+    signerName: $("#sSigner").value.trim(), signerTitle: $("#sSignerTitle").value.trim(),
+    rows: Math.min(24, Math.max(8, parseInt($("#sRows").value, 10) || 16)),
+    model: ($("#sModel").value.trim() || DEFAULT_SETTINGS.model).replace(/^models\//, ""),
+    autoCalc: $("#sAutoCalc").checked, rateSmall: Number($("#sRateSmall").value) || 0,
+    rateBig: Number($("#sRateBig").value) || 0, divideByScrub: $("#sDivide").checked,
+    memoOrg: $("#sMemoOrg").value.trim() || DEFAULT_SETTINGS.memoOrg,
+    memoDocNo: $("#sMemoDocNo").value.trim() || DEFAULT_SETTINGS.memoDocNo,
+    memoSubject: $("#sMemoSubject").value.trim() || DEFAULT_SETTINGS.memoSubject,
+    memoTo: $("#sMemoTo").value.trim() || DEFAULT_SETTINGS.memoTo,
+    showGaruda: $("#sShowGaruda").checked };
+  localStorage.setItem(LS.set, JSON.stringify(settings));
+  dlg.close(); buildSheet(); normalize(current); fillSheet(); fillMemo(); changed(); fitZoom();
+};
+$("#garudaFile").onchange = (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { localStorage.setItem(LS.garuda, rd.result); renderGaruda(); setStatus("✔ เปลี่ยนรูปตราครุฑแล้ว"); };
+  rd.readAsDataURL(f);
+};
+$("#btnResetGaruda").onclick = () => { localStorage.removeItem(LS.garuda); renderGaruda(); setStatus("✔ กลับไปใช้รูปครุฑเริ่มต้นแล้ว"); };
+$("#btnBackup").onclick = () => {
+  const d = new Date();
+  download(`or_forms_backup_${d.getFullYear() + 543}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.json`,
+    { app: "or-workload-form", version: 2, exportedAt: d.toISOString(), settings, staffList,
+      records: Object.values(records), memoRecords: Object.values(memoRecords) });
+};
+
+/* ---------- Scan Panel (Form 1) ---------- */
+const panel = $("#scanPanel");
+$("#btnScan").onclick = () => { panel.classList.toggle("open"); fitZoom(); };
+$("#btnCloseScan").onclick = () => { panel.classList.remove("open"); fitZoom(); };
+const savedKey = localStorage.getItem(LS.key) || sessionStorage.getItem(LS.key) || "";
+$("#apiKey").value = savedKey;
+$("#rememberKey").checked = savedKey ? !!localStorage.getItem(LS.key) : true;
+$("#autoScan").checked = settings.autoScan !== false;
+$("#autoScan").addEventListener("change", () => {
+  settings.autoScan = $("#autoScan").checked;
+  localStorage.setItem(LS.set, JSON.stringify(settings));
+});
+function updateKeyBadge() {
+  const b = $("#keyBadge");
+  const k = $("#apiKey").value.trim();
+  b.textContent = k ? "พร้อมใช้" : "ยังไม่ใส่ Key";
+  b.className = "badge " + (k ? "ok" : "no");
+}
+function storeKey() {
+  const k = $("#apiKey").value.trim();
+  localStorage.removeItem(LS.key); sessionStorage.removeItem(LS.key);
+  if (k) ($("#rememberKey").checked ? localStorage : sessionStorage).setItem(LS.key, k);
+  updateKeyBadge();
+}
+$("#apiKey").addEventListener("input", storeKey);
+$("#apiKey").addEventListener("change", storeKey);
+$("#rememberKey").addEventListener("change", storeKey);
+updateKeyBadge();
+function syncMode() { $("#geminiOpts").style.display = ocrMode() === "gemini" ? "" : "none"; }
+const ocrMode = () => document.querySelector('input[name="ocrMode"]:checked').value;
+$$('input[name="ocrMode"]').forEach((r) => r.addEventListener("change", syncMode));
+
+async function detectWorkingModel(key) {
+  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+    headers: { "x-goog-api-key": key }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = data.error?.message || res.statusText;
+    if (res.status === 400 || res.status === 403) throw new Error("API Key ไม่ถูกต้องหรือไม่มีสิทธิ์: " + msg);
+    throw new Error(msg);
+  }
+  const names = (data.models || [])
+    .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
+    .map((m) => (m.name || "").replace(/^models\//, ""))
+    .filter((n) => n.startsWith("gemini-"));
+  const preferred = [
+    "gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.0-flash", "gemini-3-flash-preview",
+    "gemini-2.5-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"
+  ];
+  for (const p of preferred) if (names.includes(p)) return p;
+  const flash = names.filter((n) => n.includes("flash") && !/tts|audio|live|image|embedding/i.test(n));
+  if (flash.length) return flash[flash.length - 1];
+  return names[0] || DEFAULT_SETTINGS.model;
+}
+$("#btnTestKey").onclick = async () => {
+  const key = $("#apiKey").value.trim();
+  if (!key) return ocrStatus("กรุณาวาง Gemini API Key ก่อนกดทดสอบ", "err");
+  storeKey();
+  const btn = $("#btnTestKey"); btn.disabled = true;
+  ocrStatus("⏳ กำลังทดสอบ Key และเลือกโมเดลที่ใช้งานได้...");
+  try {
+    const model = await detectWorkingModel(key);
+    settings.model = model;
+    localStorage.setItem(LS.set, JSON.stringify(settings));
+    ocrStatus(`✔ Key ใช้งานได้! เลือกโมเดล "${model}" ให้อัตโนมัติแล้ว`, "ok");
+  } catch (err) { ocrStatus("✖ " + err.message, "err"); }
+  finally { btn.disabled = false; }
+};
+
+async function handleFile(file) {
+  if (!file || !file.type.startsWith("image/")) return ocrStatus("ไฟล์นี้ไม่ใช่รูปภาพ", "err");
+  try {
+    imageDataUrl = await prepImage(file);
+    $("#preview").src = imageDataUrl; $("#preview").style.display = "block";
+    if ($("#autoScan").checked && (ocrMode() !== "gemini" || $("#apiKey").value.trim())) {
+      runOcrFlow(true);
+    } else {
+      ocrStatus("รูปพร้อมแล้ว กด 'อ่านข้อมูลจากรูป' ได้เลย", "ok");
+    }
+  } catch { ocrStatus("เปิดรูปนี้ไม่ได้ (ถ้าเป็นไฟล์ HEIC จาก iPhone ให้แปลงเป็น JPG ก่อน)", "err"); }
+}
+async function prepImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const max = 2200, sc = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.88);
+  } finally { URL.revokeObjectURL(url); }
+}
+$("#camInput").onchange = (e) => { handleFile(e.target.files[0]); e.target.value = ""; };
+$("#fileInput").onchange = (e) => { handleFile(e.target.files[0]); e.target.value = ""; };
+const dz = $("#dropZone");
+dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("over"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("over"); handleFile(e.dataTransfer.files[0]); });
+document.addEventListener("paste", (e) => {
+  if (activeTab !== "wl") return;
+  const item = Array.from(e.clipboardData?.items || []).find((i) => i.type.startsWith("image/"));
+  if (item) { e.preventDefault(); panel.classList.add("open"); fitZoom(); handleFile(item.getAsFile()); }
+});
+function ocrStatus(t, cls = "") { const s = $("#ocrStatus"); s.textContent = t; s.className = cls; }
+
+const PROMPT = `คุณคือระบบอ่านเอกสารโรงพยาบาล (OCR) อ่านภาพนี้ ซึ่งอาจเป็น "แบบบันทึกค่าตอบแทน Work load ห้องผ่าตัด" ที่เขียนด้วยลายมือภาษาไทย/อังกฤษ หรือเป็นเอกสารอื่นที่มีข้อมูลผู้ป่วย (เช่น ตารางผ่าตัด OR list, หน้าจอโปรแกรมโรงพยาบาล, สติกเกอร์ผู้ป่วย, ใบนัด)
+ตอบกลับเป็น JSON อย่างเดียว ตามโครงสร้างนี้:
+{"header":{"work":"","day":"","month":"","year":"","shift":""},
+ "team1":{"scrub1":"","scrub2":"","scrub3":"","total":"","rows":[{"name":"","hn":"","an":"","diagnosis":"","operation":"","small":false,"big":false}]},
+ "team2":{"scrub1":"","scrub2":"","scrub3":"","total":"","rows":[]}}
+กฎ:
+- ถ้าเป็นแบบฟอร์มนี้: ตารางฝั่งซ้าย = team1, ฝั่งขวา = team2 อ่านทีละแถวจากบนลงล่าง; header.work = ข้อความหลัง "งาน", day/month/year(พ.ศ.)/shift(เวร) ตามหัวกระดาษ; total = ตัวเลขยอดเงินรวมแต่ละฝั่ง
+- ถ้าเป็นเอกสารอื่น: ใส่ผู้ป่วยทุกคนลงใน team1.rows ตามลำดับ
+- name = ชื่อ-สกุลผู้ป่วย
+- hn = เลข HN ของผู้ป่วยเท่านั้น (เอาเฉพาะเลข/รหัส ไม่ต้องใส่คำว่า HN นำหน้า ถ้าไม่มีให้เป็น "")
+- an = เลข AN (Admit Number) ของผู้ป่วยเท่านั้น (ถ้ามีในภาพ ไม่ว่าจะอยู่คอลัมน์แยก อยู่หลังเครื่องหมาย / หรืออยู่บรรทัดล่างของ HN ให้ดึงมาใส่ในช่อง an เอาเฉพาะเลข/รหัส ไม่ต้องใส่คำว่า AN หรือเครื่องหมาย / นำหน้า ถ้าไม่มีให้เป็น "")
+- diagnosis = การวินิจฉัย, operation = หัตถการ/การผ่าตัด
+- small = true เมื่อมีเครื่องหมายในช่อง "เล็ก", big = true เมื่อมีเครื่องหมายในช่อง "ใหญ่"
+- ไม่ต้องใส่แถวที่ว่าง ห้ามเดาหรือแต่งข้อมูลที่ไม่มีในภาพ ช่องที่ไม่มีข้อมูลให้เป็น ""
+- ถ้าอ่านไม่ชัด ให้ใส่สิ่งที่อ่านได้แล้วต่อท้ายด้วย "(?)"
+- ศัพท์การแพทย์ภาษาอังกฤษให้สะกดให้ถูกต้องตามที่ตั้งใจเขียน`;
+
+async function callGeminiOnce(key, modelName, b64) {
+  const cleanModel = String(modelName || DEFAULT_SETTINGS.model).replace(/^models\//, "");
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+      generationConfig: { responseMimeType: "application/json", temperature: 0 }
+    })
+  });
+  const data = await res.json().catch(() => ({}));
+  return { res, data, cleanModel };
+}
+async function runGemini() {
+  const key = $("#apiKey").value.trim();
+  if (!key) throw new Error("กรุณาใส่ Gemini API Key ก่อน (ขอฟรีที่ aistudio.google.com/apikey)");
+  storeKey();
+  const b64 = imageDataUrl.split(",")[1];
+  let { res, data, cleanModel } = await callGeminiOnce(key, settings.model, b64);
+  if (!res.ok && (res.status === 404 || /no longer available|not found/i.test(data.error?.message || ""))) {
+    const suggestedMatch = (data.error?.message || "").match(/models\/(gemini-[a-z0-9._-]+)/i);
+    let fallback = suggestedMatch ? suggestedMatch[1] : "";
+    if (!fallback || fallback === cleanModel) {
+      try { fallback = await detectWorkingModel(key); } catch {}
+    }
+    if (fallback && fallback !== cleanModel) {
+      ocrStatus(`🔄 โมเดล "${cleanModel}" ใช้งานไม่ได้ สลับไปใช้ "${fallback}" อัตโนมัติ...`);
+      settings.model = fallback;
+      localStorage.setItem(LS.set, JSON.stringify(settings));
+      ({ res, data, cleanModel } = await callGeminiOnce(key, fallback, b64));
+    }
+  }
+  if (!res.ok) {
+    const msg = data.error?.message || res.statusText;
+    if (res.status === 400 || res.status === 403) throw new Error("API Key ไม่ถูกต้องหรือไม่มีสิทธิ์: " + msg);
+    if (res.status === 404) throw new Error(`ไม่พบโมเดล "${cleanModel}" — กดปุ่ม "✔ ทดสอบ" หรือเปลี่ยนชื่อโมเดลที่ ⚙ ตั้งค่า (${msg})`);
+    if (res.status === 429) throw new Error("ใช้งานเกินโควตา กรุณารอสักครู่แล้วลองใหม่: " + msg);
+    throw new Error(msg);
+  }
+  const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+  if (!text) throw new Error("AI ไม่ส่งผลลัพธ์กลับมา ลองถ่ายรูปใหม่ให้ชัดขึ้น");
+  return JSON.stringify(parseJsonLoose(text), null, 2);
+}
+function parseJsonLoose(t) {
+  const cleaned = t.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+  return JSON.parse(cleaned);
+}
+async function loadTesseract() {
+  if (window.Tesseract) return;
+  await new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload = res; s.onerror = () => rej(new Error("โหลดตัวอ่าน OCR ไม่ได้ (ต้องเชื่อมต่ออินเทอร์เน็ตครั้งแรก)"));
+    document.head.appendChild(s);
+  });
+}
+async function runTesseract() {
+  await loadTesseract();
+  const { data } = await Tesseract.recognize(imageDataUrl, "tha+eng", {
+    logger: (m) => { if (m.status) ocrStatus(`⏳ ${m.status} ${Math.round((m.progress || 0) * 100)}%`); }
+  });
+  return data.text;
+}
+async function runOcrFlow(autoFill = false) {
+  if (!imageDataUrl) return ocrStatus("กรุณาถ่ายรูปหรือเลือกรูปก่อน", "err");
+  const btn = $("#btnRunOcr"); btn.disabled = true;
+  ocrStatus("⏳ กำลังอ่านข้อมูลจากรูป...");
+  try {
+    const mode = ocrMode();
+    const out = mode === "gemini" ? await runGemini() : await runTesseract();
+    $("#ocrResult").value = out;
+    if (mode === "gemini" && autoFill) {
+      const r = applyExtract(parseJsonLoose(out), $("#target").value, $("#fillMode").value);
+      ocrStatus(`✔ อ่านและเติมลงฟอร์มอัตโนมัติแล้ว ${r.added} แถว` + (r.overflow ? ` · ⚠ เกินจำนวนแถว ${r.overflow} แถว` : "") + " — กรุณาตรวจทานก่อนพิมพ์", r.overflow ? "err" : "ok");
+    } else {
+      ocrStatus(mode === "gemini" ? "✔ อ่านเสร็จแล้ว ตรวจทานแล้วกด 'เติมลงฟอร์ม'" :
+        "✔ อ่านเสร็จแล้ว คลิกช่องในฟอร์ม → เลือกข้อความด้านล่าง → กด 'ใส่ข้อความที่เลือก'", "ok");
+    }
+  } catch (err) { ocrStatus("✖ " + err.message, "err"); }
+  finally { btn.disabled = false; }
+}
+$("#btnRunOcr").onclick = () => runOcrFlow($("#autoScan").checked);
+
+function formatHnAn(hnRaw, anRaw) {
+  const clean = (v, rx) => {
+    const t = String(v == null ? "" : v).trim().replace(rx, "").trim();
+    return /^[-—–]+$|^none$|^null$|^ไม่มี$/i.test(t) ? "" : t;
+  };
+  let h = clean(hnRaw, /^hn\s*[:.\-#]?\s*/i);
+  let a = clean(anRaw, /^[/\\\s]*(?:an\s*[:.\-#]?\s*)?/i);
+  if (!a && h) {
+    const m = h.match(/^([^\n/]+?)[\s]*[/\n][\s]*(?:an\s*[:.\-#]?\s*)?(.+)$/i)
+           || h.match(/^(.+?)\s+an\s*[:.\-#]?\s*(.+)$/i);
+    if (m) {
+      h = clean(m[1], /^hn\s*[:.\-#]?\s*/i);
+      a = clean(m[2], /^[/\\\s]*(?:an\s*[:.\-#]?\s*)?/i);
+    }
+  }
+  if (h && a) return `${h}\n/${a}`;
+  if (a) return `/${a}`;
+  return h;
+}
+function applyExtract(obj, target, mode) {
+  if (Array.isArray(obj)) obj = { rows: obj };
+  const replace = mode === "replace";
+  const str = (v) => (v == null ? "" : String(v).trim());
+  const bool = (v) => v === true || v === 1 || ["true", "✓", "/", "x", "1"].includes(String(v).toLowerCase().trim());
+  const put = (path, val) => { val = str(val); if (!val) return; if (replace || !str(getPath(current, path))) setPath(current, path, val); };
+  if (obj.header) ["work", "day", "month", "year", "shift"].forEach((k) => put("header." + k, obj.header[k]));
+  let teams = { team1: obj.team1 || null, team2: obj.team2 || null };
+  if (Array.isArray(obj.rows)) {
+    const t = target === "team2" ? "team2" : "team1";
+    teams[t] = { ...(teams[t] || {}), rows: [...((teams[t] && teams[t].rows) || []), ...obj.rows] };
+  }
+  if (target !== "auto") {
+    const merged = { rows: [] };
+    for (const t of TEAMS) if (teams[t]) {
+      ["scrub1", "scrub2", "scrub3", "total"].forEach((k) => { merged[k] = merged[k] || teams[t][k]; });
+      merged.rows.push(...(teams[t].rows || []));
+    }
+    teams = { team1: null, team2: null }; teams[target] = merged;
+  }
+  let added = 0, overflow = 0;
+  for (const t of TEAMS) {
+    const src = teams[t]; if (!src) continue;
+    ["scrub1", "scrub2", "scrub3"].forEach((k) => {
+      put(`${t}.${k}`, src[k]);
+      if (src[k]) rememberStaff(src[k]);
+    });
+    if (!settings.autoCalc) put(`${t}.total`, src.total);
+    const rows = (src.rows || []).filter((r) => r && Object.values(r).some((v) => v === true || (typeof v === "string" && v.trim())));
+    const dest = current[t].rows;
+    if (replace && rows.length) for (let i = 0; i < dest.length; i++) dest[i] = emptyRow();
+    let i = 0;
+    for (const r of rows) {
+      while (i < settings.rows && !isRowEmpty(dest[i])) i++;
+      if (i >= settings.rows) { overflow++; continue; }
+      dest[i] = { name: str(r.name), hn: formatHnAn(r.hn, r.an), diagnosis: str(r.diagnosis), operation: str(r.operation),
+                  small: bool(r.small), big: bool(r.big) && !bool(r.small) };
+      added++; i++;
+    }
+  }
+  fillSheet(); changed();
+  return { added, overflow };
+}
+$("#btnApply").onclick = () => {
+  const txt = $("#ocrResult").value.trim();
+  if (!txt) return ocrStatus("ยังไม่มีข้อมูลให้เติม", "err");
+  let obj;
+  try { obj = parseJsonLoose(txt); }
+  catch { return ocrStatus("ผลลัพธ์ไม่ใช่ JSON — ใช้ปุ่ม 'ใส่ข้อความที่เลือก' แทน", "err"); }
+  const r = applyExtract(obj, $("#target").value, $("#fillMode").value);
+  ocrStatus(`✔ เติมข้อมูลแล้ว ${r.added} แถว` + (r.overflow ? ` · ⚠ เกินจำนวนแถว ${r.overflow} แถว (ทำใบใหม่แล้วเติมต่อ หรือเพิ่มจำนวนแถวในตั้งค่า)` : "") + " — กรุณาตรวจทานก่อนพิมพ์", r.overflow ? "err" : "ok");
+};
+$("#btnInsertSel").onclick = () => {
+  const ta = $("#ocrResult");
+  const sel = ta.value.substring(ta.selectionStart, ta.selectionEnd).replace(/\s+/g, " ").trim();
+  if (!lastField) return ocrStatus("คลิกช่องในฟอร์มที่ต้องการเติมก่อน", "err");
+  if (!sel) return ocrStatus("เลือก (ลากคลุม) ข้อความในกล่องผลลัพธ์ก่อน", "err");
+  lastField.value = sel; lastField.dispatchEvent(new Event("input", { bubbles: true }));
+  ocrStatus("✔ ใส่ข้อความลงช่องแล้ว", "ok");
+};
+
+/* ---------- Zoom to fit screen ---------- */
+function fitZoom() {
+  const wrap = $("#sheetWrap");
+  const paper = activeTab === "wl" ? $("#paperWl") : $("#paperMemo");
+  paper.style.zoom = 1;
+  const full = paper.offsetWidth;
+  const avail = wrap.clientWidth - 4;
+  if (full > 0 && avail > 0) paper.style.zoom = Math.max(0.35, Math.min(1, avail / full));
+}
+window.addEventListener("resize", fitZoom);
+
+/* ---------- Init ---------- */
+harvestExistingStaff();
+buildSheet();
+syncMode();
+const startWlId = localStorage.getItem(LS.cur);
+const sortedWl = Object.values(records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+current = normalize(records[startWlId] || sortedWl[0] || newRecord());
+records[current.id] = current;
+fillSheet();
+
+const startMemoId = localStorage.getItem(LS.memoCur);
+const sortedMemo = Object.values(memoRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+currentMemo = normalizeMemo(memoRecords[startMemoId] || sortedMemo[0] || newMemoRecord());
+memoRecords[currentMemo.id] = currentMemo;
+fillMemo();
+
+switchTab(activeTab);
+if (document.fonts) document.fonts.ready.then(() => {
+  $$("#sheet input, #sheet textarea, #memoSheet input, #memoSheet textarea").forEach(fit);
+});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
