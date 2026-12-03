@@ -1,5 +1,5 @@
-const CACHE_NAME = "or-forms-v1.4";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE_NAME = "or-forms-v1.5";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./staff.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
