@@ -149,6 +149,33 @@
   .ac-add { padding:6px 10px; font-size:12.5px; color:var(--accent); font-weight:600; cursor:pointer; background:#f0fdfa; }
   .ac-add:hover { background:#ccfbf1; }
 
+  /* ---------- Thai Calendar & Shift Picker Popups ---------- */
+  #calPop, #shiftMenu { position:fixed; z-index:1000; display:none; background:#fff; border:1px solid #94a3b8;
+                        border-radius:10px; box-shadow:0 10px 28px rgba(15,23,42,.22); font-size:13.5px; color:#0f172a; }
+  #calPop.open, #shiftMenu.open { display:block; }
+  #calPop { width:272px; padding:10px; user-select:none; }
+  .cal-head { display:flex; align-items:center; justify-content:space-between; gap:4px; margin-bottom:8px; }
+  .cal-title { font-weight:700; color:var(--accent2); font-size:14.5px; text-align:center; flex:1; }
+  .cal-nav { border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; width:28px; height:28px; cursor:pointer; font:inherit; font-weight:700; }
+  .cal-nav:hover { background:#e2e8f0; }
+  .cal-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; text-align:center; }
+  .cal-dow { font-size:11.5px; font-weight:700; color:#64748b; padding:3px 0; }
+  .cal-dow:first-child { color:#dc2626; }
+  .cal-day { border:0; background:transparent; border-radius:7px; height:30px; cursor:pointer; font:inherit; font-size:13px; color:#0f172a; }
+  .cal-day:hover { background:#e0f2fe; }
+  .cal-day.today { border:1.5px solid var(--accent); font-weight:700; color:var(--accent); }
+  .cal-day.sel { background:var(--accent2); color:#fff; font-weight:700; }
+  .cal-day.sun { color:#dc2626; }
+  .cal-day.sel.sun { color:#fff; }
+  .cal-foot { display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:6px; border-top:1px solid #e2e8f0; }
+  #shiftMenu { min-width:175px; padding:4px; }
+  .shift-opt { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:7px 10px; border-radius:7px; cursor:pointer; }
+  .shift-opt:hover, .shift-opt.active { background:#e0f2fe; }
+  .shift-opt b { color:var(--accent2); }
+  .shift-opt span { font-size:11.5px; color:#64748b; }
+  .cal-icon-btn { border:0; background:transparent; cursor:pointer; font-size:12px; padding:0 1px; line-height:1; opacity:.75; }
+  .cal-icon-btn:hover { opacity:1; }
+
   /* ---------- Scan panel ---------- */
   .panel { display:none; width:380px; flex:none; background:#fff; border-radius:12px; box-shadow:0 4px 22px rgba(0,0,0,.12);
            padding:14px; position:sticky; top:62px; max-height:calc(100vh - 80px); overflow:auto; font-size:14px; }
@@ -218,7 +245,7 @@
   @media print {
     html, body { background:#fff; }
     body.locked * { display:none !important; }
-    .toolbar, .panel, .no-print, dialog, #acMenu, #loginGate { display:none !important; }
+    .toolbar, .panel, .no-print, dialog, #acMenu, #calPop, #shiftMenu, #loginGate { display:none !important; }
     .workspace { display:block; padding:0; }
     .sheet-wrap { display:block; overflow:visible; }
     .paper { zoom:1 !important; box-shadow:none; }
@@ -270,7 +297,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.0</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.1</span>
 </div>
 
 <div class="workspace">
@@ -282,10 +309,10 @@
         <div class="title">
           <span id="lblTitle"></span>
           <input class="dot" style="width:38mm" data-f="header.work">
-          <span>ประจำวันที่</span><input class="dot" style="width:11mm" data-f="header.day">
+          <span>ประจำวันที่</span><input class="dot" style="width:11mm" data-f="header.day" data-cal="wl" title="คลิกเพื่อเลือกวันที่จากปฏิทิน"><button type="button" class="cal-icon-btn no-print" id="btnWlCal" title="เปิดปฏิทินเลือกวันที่">📅</button>
           <span>เดือน</span><input class="dot" style="width:27mm" data-f="header.month">
           <span>พ.ศ.</span><input class="dot" style="width:15mm" data-f="header.year">
-          <span>เวร</span><input class="dot" style="width:16mm" data-f="header.shift">
+          <span>เวร</span><input class="dot" style="width:16mm" data-f="header.shift" data-shift-pick="1" autocomplete="off" title="คลิกเพื่อเลือก เช้า / บ่าย / ดึก">
         </div>
         <div class="frame">
           <div id="halves"></div>
@@ -320,7 +347,7 @@
           <span class="lbl">ที่</span>
           <input class="dot-in" style="flex:0.82" data-m="docNo">
           <span class="lbl" style="margin-left:6px">วันที่</span>
-          <input class="dot-in" style="flex:1" data-m="date">
+          <input class="dot-in" style="flex:1" data-m="date" data-cal="memo-long" title="คลิกเพื่อเลือกวันที่จากปฏิทิน">
         </div>
         <div class="memo-field">
           <span class="lbl">เรื่อง</span>
@@ -486,8 +513,10 @@
   </aside>
 </div>
 
-<!-- ==================== AUTOCOMPLETE POPUP ==================== -->
+<!-- ==================== AUTOCOMPLETE / CALENDAR / SHIFT POPUPS ==================== -->
 <div id="acMenu" role="listbox"></div>
+<div id="calPop" role="dialog" aria-label="ปฏิทินเลือกวันที่"></div>
+<div id="shiftMenu" role="listbox" aria-label="เลือกเวร"></div>
 
 <!-- ==================== STAFF DIRECTORY DIALOG ==================== -->
 <dialog id="staffDlg">
@@ -826,6 +855,166 @@ function openAc(el) {
   positionAcMenu(el);
 }
 function closeAc() { acMenu.classList.remove("open"); acTarget = null; acItems = []; acIndex = -1; }
+
+/* ---------- Thai Calendar & Shift Picker ---------- */
+const calPop = $("#calPop");
+const shiftMenu = $("#shiftMenu");
+const SHIFT_OPTIONS = [
+  { val: "เช้า", icon: "☀️", time: "08.00น.-16.00น." },
+  { val: "บ่าย", icon: "🌤", time: "16.00น.-24.00น." },
+  { val: "ดึก", icon: "🌙", time: "24.00น.-08.00น." }
+];
+let calTarget = null, calMode = "wl", calYear = new Date().getFullYear(), calMonth = new Date().getMonth(), calSelDay = null;
+let shiftTarget = null;
+
+function placePopup(pop, el, minW) {
+  const r = el.getBoundingClientRect();
+  const top = r.bottom + 4;
+  const w = Math.max(minW, pop.offsetWidth || minW);
+  pop.style.left = Math.max(6, Math.min(r.left, window.innerWidth - w - 8)) + "px";
+  if (window.innerHeight - top < 270 && r.top > 280) {
+    pop.style.top = "auto";
+    pop.style.bottom = (window.innerHeight - r.top + 4) + "px";
+  } else {
+    pop.style.bottom = "auto";
+    pop.style.top = top + "px";
+  }
+}
+function closeCal() { calPop.classList.remove("open"); calTarget = null; }
+function closeShift() { shiftMenu.classList.remove("open"); shiftTarget = null; }
+function closeAllPopups() { closeAc(); closeCal(); closeShift(); }
+
+function parseInitialCalDate(el, mode) {
+  const now = new Date();
+  let y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  if (mode === "wl" && current?.header) {
+    const hd = parseInt(current.header.day, 10);
+    const hm = THAI_MONTHS.indexOf((current.header.month || "").trim());
+    const hy = parseInt(current.header.year, 10);
+    if (hy > 2400) y = hy - 543;
+    if (hm >= 0) m = hm;
+    if (hd >= 1 && hd <= 31) d = hd;
+  } else {
+    const txt = (el.value || "").trim();
+    const parts = txt.split(/\s+/);
+    if (parts.length >= 3) {
+      const pd = parseInt(parts[0], 10);
+      let pm = THAI_MONTHS.indexOf(parts[1]);
+      if (pm < 0) pm = Object.values(THAI_MONTH_SHORT).indexOf(parts[1]);
+      let py = parseInt(parts[2], 10);
+      if (py > 0 && py < 100) py += 2500;
+      if (py > 2400) y = py - 543;
+      if (pm >= 0) m = pm;
+      if (pd >= 1 && pd <= 31) d = pd;
+    }
+  }
+  return { y, m, d };
+}
+function renderCal() {
+  const now = new Date();
+  const firstDow = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const beYear = calYear + 543;
+  const dows = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"].map((w) => `<div class="cal-dow">${w}</div>`).join("");
+  let cells = "";
+  for (let i = 0; i < firstDow; i++) cells += `<div></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dow = (firstDow + d - 1) % 7;
+    const isToday = d === now.getDate() && calMonth === now.getMonth() && calYear === now.getFullYear();
+    const isSel = calSelDay && d === calSelDay.d && calMonth === calSelDay.m && calYear === calSelDay.y;
+    const cls = ["cal-day", dow === 0 ? "sun" : "", isToday ? "today" : "", isSel ? "sel" : ""].filter(Boolean).join(" ");
+    cells += `<button type="button" class="${cls}" data-cal-day="${d}">${d}</button>`;
+  }
+  calPop.innerHTML =
+    `<div class="cal-head">` +
+      `<button type="button" class="cal-nav" data-cal-nav="-1" title="เดือนก่อนหน้า">◀</button>` +
+      `<div class="cal-title">${THAI_MONTHS[calMonth]} ${beYear}</div>` +
+      `<button type="button" class="cal-nav" data-cal-nav="1" title="เดือนถัดไป">▶</button>` +
+    `</div>` +
+    `<div class="cal-grid">${dows}${cells}</div>` +
+    `<div class="cal-foot">` +
+      `<button type="button" class="btn sm primary" data-cal-today="1">วันนี้</button>` +
+      `<button type="button" class="btn sm" data-cal-close="1">ปิด</button>` +
+    `</div>`;
+}
+function openCal(el) {
+  closeAc(); closeShift();
+  calTarget = el;
+  calMode = el.dataset.cal || "wl";
+  const init = parseInitialCalDate(el, calMode);
+  calYear = init.y; calMonth = init.m; calSelDay = init;
+  renderCal();
+  calPop.classList.add("open");
+  placePopup(calPop, el, 272);
+}
+function applyCalDate(y, m, d) {
+  if (!calTarget) return;
+  const be = y + 543;
+  const mLong = THAI_MONTHS[m];
+  const mShort = THAI_MONTH_SHORT[mLong] || mLong;
+  if (calMode === "wl") {
+    current.header.day = String(d);
+    current.header.month = mLong;
+    current.header.year = String(be);
+    fillSheet();
+    changed(true);
+    syncTeam2ToMemo(false);
+  } else if (calMode === "memo-long") {
+    calTarget.value = `${d} ${mLong} ${be}`;
+    calTarget.dispatchEvent(new Event("input", { bubbles: true }));
+  } else {
+    calTarget.value = `${d} ${mShort} ${String(be).slice(-2)}`;
+    calTarget.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  closeCal();
+}
+calPop.addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  const nav = e.target.closest("[data-cal-nav]");
+  if (nav) {
+    calMonth += Number(nav.dataset.calNav);
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    else if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCal(); return;
+  }
+  const dayBtn = e.target.closest("[data-cal-day]");
+  if (dayBtn) { applyCalDate(calYear, calMonth, Number(dayBtn.dataset.calDay)); return; }
+  if (e.target.closest("[data-cal-today]")) {
+    const n = new Date(); applyCalDate(n.getFullYear(), n.getMonth(), n.getDate()); return;
+  }
+  if (e.target.closest("[data-cal-close]")) { closeCal(); }
+});
+$("#btnWlCal").addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  const dayEl = $('#sheet [data-f="header.day"]');
+  if (calPop.classList.contains("open") && calTarget === dayEl) closeCal();
+  else openCal(dayEl);
+});
+
+function openShift(el) {
+  closeAc(); closeCal();
+  shiftTarget = el;
+  const cur = (el.value || "").trim();
+  shiftMenu.innerHTML = SHIFT_OPTIONS.map((o) =>
+    `<div class="shift-opt${cur === o.val ? " active" : ""}" data-shift-val="${o.val}">` +
+      `<b>${o.icon} ${o.val}</b><span>${o.time}</span>` +
+    `</div>`
+  ).join("");
+  shiftMenu.classList.add("open");
+  placePopup(shiftMenu, el, 185);
+}
+shiftMenu.addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  const opt = e.target.closest("[data-shift-val]");
+  if (!opt || !shiftTarget) return;
+  shiftTarget.value = opt.dataset.shiftVal;
+  shiftTarget.dispatchEvent(new Event("input", { bubbles: true }));
+  closeShift();
+});
+document.addEventListener("mousedown", (e) => {
+  if (calPop.classList.contains("open") && !e.target.closest("#calPop") && !e.target.closest("[data-cal]") && !e.target.closest("#btnWlCal")) closeCal();
+  if (shiftMenu.classList.contains("open") && !e.target.closest("#shiftMenu") && !e.target.closest("[data-shift-pick]")) closeShift();
+});
 function getLinkedPosInput(nameEl) {
   const pm = nameEl?.dataset?.posM;
   return pm ? $(`#memoSheet [data-m="${pm}"]`) : null;
@@ -860,8 +1049,15 @@ acMenu.addEventListener("mousedown", (e) => {
 });
 document.addEventListener("focusin", (e) => {
   const el = e.target;
-  if (el.dataset && el.dataset.staff === "1") openAc(el);
-  else if (!el.closest("#acMenu")) closeAc();
+  if (el.dataset && el.dataset.staff === "1") { closeCal(); closeShift(); openAc(el); }
+  else if (el.dataset && el.dataset.cal) { openCal(el); }
+  else if (el.dataset && el.dataset.shiftPick === "1") { openShift(el); }
+  else if (!el.closest("#acMenu") && !el.closest("#calPop") && !el.closest("#shiftMenu")) { closeAllPopups(); }
+});
+document.addEventListener("click", (e) => {
+  const el = e.target;
+  if (el.dataset && el.dataset.cal && !calPop.classList.contains("open")) openCal(el);
+  else if (el.dataset && el.dataset.shiftPick === "1" && !shiftMenu.classList.contains("open")) openShift(el);
 });
 document.addEventListener("input", (e) => {
   const el = e.target;
@@ -884,13 +1080,17 @@ document.addEventListener("focusout", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closeAllPopups(); return; }
   if (!acMenu.classList.contains("open") || !acTarget) return;
   if (e.key === "ArrowDown" && acItems.length) { e.preventDefault(); acIndex = (acIndex + 1) % acItems.length; updateAcActive(); }
   else if (e.key === "ArrowUp" && acItems.length) { e.preventDefault(); acIndex = (acIndex - 1 + acItems.length) % acItems.length; updateAcActive(); }
   else if (e.key === "Enter" && acIndex >= 0 && acItems[acIndex]) { e.preventDefault(); e.stopPropagation(); pickStaff(acItems[acIndex]); }
-  else if (e.key === "Escape") { closeAc(); }
 }, true);
-window.addEventListener("scroll", () => { if (acTarget && acMenu.classList.contains("open")) positionAcMenu(acTarget); }, true);
+window.addEventListener("scroll", () => {
+  if (acTarget && acMenu.classList.contains("open")) positionAcMenu(acTarget);
+  if (calTarget && calPop.classList.contains("open")) placePopup(calPop, calTarget, 272);
+  if (shiftTarget && shiftMenu.classList.contains("open")) placePopup(shiftMenu, shiftTarget, 185);
+}, true);
 
 /* ---------- Staff Manager Modal ---------- */
 const staffDlg = $("#staffDlg");
@@ -1208,8 +1408,8 @@ function buildMemoRows() {
   const rows = currentMemo.rows;
   $("#memoRows").innerHTML = rows.map((_, i) =>
     `<tr>` +
-      `<td><input data-m="rows.${i}.date"></td>` +
-      `<td><input data-m="rows.${i}.shift"></td>` +
+      `<td><input data-m="rows.${i}.date" data-cal="memo-short" title="คลิกเพื่อเลือกวันที่จากปฏิทิน"></td>` +
+      `<td><input data-m="rows.${i}.shift" data-shift-pick="1" autocomplete="off" title="คลิกเพื่อเลือก เช้า / บ่าย / ดึก"></td>` +
       `<td><input data-m="rows.${i}.time"></td>` +
       `<td class="left"><input data-m="rows.${i}.name" data-staff="1" data-pos-m="rows.${i}.pos" autocomplete="off"></td>` +
       `<td class="left"><input data-m="rows.${i}.pos"></td>` +
@@ -1384,7 +1584,7 @@ function openRecord(r) { current = normalize(r); fillSheet(); saveNow(); }
 function openMemo(m) { currentMemo = normalizeMemo(m); fillMemo(); saveNow(); }
 
 function switchTab(tab) {
-  closeAc();
+  closeAllPopups();
   activeTab = tab === "memo" ? "memo" : "wl";
   localStorage.setItem(LS.tab, activeTab);
   document.body.classList.toggle("mode-wl", activeTab === "wl");
@@ -1984,7 +2184,7 @@ function unlockApp() {
 function lockApp() {
   localStorage.removeItem(AUTH_LS);
   sessionStorage.removeItem(AUTH_LS);
-  closeAc();
+  closeAllPopups();
   document.body.classList.add("locked");
   $("#loginErr").textContent = "";
   $("#loginPw").value = "";
