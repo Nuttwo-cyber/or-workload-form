@@ -242,10 +242,9 @@
     <h2 id="loginTitle">ระบบแบบฟอร์มห้องผ่าตัด</h2>
     <div class="login-sub">กรุณาใส่รหัสผ่านเพื่อเข้าใช้งานโปรแกรม</div>
     <div class="login-pw-wrap">
-      <input type="password" id="loginPw" placeholder="รหัสผ่าน" autocomplete="current-password" autofocus>
+      <input type="password" id="loginPw" placeholder="รหัสผ่าน" autocomplete="off" autofocus>
       <button type="button" class="btn" id="btnTogglePw" title="แสดง/ซ่อนรหัสผ่าน">👁</button>
     </div>
-    <label class="login-rem"><input type="checkbox" id="loginRemember" checked><span>จำการเข้าสู่ระบบในเครื่องนี้</span></label>
     <button type="submit" class="login-btn">🔓 เข้าสู่ระบบ</button>
     <div class="login-err" id="loginErr"></div>
   </form>
@@ -271,7 +270,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v1.7</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v1.8</span>
 </div>
 
 <div class="workspace">
@@ -1865,7 +1864,6 @@ $("#loginForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const pw = $("#loginPw").value;
   if (sha256Hex(AUTH_SALT + pw) === AUTH_DIGEST) {
-    ($("#loginRemember").checked ? localStorage : sessionStorage).setItem(AUTH_LS, AUTH_DIGEST);
     unlockApp();
   } else {
     $("#loginErr").textContent = "✖ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่";
@@ -1892,11 +1890,10 @@ fillMemo();
 
 switchTab(activeTab);
 syncSharedStaff(true);
-if (localStorage.getItem(AUTH_LS) === AUTH_DIGEST || sessionStorage.getItem(AUTH_LS) === AUTH_DIGEST) {
-  unlockApp();
-} else {
-  setTimeout(() => $("#loginPw")?.focus(), 50);
-}
+// ไม่จำการเข้าสู่ระบบ — ล้างค่าเก่า (ถ้ามี) และให้กรอกรหัสผ่านทุกครั้งที่เปิดหน้าเว็บ
+localStorage.removeItem(AUTH_LS);
+sessionStorage.removeItem(AUTH_LS);
+setTimeout(() => $("#loginPw")?.focus(), 50);
 if (document.fonts) document.fonts.ready.then(() => {
   if (!document.body.classList.contains("locked")) {
     $$("#sheet input, #sheet textarea, #memoSheet input, #memoSheet textarea").forEach(fit);
