@@ -270,7 +270,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v1.9</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.0</span>
 </div>
 
 <div class="workspace">
@@ -576,6 +576,37 @@ const LS = {
   set: "orwl.settings.v1", key: "orwl.gkey", garuda: "orwl.garuda.v1"
 };
 const THAI_MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const THAI_MONTH_SHORT = {
+  "มกราคม":"ม.ค.", "กุมภาพันธ์":"ก.พ.", "มีนาคม":"มี.ค.", "เมษายน":"เม.ย.",
+  "พฤษภาคม":"พ.ค.", "มิถุนายน":"มิ.ย.", "กรกฎาคม":"ก.ค.", "สิงหาคม":"ส.ค.",
+  "กันยายน":"ก.ย.", "ตุลาคม":"ต.ค.", "พฤศจิกายน":"พ.ย.", "ธันวาคม":"ธ.ค."
+};
+const DEFAULT_STAFF = [
+  { name: "นางสาลินี พุทธขิน", position: "หัวหน้ากลุ่มงานการพยาบาลผู้ป่วยห้องผ่าตัด" },
+  { name: "น.ส.พัชรีภรณ์ พงศ์วศิน", position: "พยาบาลวิชาชีพ" },
+  { name: "นางประไพ ใจเติบ", position: "พยาบาลวิชาชีพ" },
+  { name: "นางขัตติยา บุณยรัตพันธุ์", position: "พยาบาลวิชาชีพ" },
+  { name: "นายฤทธิ์ วงศ์ละคร", position: "พยาบาลวิชาชีพ" },
+  { name: "นางประภาพร พลงาม", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.มินตรา สุภาจันทร์", position: "พยาบาลวิชาชีพ" },
+  { name: "นางผกามาศ สายตา", position: "พยาบาลวิชาชีพ" },
+  { name: "นางพัชนี หลอดคำ", position: "พยาบาลวิชาชีพ" },
+  { name: "นางวรรณสุฎา พาประจง", position: "พยาบาลวิชาชีพ" },
+  { name: "นางทัศนีย์ ณุวงษ์ศรี", position: "พยาบาลวิชาชีพ" },
+  { name: "นางสมใจ จันทวงศ์", position: "พยาบาลวิชาชีพ" },
+  { name: "นายโกวิท สายตา", position: "พยาบาลวิชาชีพ" },
+  { name: "นายทศพล โพธิ์พระทอง", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.เทียนทิพย์ กังวานตระกูล", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.พัทรภรณ์ นาศรี", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.เจนจิรา สินเติม", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.วิภาดา แก่นสาร", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.เพ็ญวิไล กันยุตะ", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.กำไลทิพย์ กันภัย", position: "พยาบาลวิชาชีพ" },
+  { name: "นายพิพัฒน์ วรศาสตร์", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.ศิรดา ห้วยทราย", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.ศิริประภา พรมโสภา", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.สิริยากร มีทองแสน", position: "พยาบาลวิชาชีพ" }
+];
 const TEAMS = ["team1", "team2"];
 const DEFAULT_SETTINGS = {
   rows: 16,
@@ -644,6 +675,22 @@ function setPath(o, p, v) { const ks = p.split("."); let a = o; for (let i = 0; 
 function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function todayThaiLong() { const d = new Date(); return `${d.getDate()} ${THAI_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`; }
 function todayThaiShort() { const d = new Date(); return `${d.getDate()}/${d.getMonth() + 1}/${String(d.getFullYear() + 543).slice(-2)}`; }
+function shiftToTime(shift) {
+  const s = String(shift || "").trim();
+  if (!s) return "";
+  if (s.includes("บ่าย") || s === "บ") return "16.00น.-24.00น.";
+  if (s.includes("เช้า") || s === "ช") return "08.00น.-16.00น.";
+  if (s.includes("ดึก") || s === "ด") return "24.00น.-08.00น.";
+  return "";
+}
+function wlDates(h) {
+  const d = (h?.day || "").trim(), m = (h?.month || "").trim(), y = (h?.year || "").trim();
+  const longDate = [d, m, y].filter(Boolean).join(" ");
+  const mShort = THAI_MONTH_SHORT[m] || m;
+  const yShort = y ? y.slice(-2) : "";
+  const shortDate = d && mShort ? `${d} ${mShort}${yShort ? " " + yShort : ""}` : (longDate || todayThaiShort());
+  return { longDate, shortDate };
+}
 function setStatus(t) { $("#status").textContent = t; }
 
 /* ---------- Staff Directory & Smart Autocomplete ---------- */
@@ -671,7 +718,7 @@ function rememberStaff(rawName, rawPos = "") {
 }
 function findStaffMatches(query) {
   const q = String(query || "").trim().toLowerCase();
-  if (!q) return [...staffList].sort((a, b) => (b.usedAt || 0) - (a.usedAt || 0)).slice(0, 12);
+  if (!q) return [...staffList].sort((a, b) => (b.usedAt || 0) - (a.usedAt || 0)).slice(0, 30);
   const qNoPre = stripPrefix(q);
   const scored = [];
   for (const s of staffList) {
@@ -697,9 +744,21 @@ function highlightMatch(text, query) {
   return escapeHtml(text.slice(0, idx)) + "<mark>" + escapeHtml(text.slice(idx, idx + q.length)) + "</mark>" + escapeHtml(text.slice(idx + q.length));
 }
 
-// Seed staff directory from any existing saved records (first upgrade)
+// Seed built-in OR staff roster (24 คน) + any existing saved records
 function harvestExistingStaff() {
   let changedAny = false;
+  if (!localStorage.getItem("orwl.staffSeed.v20")) {
+    for (const def of DEFAULT_STAFF) {
+      const ex = staffList.find((s) => s.name === def.name);
+      if (ex) {
+        if (!ex.position && def.position) { ex.position = def.position; changedAny = true; }
+      } else {
+        staffList.push({ name: def.name, position: def.position, usedAt: 0, shared: true });
+        changedAny = true;
+      }
+    }
+    try { localStorage.setItem("orwl.staffSeed.v20", "1"); } catch {}
+  }
   for (const r of Object.values(records)) {
     for (const t of TEAMS) {
       if (!r || !r[t]) continue;
@@ -1193,33 +1252,88 @@ $("#btnMemoDelRow").onclick = () => {
   currentMemo.rows.pop();
   fillMemo(); changed();
 };
-$("#btnPullWl").onclick = () => {
-  const h = current.header || {};
-  const wlDate = [h.day, h.month, h.year].filter(Boolean).join(" ");
-  const shortDate = h.day && h.month ? `${h.day} ${h.month.slice(0, 3)} ${String(h.year || "").slice(-2)}` : todayThaiShort();
-  const names = [];
-  for (const t of ["team2", "team1"]) {
-    for (const k of [1, 2, 3]) {
-      const nm = (current[t]["scrub" + k] || "").trim();
-      if (nm && !names.includes(nm)) names.push(nm);
+function isMemoUnused(m) {
+  if (!m) return true;
+  if (m.sourceWlId) return false;
+  return !(m.rows || []).some((r) => (r.name || "").trim());
+}
+function syncTeam2ToMemo(silent = false) {
+  if (blankMode || !current || !current.team2) return false;
+  const t2 = [1, 2, 3].map((k) => (current.team2["scrub" + k] || "").trim());
+  if (!(t2[0].length >= 2 && t2[1].length >= 2 && t2[2].length >= 2)) return false;
+
+  // หาใบขอเสริมที่ผูกกับใบ Work load นี้ หรือสร้างใหม่ถ้าใบปัจจุบันเป็นของวันอื่น
+  let targetMemo = null;
+  if (currentMemo && currentMemo.sourceWlId === current.id) {
+    targetMemo = currentMemo;
+  } else {
+    targetMemo = Object.values(memoRecords).find((m) => m && m.sourceWlId === current.id) || null;
+    if (!targetMemo) {
+      if (isMemoUnused(currentMemo)) {
+        targetMemo = currentMemo;
+      } else {
+        targetMemo = newMemoRecord();
+      }
+      targetMemo.sourceWlId = current.id;
     }
   }
+
+  const { longDate, shortDate } = wlDates(current.header);
+  const shift = (current.header.shift || "").trim();
+  const time = shiftToTime(shift);
+  if (longDate) targetMemo.date = longDate;
+  while (targetMemo.rows.length < 3) targetMemo.rows.push(emptyMemoRow());
+
+  t2.forEach((nm, i) => {
+    const saved = staffList.find((s) => s.name === nm);
+    const prev = targetMemo.rows[i] || emptyMemoRow();
+    const nameChanged = prev.name !== nm;
+    targetMemo.rows[i] = {
+      date: shortDate,
+      shift: shift,
+      time: time || prev.time || "",
+      name: nm,
+      pos: (nameChanged || !prev.pos) ? (saved?.position || "พยาบาลวิชาชีพ") : prev.pos,
+      ot: prev.ot || ""
+    };
+  });
+
+  targetMemo.updatedAt = Date.now();
+  currentMemo = targetMemo;
+  memoRecords[currentMemo.id] = currentMemo;
+  try {
+    localStorage.setItem(LS.memoRec, JSON.stringify(memoRecords));
+    localStorage.setItem(LS.memoCur, currentMemo.id);
+  } catch {}
+  fillMemo();
+  if (!silent) setStatus('✔ ซิงค์ทีม 2 ทั้ง 3 คน ไปหน้า "ขอเสริมเจ้าหน้าที่" อัตโนมัติแล้ว');
+  return true;
+}
+
+$("#btnPullWl").onclick = () => {
+  const { longDate, shortDate } = wlDates(current.header);
+  const shift = (current.header.shift || "").trim();
+  const time = shiftToTime(shift);
+  const t2 = [1, 2, 3].map((k) => (current.team2["scrub" + k] || "").trim()).filter(Boolean);
+  const t1 = [1, 2, 3].map((k) => (current.team1["scrub" + k] || "").trim()).filter(Boolean);
+  const names = t2.length ? t2 : t1;
   if (!names.length) return alert("ยังไม่มีรายชื่อ scrub ในใบ Work load ปัจจุบัน");
-  if (wlDate) currentMemo.date = wlDate;
+  if (longDate) currentMemo.date = longDate;
   while (currentMemo.rows.length < names.length) currentMemo.rows.push(emptyMemoRow());
   names.forEach((nm, i) => {
     const saved = staffList.find((s) => s.name === nm);
+    const prev = currentMemo.rows[i] || emptyMemoRow();
     currentMemo.rows[i] = {
-      date: currentMemo.rows[i].date || shortDate,
-      shift: currentMemo.rows[i].shift || h.shift || "",
-      time: currentMemo.rows[i].time || "",
+      date: shortDate,
+      shift: shift || prev.shift || "",
+      time: time || prev.time || "",
       name: nm,
-      pos: currentMemo.rows[i].pos || saved?.position || "พยาบาลวิชาชีพ",
-      ot: currentMemo.rows[i].ot || ""
+      pos: prev.pos || saved?.position || "พยาบาลวิชาชีพ",
+      ot: prev.ot || ""
     };
   });
   fillMemo(); changed();
-  setStatus(`📋 ดึงรายชื่อจากใบ Work load แล้ว ${names.length} คน`);
+  setStatus(`📋 ดึงรายชื่อจากใบ Work load (${t2.length ? "ทีม 2" : "ทีม 1"}) แล้ว ${names.length} คน`);
 };
 
 /* ---------- Save / Records / Tabs ---------- */
@@ -1296,6 +1410,9 @@ sheet.addEventListener("input", (e) => {
     el.value = el.value.replace(/\s*[\r\n]+\s*/g, " ");
   }
   setPath(current, el.dataset.f, el.value); fit(el); changed(el.dataset.f.endsWith(".total"));
+  if (/^(team2\.scrub[123]|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
+    syncTeam2ToMemo(false);
+  }
 });
 sheet.addEventListener("click", (e) => {
   const el = e.target.closest(".tick"); if (!el) return;
@@ -1330,6 +1447,16 @@ memoSheet.addEventListener("input", (e) => {
     const chk = $('#memoSheet [data-m-chk="reason3"]');
     if (chk) chk.textContent = currentMemo.reason3 ? "✓" : "";
     syncMemoOtherBox();
+  }
+  const sm = el.dataset.m.match(/^rows\.(\d+)\.shift$/);
+  if (sm) {
+    const autoT = shiftToTime(el.value);
+    if (autoT) {
+      const idx = Number(sm[1]);
+      currentMemo.rows[idx].time = autoT;
+      const tEl = $(`#memoSheet [data-m="rows.${idx}.time"]`);
+      if (tEl) { tEl.value = autoT; fit(tEl); }
+    }
   }
   fit(el); changed();
 });
@@ -1767,6 +1894,7 @@ function applyExtract(obj, target, mode) {
     }
   }
   fillSheet(); changed();
+  syncTeam2ToMemo(true);
   return { added, overflow };
 }
 $("#btnApply").onclick = () => {
