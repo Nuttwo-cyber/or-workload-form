@@ -270,7 +270,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v1.8</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v1.9</span>
 </div>
 
 <div class="workspace">
@@ -581,7 +581,7 @@ const DEFAULT_SETTINGS = {
   rows: 16,
   titleText: "บันทึกค่าตอบแทน Work load งาน",
   totalLabel: "รวมค่าตอบแทนพยาบาลห้องผ่าตัด 1 คน",
-  signerName: "นางสาลินี พุทธชิน",
+  signerName: "นางสาลินี พุทธขิน",
   signerTitle: "หัวหน้ากลุ่มงานการพยาบาลผู้ป่วยห้องผ่าตัด",
   autoCalc: true, rateSmall: 120, rateBig: 240, minTotal: 770, divideByScrub: false, calcV2: true,
   model: "gemini-3.8-flash", autoScan: true,
@@ -617,11 +617,19 @@ if (!savedSet.calcV2) {
   settings.calcV2 = true;
   try { localStorage.setItem(LS.set, JSON.stringify(settings)); } catch {}
 }
+if (settings.signerName === "นางสาลินี พุทธชิน") {
+  settings.signerName = "นางสาลินี พุทธขิน";
+  try { localStorage.setItem(LS.set, JSON.stringify(settings)); } catch {}
+}
 
 let records = load(LS.rec, {});
 let memoRecords = load(LS.memoRec, {});
 let staffList = load(LS.staff, []);
 if (!Array.isArray(staffList)) staffList = [];
+if (staffList.some((s) => s?.name === "นางสาลินี พุทธชิน")) {
+  staffList.forEach((s) => { if (s?.name === "นางสาลินี พุทธชิน") s.name = "นางสาลินี พุทธขิน"; });
+  try { localStorage.setItem(LS.staff, JSON.stringify(staffList)); } catch {}
+}
 let activeTab = localStorage.getItem(LS.tab) === "memo" ? "memo" : "wl";
 let current = null;
 let currentMemo = null;
