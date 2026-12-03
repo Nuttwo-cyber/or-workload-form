@@ -153,10 +153,13 @@
   #calPop, #shiftMenu { position:fixed; z-index:1000; display:none; background:#fff; border:1px solid #94a3b8;
                         border-radius:10px; box-shadow:0 10px 28px rgba(15,23,42,.22); font-size:13.5px; color:#0f172a; }
   #calPop.open, #shiftMenu.open { display:block; }
-  #calPop { width:272px; padding:10px; user-select:none; }
+  #calPop { width:286px; padding:10px; user-select:none; }
   .cal-head { display:flex; align-items:center; justify-content:space-between; gap:4px; margin-bottom:8px; }
-  .cal-title { font-weight:700; color:var(--accent2); font-size:14.5px; text-align:center; flex:1; }
-  .cal-nav { border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; width:28px; height:28px; cursor:pointer; font:inherit; font-weight:700; }
+  .cal-sel { font:inherit; font-size:13px; font-weight:700; color:var(--accent2); background:#f8fafc;
+             border:1px solid #cbd5e1; border-radius:6px; padding:3px 4px; height:28px; cursor:pointer; }
+  .cal-sel[data-cal-month] { flex:1; min-width:0; }
+  .cal-sel[data-cal-year] { width:72px; flex:none; }
+  .cal-nav { border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; width:26px; height:28px; flex:none; cursor:pointer; font:inherit; font-weight:700; }
   .cal-nav:hover { background:#e2e8f0; }
   .cal-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; text-align:center; }
   .cal-dow { font-size:11.5px; font-weight:700; color:#64748b; padding:3px 0; }
@@ -297,7 +300,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.1</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.2</span>
 </div>
 
 <div class="workspace">
@@ -925,10 +928,20 @@ function renderCal() {
     const cls = ["cal-day", dow === 0 ? "sun" : "", isToday ? "today" : "", isSel ? "sel" : ""].filter(Boolean).join(" ");
     cells += `<button type="button" class="${cls}" data-cal-day="${d}">${d}</button>`;
   }
+  const monthOpts = THAI_MONTHS.map((mName, idx) =>
+    `<option value="${idx}"${idx === calMonth ? " selected" : ""}>${mName}</option>`
+  ).join("");
+  const minY = Math.min(now.getFullYear() - 5, calYear - 2);
+  const maxY = Math.max(now.getFullYear() + 5, calYear + 2);
+  let yearOpts = "";
+  for (let y = minY; y <= maxY; y++) {
+    yearOpts += `<option value="${y}"${y === calYear ? " selected" : ""}>${y + 543}</option>`;
+  }
   calPop.innerHTML =
     `<div class="cal-head">` +
       `<button type="button" class="cal-nav" data-cal-nav="-1" title="เดือนก่อนหน้า">◀</button>` +
-      `<div class="cal-title">${THAI_MONTHS[calMonth]} ${beYear}</div>` +
+      `<select class="cal-sel" data-cal-month="1" aria-label="เลือกเดือน">${monthOpts}</select>` +
+      `<select class="cal-sel" data-cal-year="1" aria-label="เลือกปี พ.ศ.">${yearOpts}</select>` +
       `<button type="button" class="cal-nav" data-cal-nav="1" title="เดือนถัดไป">▶</button>` +
     `</div>` +
     `<div class="cal-grid">${dows}${cells}</div>` +
@@ -945,7 +958,7 @@ function openCal(el) {
   calYear = init.y; calMonth = init.m; calSelDay = init;
   renderCal();
   calPop.classList.add("open");
-  placePopup(calPop, el, 272);
+  placePopup(calPop, el, 286);
 }
 function applyCalDate(y, m, d) {
   if (!calTarget) return;
@@ -969,7 +982,18 @@ function applyCalDate(y, m, d) {
   closeCal();
 }
 calPop.addEventListener("mousedown", (e) => {
-  e.preventDefault();
+  if (!e.target.closest("select")) e.preventDefault();
+});
+calPop.addEventListener("change", (e) => {
+  if (e.target.matches("[data-cal-month]")) {
+    calMonth = Number(e.target.value);
+    renderCal();
+  } else if (e.target.matches("[data-cal-year]")) {
+    calYear = Number(e.target.value);
+    renderCal();
+  }
+});
+calPop.addEventListener("click", (e) => {
   const nav = e.target.closest("[data-cal-nav]");
   if (nav) {
     calMonth += Number(nav.dataset.calNav);
@@ -1494,7 +1518,7 @@ function syncTeam2ToMemo(silent = false) {
       time: time || prev.time || "",
       name: nm,
       pos: (nameChanged || !prev.pos) ? (saved?.position || "พยาบาลวิชาชีพ") : prev.pos,
-      ot: prev.ot || ""
+      ot: prev.ot || "1 เวร"
     };
   });
 
@@ -1529,7 +1553,7 @@ $("#btnPullWl").onclick = () => {
       time: time || prev.time || "",
       name: nm,
       pos: prev.pos || saved?.position || "พยาบาลวิชาชีพ",
-      ot: prev.ot || ""
+      ot: prev.ot || "1 เวร"
     };
   });
   fillMemo(); changed();
@@ -1656,6 +1680,15 @@ memoSheet.addEventListener("input", (e) => {
       currentMemo.rows[idx].time = autoT;
       const tEl = $(`#memoSheet [data-m="rows.${idx}.time"]`);
       if (tEl) { tEl.value = autoT; fit(tEl); }
+    }
+  }
+  const nm = el.dataset.m.match(/^rows\.(\d+)\.name$/);
+  if (nm && el.value.trim()) {
+    const idx = Number(nm[1]);
+    if (!currentMemo.rows[idx].ot) {
+      currentMemo.rows[idx].ot = "1 เวร";
+      const otEl = $(`#memoSheet [data-m="rows.${idx}.ot"]`);
+      if (otEl) { otEl.value = "1 เวร"; fit(otEl); }
     }
   }
   fit(el); changed();
