@@ -54,8 +54,9 @@
   .sheet input, .sheet textarea, .memo input, .memo textarea {
     font:inherit; color:inherit; background:transparent; border:0; outline:none; padding:0 2px; margin:0; min-width:0; }
   .sheet input:focus, .sheet textarea:focus, .memo input:focus, .memo textarea:focus { background:#fef9c3; }
-  .grid td textarea { display:block; resize:none; overflow:hidden; font-size:10pt; line-height:1.12; white-space:pre-wrap; word-break:break-word; }
-  .grid td textarea.hn-cell { white-space:pre; word-break:normal; text-align:center; line-height:1.05; }
+  .grid td textarea { display:block; resize:none; overflow:hidden; font-size:9.5pt; line-height:1.12; white-space:pre-wrap; word-break:break-word; }
+  .grid .cell.hn-stack { display:flex; flex-direction:column; justify-content:center; }
+  .grid .cell.hn-stack > input.hn-line { position:static; width:100%; height:50%; text-align:center; font-size:9pt; line-height:1; padding:0 1px; }
   .dot { border-bottom:1px dotted #000 !important; text-align:center; }
   .title { display:flex; justify-content:center; align-items:baseline; gap:5px; font-size:12pt; height:9mm; white-space:nowrap; }
   .frame { flex:1; min-height:0; border:1px solid #000; display:flex; flex-direction:column; }
@@ -86,7 +87,7 @@
   .sign { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6mm; padding-right:30mm; }
 
   /* ---------- Form 2: บันทึกข้อความขออนุมัติอัตรากำลังเสริม (A4 Portrait) ---------- */
-  .memo { width:100%; font-size:12.5pt; line-height:1.38; color:#000; }
+  .memo { width:100%; font-size:12pt; line-height:1.33; color:#000; }
   .memo-top { position:relative; display:flex; align-items:flex-end; justify-content:center; height:15mm; margin-bottom:2mm; }
   .garuda-box { position:absolute; left:0; bottom:0; width:15mm; height:15mm; display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .garuda-box img, .garuda-box svg { max-width:15mm; max-height:15mm; object-fit:contain; }
@@ -104,28 +105,27 @@
                      width:13px; height:13px; border:1px solid #000; background:#fff; margin-right:4px;
                      font-size:11px; font-weight:700; cursor:pointer; padding:0; line-height:1; text-indent:0; }
   .memo-chk-inline:hover, .sig-chk:hover { background:#e0f2fe; }
-  .memo-other { display:flex; align-items:flex-start; gap:5px; margin:0 0 1.6mm; padding-left:18mm; }
-  .memo-other .memo-chk-inline { margin-top:4px; margin-right:0; flex:none; }
-  .memo-other-lbl { white-space:nowrap; flex:none; }
-  .memo-other-in { flex:1; resize:none; overflow:hidden; line-height:1.38; font-size:12.5pt;
-                   border-bottom:1px dotted #000 !important; padding:0 3px; min-height:1.45em; }
-  .memo-other-in::placeholder { color:#94a3b8; font-size:11pt; }
+  .memo-other { margin:0 0 1.6mm; }
+  .memo-other-lbl { cursor:text; }
+  .memo-other-edit { outline:none; display:inline; }
+  .memo-other-edit:focus { background:#fef9c3; }
+  .memo-other-edit:empty::before { content:attr(data-placeholder); color:#94a3b8; font-size:11pt; }
   .memo-other.empty-other .memo-other-lbl, .memo-other.empty-other .memo-chk-inline { opacity:.55; }
-  table.memo-table { width:100%; border-collapse:collapse; table-layout:fixed; margin:2mm 0 1.5mm; font-size:12pt; }
+  table.memo-table { width:100%; border-collapse:collapse; table-layout:fixed; margin:2mm 0 1.5mm; font-size:11.5pt; }
   .memo-table th { border:1px solid #000; padding:1.2mm 1mm; font-weight:700; text-align:center; line-height:1.15; vertical-align:middle; }
   .memo-table td { border-left:1px solid #000; border-right:1px solid #000; border-top:1px dotted #000; border-bottom:1px dotted #000;
                    height:7.6mm; padding:0; vertical-align:middle; }
   .memo-table tbody tr:first-child td { border-top:1px solid #000; }
   .memo-table tbody tr:last-child td { border-bottom:1px solid #000; }
-  .memo-table td input { width:100%; height:100%; font-size:12pt; padding:0 3px; text-align:center; }
+  .memo-table td input { width:100%; height:100%; font-size:11.5pt; padding:0 2px; text-align:center; }
   .memo-table td.left input { text-align:left; padding:0 4px; }
   .memo-row-bar { display:flex; gap:6px; align-items:center; margin-bottom:2mm; }
   .memo-close { margin:2.5mm 0 3mm; text-indent:18mm; }
 
-  .sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:5mm 8mm; margin-top:1.5mm; font-size:12pt; line-height:1.45; }
+  .sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:3.5mm 8mm; margin-top:1mm; font-size:11.5pt; line-height:1.4; }
   .sig-box { display:flex; flex-direction:column; align-items:center; }
-  .sig-box.top-left { padding-top:5mm; }
-  .sig-box.bot-left { padding-top:5mm; }
+  .sig-box.top-left { padding-top:4mm; }
+  .sig-box.bot-left { padding-top:4mm; }
   .sig-checks { display:flex; gap:14px; justify-content:center; align-items:center; margin-bottom:2.5mm; width:100%; }
   .sig-chk-wrap { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
   .sig-chk { width:13px; height:13px; border:1px solid #000; background:#fff; display:inline-flex;
@@ -253,10 +253,12 @@
     .sheet-wrap { display:block; overflow:visible; }
     .paper { zoom:1 !important; box-shadow:none; }
     .paper-wl { width:auto; height:auto; padding:0; }
-    .paper-memo { width:210mm; min-height:0; height:auto; padding:13mm 17mm 10mm 23mm; }
+    .paper-memo { width:210mm; min-height:0; height:auto; padding:11mm 17mm 8mm 23mm; }
     .memo-other.empty-other { display:none !important; }
-    .memo-other.print-blank { display:flex !important; }
+    .memo-other.print-blank { display:block !important; }
     .memo-other.print-blank .memo-other-lbl, .memo-other.print-blank .memo-chk-inline { opacity:1 !important; }
+    .memo-other-edit:focus { background:transparent; }
+    .memo-other-edit:empty::before { content:""; }
     .sheet input:focus, .sheet textarea:focus, .memo input:focus, .memo textarea:focus { background:transparent; }
     input::placeholder, textarea::placeholder { color:transparent; }
     * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
@@ -300,7 +302,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.2</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.3</span>
 </div>
 
 <div class="workspace">
@@ -372,20 +374,18 @@
           <button type="button" class="memo-chk-inline" data-m-chk="reason2" aria-label="เหตุผลข้อ 2"></button>๒. กรณี เวรดึกมี Case ผ่าตัดใหญ่ หรือมี Case Exploration laparotomy ที่มีภาวะแทรกซ้อน เช่น Rupture Small Bowel/Multiple Fracture ที่มีการผ่าตัดยุ่งยาก ซับซ้อนให้ขอเสริมพยาบาล Scrub nurse เพิ่มจำนวน ๑ คน
         </p>
 
-        <div class="memo-other empty-other" id="memoOtherBox">
-          <button type="button" class="memo-chk-inline" data-m-chk="reason3" aria-label="เหตุผลข้อ 3 อื่นๆ"></button>
-          <span class="memo-other-lbl">๓. อื่นๆ</span>
-          <textarea rows="1" class="memo-other-in" data-m="reason3Text" placeholder="คลิกพิมพ์เหตุผลอื่นที่ขออัตรากำลังเสริมเพิ่มเติม (ถ้าไม่พิมพ์จะซ่อนตอนพิมพ์)"></textarea>
-        </div>
+        <p class="memo-p memo-indent memo-other empty-other" id="memoOtherBox">
+          <button type="button" class="memo-chk-inline" data-m-chk="reason3" aria-label="เหตุผลข้อ 3 อื่นๆ"></button><span class="memo-other-lbl" id="memoOtherLbl">๓. อื่นๆ </span><span id="reason3Edit" class="memo-other-edit" contenteditable="true" data-placeholder="คลิกพิมพ์เหตุผลอื่นที่ขออัตรากำลังเสริมเพิ่มเติม (ถ้าไม่พิมพ์จะซ่อนตอนพิมพ์)"></span>
+        </p>
 
         <p class="memo-p memo-indent">ในการนี้ กลุ่มงานการพยาบาลผู้ป่วยห้องผ่าตัด จึงขอความเห็นชอบและอนุมัติให้ดำเนินการจัดอัตรากำลัง ดังนี้</p>
 
         <table class="memo-table">
           <colgroup>
-            <col style="width:13%">
-            <col style="width:8%">
-            <col style="width:15%">
-            <col style="width:33%">
+            <col style="width:12%">
+            <col style="width:7.5%">
+            <col style="width:18%">
+            <col style="width:31.5%">
             <col style="width:21%">
             <col style="width:10%">
           </colgroup>
@@ -1250,9 +1250,26 @@ $("#btnExportStaff").onclick = async () => {
 };
 
 /* ==================== FORM 1: Work load ==================== */
-const emptyRow = () => ({ name: "", hn: "", diagnosis: "", operation: "", small: false, big: false });
+const emptyRow = () => ({ name: "", hn: "", an: "", diagnosis: "", operation: "", small: false, big: false });
 const emptyTeam = (n) => ({ scrub1: "", scrub2: "", scrub3: "", total: "", rows: Array.from({ length: n }, emptyRow) });
-const isRowEmpty = (r) => !r || (!r.name && !r.hn && !r.diagnosis && !r.operation && !r.small && !r.big);
+const isRowEmpty = (r) => !r || (!r.name && !r.hn && !r.an && !r.diagnosis && !r.operation && !r.small && !r.big);
+function splitHnAn(hnRaw, anRaw) {
+  const clean = (v, rx) => {
+    const t = String(v == null ? "" : v).trim().replace(rx, "").trim();
+    return /^[-—–]+$|^none$|^null$|^ไม่มี$/i.test(t) ? "" : t;
+  };
+  let h = clean(hnRaw, /^hn\s*[:.\-#]?\s*/i);
+  let a = clean(anRaw, /^[/\\\s]*(?:an\s*[:.\-#]?\s*)?/i);
+  if (!a && h) {
+    const m = h.match(/^([^\n/]+?)[\s]*[/\n][\s]*(?:an\s*[:.\-#]?\s*)?(.+)$/i)
+           || h.match(/^(.+?)\s+an\s*[:.\-#]?\s*(.+)$/i);
+    if (m) {
+      h = clean(m[1], /^hn\s*[:.\-#]?\s*/i);
+      a = clean(m[2], /^[/\\\s]*(?:an\s*[:.\-#]?\s*)?/i);
+    }
+  }
+  return { hn: h, an: a };
+}
 function newRecord() {
   const d = new Date();
   return { id: uid(), updatedAt: Date.now(),
@@ -1264,7 +1281,12 @@ function normalize(r) {
   r.header = { work: "", day: "", month: "", year: "", shift: "", ...(r.header || {}) };
   for (const t of TEAMS) {
     r[t] = { ...emptyTeam(0), ...(r[t] || {}) };
-    r[t].rows = (r[t].rows || []).map((x) => ({ ...emptyRow(), ...x }));
+    r[t].rows = (r[t].rows || []).map((x) => {
+      const row = { ...emptyRow(), ...x };
+      const ha = splitHnAn(row.hn, row.an);
+      row.hn = ha.hn; row.an = ha.an;
+      return row;
+    });
     while (r[t].rows.length < settings.rows) r[t].rows.push(emptyRow());
   }
   return r;
@@ -1289,9 +1311,9 @@ function buildSheet() {
   const rowCells = (t, i, mid) => {
     const p = `${t}.rows.${i}`, sep = mid ? ' class="mid-sep"' : "";
     return `<td${sep}><div class="cell"><textarea rows="1" data-f="${p}.name"></textarea></div></td>` +
-           `<td><div class="cell"><textarea rows="2" class="hn-cell" data-f="${p}.hn"></textarea></div></td>` +
-           `<td><div class="cell"><textarea rows="1" data-f="${p}.diagnosis"></textarea></div></td>` +
-           `<td><div class="cell"><textarea rows="1" data-f="${p}.operation"></textarea></div></td>` +
+           `<td><div class="cell hn-stack"><input class="hn-line" data-f="${p}.hn" title="HN (บรรทัดบน)"><input class="hn-line" data-f="${p}.an" title="AN (บรรทัดล่าง)"></div></td>` +
+           `<td><div class="cell"><textarea rows="1" class="auto-fit" data-f="${p}.diagnosis"></textarea></div></td>` +
+           `<td><div class="cell"><textarea rows="1" class="auto-fit" data-f="${p}.operation"></textarea></div></td>` +
            `<td class="c"><div class="cell"><button type="button" class="tick" data-f="${p}.small"></button></div></td>` +
            `<td class="c"><div class="cell"><button type="button" class="tick" data-f="${p}.big"></button></div></td>`;
   };
@@ -1309,25 +1331,15 @@ function buildSheet() {
     `</thead><tbody>${rows}</tbody></table>`;
 }
 
-function autoGrow(el) {
-  el.style.height = "auto";
-  el.style.height = Math.max(22, el.scrollHeight) + "px";
-}
+// คงขนาดตัวอักษรทุกช่องให้เท่ากัน ยกเว้นช่อง Diagnosis (ชื่อโรค) และ Operation (การผ่าตัด) ที่ย่ออัตโนมัติเมื่อข้อความยาว
 function fit(el) {
-  if (el.classList.contains("memo-other-in")) return autoGrow(el);
   if (el.tagName === "TEXTAREA") return fitArea(el);
-  if (el.tagName !== "INPUT") return;
-  el.style.fontSize = "";
-  if (!el.value) return;
-  const base = parseFloat(getComputedStyle(el).fontSize);
-  let s = base;
-  while (el.scrollWidth > el.clientWidth + 1 && s > base * 0.55) { s -= 0.5; el.style.fontSize = s + "px"; }
+  if (el.tagName === "INPUT") el.style.fontSize = "";
 }
 function fitArea(el) {
   el.style.fontSize = ""; el.style.paddingTop = "0px";
   if (!el.value) return;
   const box = el.parentElement.clientHeight || el.clientHeight;
-  const isHn = el.classList.contains("hn-cell");
   const contentH = () => {
     el.style.height = "0px"; el.style.bottom = "auto";
     const h = el.scrollHeight;
@@ -1335,10 +1347,12 @@ function fitArea(el) {
     return h;
   };
   const base = parseFloat(getComputedStyle(el).fontSize);
-  const minSize = base * (isHn ? 0.5 : 0.55);
   let s = base, h = contentH();
-  while ((h > box || (isHn && el.scrollWidth > el.clientWidth + 1)) && s > minSize) {
-    s -= 0.5; el.style.fontSize = s + "px"; h = contentH();
+  if (el.classList.contains("auto-fit")) {
+    const minSize = base * 0.55;
+    while (h > box && s > minSize) {
+      s -= 0.5; el.style.fontSize = s + "px"; h = contentH();
+    }
   }
   el.style.paddingTop = Math.max(0, (box - h) / 2) + "px";
 }
@@ -1455,6 +1469,10 @@ function fillMemo() {
   for (const el of $$("#memoSheet [data-m-radio]")) {
     const [path, val] = el.dataset.mRadio.split(":");
     el.querySelector(".sig-chk").textContent = getPath(currentMemo, path) === val ? "✓" : "";
+  }
+  const r3 = $("#reason3Edit");
+  if (r3 && r3.textContent !== (currentMemo.reason3Text || "")) {
+    r3.textContent = currentMemo.reason3Text || "";
   }
   syncMemoOtherBox();
 }
@@ -1630,8 +1648,25 @@ $("#tabMemo").onclick = () => switchTab("memo");
 const sheet = $("#sheet");
 sheet.addEventListener("input", (e) => {
   const el = e.target; if (!el.dataset.f) return;
-  if (el.tagName === "TEXTAREA" && !el.classList.contains("hn-cell") && /[\r\n]/.test(el.value)) {
+  if (el.tagName === "TEXTAREA" && /[\r\n]/.test(el.value)) {
     el.value = el.value.replace(/\s*[\r\n]+\s*/g, " ");
+  }
+  // ถ้าพิมพ์หรือวาง HN/AN ที่มีเครื่องหมาย / ในช่องบรรทัดบน ให้แยก HN บน / AN ล่างให้อัตโนมัติ
+  if (/\.hn$/.test(el.dataset.f) && /[\/\r\n]/.test(el.value)) {
+    const ha = splitHnAn(el.value, "");
+    el.value = ha.hn;
+    setPath(current, el.dataset.f, ha.hn);
+    const anPath = el.dataset.f.replace(/\.hn$/, ".an");
+    if (ha.an) {
+      setPath(current, anPath, ha.an);
+      const anEl = $(`#sheet [data-f="${anPath}"]`);
+      if (anEl) { anEl.value = ha.an; anEl.focus(); }
+    } else {
+      const anEl = $(`#sheet [data-f="${anPath}"]`);
+      if (anEl) anEl.focus();
+    }
+    changed(true);
+    return;
   }
   setPath(current, el.dataset.f, el.value); fit(el); changed(el.dataset.f.endsWith(".total"));
   if (/^(team2\.scrub[123]|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
@@ -1652,17 +1687,42 @@ sheet.addEventListener("focusin", (e) => { if (e.target.tagName === "INPUT" || e
 sheet.addEventListener("keydown", (e) => {
   const el = e.target, f = el.dataset && el.dataset.f;
   if (!f || !/\.rows\.\d+\./.test(f)) return;
-  if (e.shiftKey && e.key === "Enter") return;
-  if (el.classList.contains("hn-cell") && el.value.includes("\n") && (e.key === "ArrowUp" || e.key === "ArrowDown")) return;
   if (!["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
   const m = f.match(/^(team\d)\.rows\.(\d+)\.(\w+)$/);
-  const i = Number(m[2]) + (e.key === "ArrowUp" ? -1 : 1);
-  const next = $(`#sheet [data-f="${m[1]}.rows.${i}.${m[3]}"]`);
+  const rowIdx = Number(m[2]), field = m[3];
+  if (field === "hn" && (e.key === "Enter" || e.key === "ArrowDown")) {
+    const anEl = $(`#sheet [data-f="${m[1]}.rows.${rowIdx}.an"]`);
+    if (anEl) { e.preventDefault(); anEl.focus(); return; }
+  }
+  if (field === "an" && e.key === "ArrowUp") {
+    const hnEl = $(`#sheet [data-f="${m[1]}.rows.${rowIdx}.hn"]`);
+    if (hnEl) { e.preventDefault(); hnEl.focus(); return; }
+  }
+  const nextRow = rowIdx + (e.key === "ArrowUp" ? -1 : 1);
+  const nextField = (field === "an" && e.key !== "ArrowUp") ? "hn" : (field === "hn" && e.key === "ArrowUp" ? "an" : field);
+  const next = $(`#sheet [data-f="${m[1]}.rows.${nextRow}.${nextField}"]`);
   if (next) { e.preventDefault(); next.focus(); }
 });
 
 /* ---------- Sheet 2 (Memo) Events ---------- */
 const memoSheet = $("#memoSheet");
+const reason3Edit = $("#reason3Edit");
+$("#memoOtherLbl").addEventListener("click", () => reason3Edit?.focus());
+reason3Edit.addEventListener("input", () => {
+  const txt = reason3Edit.innerText.replace(/\r?\n/g, " ");
+  currentMemo.reason3Text = txt;
+  currentMemo.reason3 = !!txt.trim();
+  const chk = $('#memoSheet [data-m-chk="reason3"]');
+  if (chk) chk.textContent = currentMemo.reason3 ? "✓" : "";
+  syncMemoOtherBox();
+  changed();
+});
+reason3Edit.addEventListener("paste", (e) => {
+  e.preventDefault();
+  const txt = (e.clipboardData || window.clipboardData).getData("text/plain").replace(/\s*[\r\n]+\s*/g, " ");
+  document.execCommand("insertText", false, txt);
+});
+
 memoSheet.addEventListener("input", (e) => {
   const el = e.target; if (!el.dataset.m) return;
   setPath(currentMemo, el.dataset.m, el.value);
@@ -2067,25 +2127,6 @@ async function runOcrFlow(autoFill = false) {
 }
 $("#btnRunOcr").onclick = () => runOcrFlow($("#autoScan").checked);
 
-function formatHnAn(hnRaw, anRaw) {
-  const clean = (v, rx) => {
-    const t = String(v == null ? "" : v).trim().replace(rx, "").trim();
-    return /^[-—–]+$|^none$|^null$|^ไม่มี$/i.test(t) ? "" : t;
-  };
-  let h = clean(hnRaw, /^hn\s*[:.\-#]?\s*/i);
-  let a = clean(anRaw, /^[/\\\s]*(?:an\s*[:.\-#]?\s*)?/i);
-  if (!a && h) {
-    const m = h.match(/^([^\n/]+?)[\s]*[/\n][\s]*(?:an\s*[:.\-#]?\s*)?(.+)$/i)
-           || h.match(/^(.+?)\s+an\s*[:.\-#]?\s*(.+)$/i);
-    if (m) {
-      h = clean(m[1], /^hn\s*[:.\-#]?\s*/i);
-      a = clean(m[2], /^[/\\\s]*(?:an\s*[:.\-#]?\s*)?/i);
-    }
-  }
-  if (h && a) return `${h}\n/${a}`;
-  if (a) return `/${a}`;
-  return h;
-}
 function applyExtract(obj, target, mode) {
   if (Array.isArray(obj)) obj = { rows: obj };
   const replace = mode === "replace";
@@ -2121,7 +2162,8 @@ function applyExtract(obj, target, mode) {
     for (const r of rows) {
       while (i < settings.rows && !isRowEmpty(dest[i])) i++;
       if (i >= settings.rows) { overflow++; continue; }
-      dest[i] = { name: str(r.name), hn: formatHnAn(r.hn, r.an), diagnosis: str(r.diagnosis), operation: str(r.operation),
+      const ha = splitHnAn(r.hn, r.an);
+      dest[i] = { name: str(r.name), hn: ha.hn, an: ha.an, diagnosis: str(r.diagnosis), operation: str(r.operation),
                   small: bool(r.small), big: bool(r.big) && !bool(r.small) };
       added++; i++;
     }
