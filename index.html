@@ -56,20 +56,20 @@
   .sheet input:focus, .sheet textarea:focus, .memo input:focus, .memo textarea:focus { background:#fef9c3; }
   .grid td textarea { display:block; resize:none; overflow:hidden; font-size:9.5pt; line-height:1.12; white-space:pre-wrap; word-break:break-word; }
   .grid .cell.hn-stack { display:flex; flex-direction:column; justify-content:center; }
-  .grid .cell.hn-stack > input.hn-line { position:static; width:100%; height:50%; text-align:center; font-size:9pt; line-height:1; padding:0 1px; }
+  .grid .cell.hn-stack > input.hn-line { position:static; width:100%; height:50%; text-align:center; font-size:8.5pt; line-height:1; padding:0 1px; }
   .dot { border-bottom:1px dotted #000 !important; text-align:center; }
-  .title { display:flex; justify-content:center; align-items:baseline; gap:5px; font-size:12pt; height:9mm; white-space:nowrap; }
+  .title { display:flex; justify-content:center; align-items:baseline; gap:5px; font-size:12pt; height:8.5mm; white-space:nowrap; }
   .frame { flex:1; min-height:0; border:1px solid #000; display:flex; flex-direction:column; }
-  .team { height:100%; padding:1mm 3mm 0; }
-  .team h3 { margin:0 0 .4mm; font-size:10.5pt; font-weight:400; text-align:center; }
-  .scrub { display:flex; align-items:baseline; gap:5px; margin-left:4mm; height:6mm; }
-  .scrub span { width:12mm; flex:none; font-weight:400; }
-  .scrub input.scrub-name { width:56mm; flex:none; text-align:left; font-weight:400; font-size:10pt; }
+  .team { height:100%; padding:0.8mm 3mm 0.5mm; }
+  .team h3 { margin:0 0 .3mm; font-size:10pt; font-weight:400; text-align:center; }
+  .scrub { display:flex; align-items:baseline; gap:5px; margin-left:4mm; height:5.4mm; }
+  .scrub span, .scrub input.scrub-lbl { width:12mm; flex:none; font-weight:400; font-size:9.5pt; text-align:left; padding:0; }
+  .scrub input.scrub-name { width:56mm; flex:none; text-align:left; font-weight:400; font-size:9.5pt; }
   .scrub input.scrub-pos { flex:1; min-width:34mm; text-align:left; font-weight:400; font-size:9.5pt; }
   table.grid { width:100%; border-collapse:collapse; table-layout:fixed; }
   .grid th, .grid td { border:1px solid #000; padding:0; }
-  .grid thead tr.team-row th { border-top:0; height:24.5mm; vertical-align:top; text-align:left; font-weight:400; }
-  .grid thead tr.col-head th { height:6.5mm; font-weight:400; font-size:10pt; text-align:center; }
+  .grid thead tr.team-row th { border-top:0; height:28mm; vertical-align:top; text-align:left; font-weight:400; }
+  .grid thead tr.col-head th { height:6mm; font-weight:400; font-size:10pt; text-align:center; }
   .grid td { height:var(--rowh); vertical-align:top; }
   .grid .cell { position:relative; width:100%; height:var(--rowh); overflow:hidden; }
   .grid .cell > textarea, .grid .cell > .tick { position:absolute; inset:0; width:100%; height:100%; }
@@ -303,7 +303,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.4</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.5</span>
 </div>
 
 <div class="workspace">
@@ -649,7 +649,12 @@ const DEFAULT_STAFF = [
   { name: "น.ส.สิริยากร มีทองแสน", position: "พยาบาลวิชาชีพ" },
   { name: "น.ส.กริษฐา พวงพันธ์", position: "ผู้ช่วยพยาบาล" },
   { name: "นางชริสรา ธุมาสิงห์", position: "ผู้ช่วยพยาบาล" },
-  { name: "นายทรงศักดิ์ ธรรมจักร์", position: "ผู้ช่วยพยาบาล" }
+  { name: "นายทรงศักดิ์ ธรรมจักร์", position: "ผู้ช่วยพยาบาล" },
+  { name: "นายอภินัน เรืองมนตรี", position: "พกส." },
+  { name: "นายวรพล สร้างสุข", position: "พกส." },
+  { name: "นายวัชรพล ไชยวงค์", position: "พกส." },
+  { name: "นายธเนตร งานดี", position: "พกส." },
+  { name: "นายวินัย แผนมะหิงษ์", position: "พกส." }
 ];
 const TEAMS = ["team1", "team2"];
 const DEFAULT_SETTINGS = {
@@ -791,10 +796,10 @@ function highlightMatch(text, query) {
   return escapeHtml(text.slice(0, idx)) + "<mark>" + escapeHtml(text.slice(idx, idx + q.length)) + "</mark>" + escapeHtml(text.slice(idx + q.length));
 }
 
-// Seed built-in OR staff roster (27 คน: พยาบาล 24 + ผู้ช่วยพยาบาล 3) + any existing saved records
+// Seed built-in OR staff roster (32 คน: พยาบาล 24 + ผู้ช่วยพยาบาล 3 + พกส. 5) + any existing saved records
 function harvestExistingStaff() {
   let changedAny = false;
-  if (!localStorage.getItem("orwl.staffSeed.v24")) {
+  if (!localStorage.getItem("orwl.staffSeed.v25")) {
     for (const def of DEFAULT_STAFF) {
       const ex = staffList.find((s) => s.name === def.name);
       if (ex) {
@@ -804,12 +809,12 @@ function harvestExistingStaff() {
         changedAny = true;
       }
     }
-    try { localStorage.setItem("orwl.staffSeed.v24", "1"); } catch {}
+    try { localStorage.setItem("orwl.staffSeed.v25", "1"); } catch {}
   }
   for (const r of Object.values(records)) {
     for (const t of TEAMS) {
       if (!r || !r[t]) continue;
-      for (const k of [1, 2, 3]) {
+      for (const k of [1, 2, 3, 4]) {
         const v = (r[t]["scrub" + k] || "").trim();
         if (v && !staffList.some((s) => s.name === v)) {
           staffList.push({ name: v, position: "", usedAt: r.updatedAt || 0 });
@@ -1112,8 +1117,8 @@ document.addEventListener("focusout", (e) => {
     if (el.value.trim().length >= 2) rememberStaff(el.value, posEl ? posEl.value : "");
     setTimeout(() => { if (acTarget === el && document.activeElement !== el) closeAc(); }, 120);
   }
-  // เมื่อพิมพ์ตำแหน่งในใบที่ 1 (scrub1Pos..3Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย
-  if (el.dataset && el.dataset.f && /^team[12]\.scrub[123]Pos$/.test(el.dataset.f)) {
+  // เมื่อพิมพ์ตำแหน่งในใบที่ 1 (scrub1Pos..4Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย
+  if (el.dataset && el.dataset.f && /^team[12]\.scrub[1-4]Pos$/.test(el.dataset.f)) {
     const namePath = el.dataset.f.replace(/Pos$/, "");
     const nameEl = $(`#sheet [data-f="${namePath}"]`);
     if (nameEl && nameEl.value.trim().length >= 2 && el.value.trim()) {
@@ -1278,6 +1283,7 @@ $("#btnExportStaff").onclick = async () => {
 const emptyRow = () => ({ name: "", hn: "", an: "", diagnosis: "", operation: "", small: false, big: false });
 const emptyTeam = (n) => ({
   scrub1: "", scrub1Pos: "", scrub2: "", scrub2Pos: "", scrub3: "", scrub3Pos: "",
+  scrub4Label: "จนท.", scrub4: "", scrub4Pos: "",
   total: "", assistTotal: "", rows: Array.from({ length: n }, emptyRow)
 });
 const isRowEmpty = (r) => !r || (!r.name && !r.hn && !r.an && !r.diagnosis && !r.operation && !r.small && !r.big);
@@ -1310,7 +1316,7 @@ function normalize(r) {
   for (const t of TEAMS) {
     const rawTeam = r[t] || {};
     r[t] = { ...emptyTeam(0), ...rawTeam };
-    for (const k of [1, 2, 3]) {
+    for (const k of [1, 2, 3, 4]) {
       const nm = (r[t]["scrub" + k] || "").trim();
       if (nm && rawTeam["scrub" + k + "Pos"] === undefined) {
         const saved = staffList.find((s) => s.name === nm);
@@ -1335,7 +1341,7 @@ function recordLabel(r) {
 
 function buildSheet() {
   const n = settings.rows;
-  document.documentElement.style.setProperty("--rowh", (114 / n).toFixed(2) + "mm");
+  document.documentElement.style.setProperty("--rowh", (111 / n).toFixed(2) + "mm");
   $("#lblTitle").textContent = settings.titleText;
   $$(".lblTotal").forEach((e) => (e.textContent = settings.totalLabel));
   $$(".lblAssistTotal").forEach((e) => (e.textContent = settings.assistTotalLabel || DEFAULT_SETTINGS.assistTotalLabel));
@@ -1348,7 +1354,11 @@ function buildSheet() {
       `<input class="dot scrub-name" data-f="${t}.scrub${k}" data-staff="1" data-pos-f="${t}.scrub${k}Pos" autocomplete="off" placeholder="ชื่อ-สกุล">` +
       `<input class="dot scrub-pos" data-f="${t}.scrub${k}Pos" placeholder="ตำแหน่ง"></div>`
     ).join("") +
-    `</div>`;
+    `<div class="scrub">` +
+      `<input class="scrub-lbl" data-f="${t}.scrub4Label" title="คลิกแก้หัวข้อตำแหน่งคนที่ 4 ได้">` +
+      `<input class="dot scrub-name" data-f="${t}.scrub4" data-staff="1" data-pos-f="${t}.scrub4Pos" autocomplete="off" placeholder="ชื่อ-สกุล (คนที่ 4)">` +
+      `<input class="dot scrub-pos" data-f="${t}.scrub4Pos" placeholder="ตำแหน่ง">` +
+    `</div></div>`;
   const rowCells = (t, i, mid) => {
     const p = `${t}.rows.${i}`, sep = mid ? ' class="mid-sep"' : "";
     return `<td${sep}><div class="cell"><textarea rows="1" data-f="${p}.name"></textarea></div></td>` +
@@ -1550,6 +1560,8 @@ function syncTeam2ToMemo(silent = false) {
   if (blankMode || !current || !current.team2) return false;
   const t2 = [1, 2, 3].map((k) => (current.team2["scrub" + k] || "").trim());
   if (!(t2[0].length >= 2 && t2[1].length >= 2 && t2[2].length >= 2)) return false;
+  const p4 = (current.team2.scrub4 || "").trim();
+  const list = p4.length >= 2 ? [...t2, p4] : t2;
 
   // หาใบขอเสริมที่ผูกกับใบ Work load นี้ หรือสร้างใหม่ถ้าใบปัจจุบันเป็นของวันอื่น
   let targetMemo = null;
@@ -1571,9 +1583,9 @@ function syncTeam2ToMemo(silent = false) {
   const shift = (current.header.shift || "").trim();
   const time = shiftToTime(shift);
   if (longDate) targetMemo.date = longDate;
-  while (targetMemo.rows.length < 3) targetMemo.rows.push(emptyMemoRow());
+  while (targetMemo.rows.length < list.length) targetMemo.rows.push(emptyMemoRow());
 
-  t2.forEach((nm, i) => {
+  list.forEach((nm, i) => {
     const saved = staffList.find((s) => s.name === nm);
     const wlPos = (current.team2["scrub" + (i + 1) + "Pos"] || "").trim();
     const prev = targetMemo.rows[i] || emptyMemoRow();
@@ -1596,7 +1608,7 @@ function syncTeam2ToMemo(silent = false) {
     localStorage.setItem(LS.memoCur, currentMemo.id);
   } catch {}
   fillMemo();
-  if (!silent) setStatus('✔ ซิงค์ทีม 2 ทั้ง 3 คน ไปหน้า "ขอเสริมเจ้าหน้าที่" อัตโนมัติแล้ว');
+  if (!silent) setStatus(`✔ ซิงค์ทีม 2 ทั้ง ${list.length} คน ไปหน้า "ขอเสริมเจ้าหน้าที่" อัตโนมัติแล้ว`);
   return true;
 }
 
@@ -1604,8 +1616,8 @@ $("#btnPullWl").onclick = () => {
   const { longDate, shortDate } = wlDates(current.header);
   const shift = (current.header.shift || "").trim();
   const time = shiftToTime(shift);
-  const t2 = [1, 2, 3].map((k) => ({ nm: (current.team2["scrub" + k] || "").trim(), pos: (current.team2["scrub" + k + "Pos"] || "").trim() })).filter((x) => x.nm);
-  const t1 = [1, 2, 3].map((k) => ({ nm: (current.team1["scrub" + k] || "").trim(), pos: (current.team1["scrub" + k + "Pos"] || "").trim() })).filter((x) => x.nm);
+  const t2 = [1, 2, 3, 4].map((k) => ({ nm: (current.team2["scrub" + k] || "").trim(), pos: (current.team2["scrub" + k + "Pos"] || "").trim() })).filter((x) => x.nm);
+  const t1 = [1, 2, 3, 4].map((k) => ({ nm: (current.team1["scrub" + k] || "").trim(), pos: (current.team1["scrub" + k + "Pos"] || "").trim() })).filter((x) => x.nm);
   const picked = t2.length ? t2 : t1;
   if (!picked.length) return alert("ยังไม่มีรายชื่อ scrub ในใบ Work load ปัจจุบัน");
   if (longDate) currentMemo.date = longDate;
@@ -1717,7 +1729,7 @@ sheet.addEventListener("input", (e) => {
     return;
   }
   setPath(current, el.dataset.f, el.value); fit(el); changed(/\.(total|assistTotal)$/.test(el.dataset.f));
-  if (/^(team2\.scrub[123](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
+  if (/^(team2\.scrub[1-4](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
     syncTeam2ToMemo(false);
   }
 });
