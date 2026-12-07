@@ -60,14 +60,15 @@
   .dot { border-bottom:1px dotted #000 !important; text-align:center; }
   .title { display:flex; justify-content:center; align-items:baseline; gap:5px; font-size:12pt; height:9mm; white-space:nowrap; }
   .frame { flex:1; min-height:0; border:1px solid #000; display:flex; flex-direction:column; }
-  .team { height:100%; padding:1.2mm 4mm 0; }
-  .team h3 { margin:0 0 .5mm; font-size:10.5pt; font-weight:400; text-align:center; }
-  .scrub { display:flex; align-items:baseline; gap:6px; margin-left:20mm; height:6.2mm; }
-  .scrub span { width:13mm; font-weight:400; }
-  .scrub input { width:62mm; text-align:left; font-weight:400; }
+  .team { height:100%; padding:1mm 3mm 0; }
+  .team h3 { margin:0 0 .4mm; font-size:10.5pt; font-weight:400; text-align:center; }
+  .scrub { display:flex; align-items:baseline; gap:5px; margin-left:4mm; height:6mm; }
+  .scrub span { width:12mm; flex:none; font-weight:400; }
+  .scrub input.scrub-name { width:56mm; flex:none; text-align:left; font-weight:400; font-size:10pt; }
+  .scrub input.scrub-pos { flex:1; min-width:34mm; text-align:left; font-weight:400; font-size:9.5pt; }
   table.grid { width:100%; border-collapse:collapse; table-layout:fixed; }
   .grid th, .grid td { border:1px solid #000; padding:0; }
-  .grid thead tr.team-row th { border-top:0; height:26mm; vertical-align:top; text-align:left; font-weight:400; }
+  .grid thead tr.team-row th { border-top:0; height:24.5mm; vertical-align:top; text-align:left; font-weight:400; }
   .grid thead tr.col-head th { height:6.5mm; font-weight:400; font-size:10pt; text-align:center; }
   .grid td { height:var(--rowh); vertical-align:top; }
   .grid .cell { position:relative; width:100%; height:var(--rowh); overflow:hidden; }
@@ -80,11 +81,11 @@
   .tick { border:0; background:transparent; cursor:pointer; font:inherit; font-size:12pt; font-weight:700; padding:0; color:#000; display:flex; align-items:center; justify-content:center; }
   .tick:hover { background:#e0f2fe; }
   .bottom { border-top:1px solid #000; flex:1; display:flex; flex-direction:column; }
-  .totals { display:grid; grid-template-columns:1fr 1fr; height:8mm; align-items:center; }
+  .totals { display:grid; grid-template-columns:1fr 1fr; height:6.6mm; align-items:center; font-size:10pt; }
   .totals > div { display:flex; align-items:baseline; gap:4px; padding:0 2mm; white-space:nowrap; }
-  .totals input { width:26mm; flex:none; }
-  .calc-hint { font-size:8pt; color:#0f766e; white-space:nowrap; }
-  .sign { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6mm; padding-right:30mm; }
+  .totals input { width:22mm; flex:none; }
+  .calc-hint { font-size:7.8pt; color:#0f766e; white-space:nowrap; }
+  .sign { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4mm; padding-right:30mm; font-size:10pt; }
 
   /* ---------- Form 2: บันทึกข้อความขออนุมัติอัตรากำลังเสริม (A4 Portrait) ---------- */
   .memo { width:100%; font-size:12pt; line-height:1.33; color:#000; }
@@ -302,7 +303,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.3</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.4</span>
 </div>
 
 <div class="workspace">
@@ -325,6 +326,10 @@
             <div class="totals">
               <div><span class="lblTotal"></span><input class="dot" data-f="team1.total"><span>บาท</span><span class="calc-hint no-print" id="hint-team1"></span></div>
               <div><span class="lblTotal"></span><input class="dot" data-f="team2.total"><span>บาท</span><span class="calc-hint no-print" id="hint-team2"></span></div>
+            </div>
+            <div class="totals">
+              <div><span class="lblAssistTotal"></span><input class="dot" data-f="team1.assistTotal"><span>บาท</span><span class="calc-hint no-print" id="hint-assist-team1"></span></div>
+              <div><span class="lblAssistTotal"></span><input class="dot" data-f="team2.assistTotal"><span>บาท</span><span class="calc-hint no-print" id="hint-assist-team2"></span></div>
             </div>
             <div class="sign">
               <div>...............................................</div>
@@ -561,16 +566,20 @@
   <h4>ใบที่ 1: บันทึกค่าตอบแทน Work load</h4>
   <div class="grid2">
     <label class="full"><span>หัวเรื่องแบบฟอร์ม</span><input type="text" id="sTitle"></label>
-    <label class="full"><span>ข้อความช่องรวมเงิน</span><input type="text" id="sTotalLabel"></label>
+    <label class="full"><span>ข้อความช่องรวมเงิน (พยาบาล)</span><input type="text" id="sTotalLabel"></label>
+    <label class="full"><span>ข้อความช่องรวมเงิน (ผู้ช่วยพยาบาล)</span><input type="text" id="sAssistTotalLabel"></label>
     <label><span>ชื่อผู้ลงนาม</span><input type="text" id="sSigner"></label>
     <label><span>ตำแหน่งผู้ลงนาม</span><input type="text" id="sSignerTitle"></label>
     <label><span>จำนวนแถวต่อทีม (8–24)</span><input type="number" id="sRows" min="8" max="24"></label>
     <label><span>ชื่อโมเดล Gemini</span><input type="text" id="sModel"></label>
     <label class="full opt" style="display:flex;gap:6px"><input type="checkbox" id="sAutoCalc" style="width:auto"> คำนวณ "รวมค่าตอบแทน 1 คน" อัตโนมัติจากจำนวนเคสเล็ก/ใหญ่</label>
-    <label><span>อัตราเคสเล็ก (บาท/เคส)</span><input type="number" id="sRateSmall" min="0" step="any"></label>
-    <label><span>อัตราเคสใหญ่ (บาท/เคส)</span><input type="number" id="sRateBig" min="0" step="any"></label>
-    <label><span>ยอดเริ่มต้นขั้นต่ำต่อทีม (บาท)</span><input type="number" id="sMinTotal" min="0" step="any"></label>
-    <label class="opt" style="display:flex;gap:6px;align-items:center;padding-top:16px"><input type="checkbox" id="sDivide" style="width:auto"> หารตามจำนวน scrub ในทีม</label>
+    <label><span>พยาบาล: เคสเล็ก (บาท)</span><input type="number" id="sRateSmall" min="0" step="any"></label>
+    <label><span>พยาบาล: เคสใหญ่ (บาท)</span><input type="number" id="sRateBig" min="0" step="any"></label>
+    <label><span>พยาบาล: ขั้นต่ำต่อทีม (บาท)</span><input type="number" id="sMinTotal" min="0" step="any"></label>
+    <label><span>ผู้ช่วยพยาบาล: เคสเล็ก (บาท)</span><input type="number" id="sAssistRateSmall" min="0" step="any"></label>
+    <label><span>ผู้ช่วยพยาบาล: เคสใหญ่ (บาท)</span><input type="number" id="sAssistRateBig" min="0" step="any"></label>
+    <label><span>ผู้ช่วยพยาบาล: ขั้นต่ำต่อทีม (บาท)</span><input type="number" id="sAssistMinTotal" min="0" step="any"></label>
+    <label class="full opt" style="display:flex;gap:6px"><input type="checkbox" id="sDivide" style="width:auto"> หารตามจำนวน scrub ในทีม</label>
   </div>
 
   <h4>ใบที่ 2: บันทึกข้อความขออนุมัติอัตรากำลังเสริม</h4>
@@ -637,16 +646,22 @@ const DEFAULT_STAFF = [
   { name: "นายพิพัฒน์ วรศาสตร์", position: "พยาบาลวิชาชีพ" },
   { name: "น.ส.ศิรดา ห้วยทราย", position: "พยาบาลวิชาชีพ" },
   { name: "น.ส.ศิริประภา พรมโสภา", position: "พยาบาลวิชาชีพ" },
-  { name: "น.ส.สิริยากร มีทองแสน", position: "พยาบาลวิชาชีพ" }
+  { name: "น.ส.สิริยากร มีทองแสน", position: "พยาบาลวิชาชีพ" },
+  { name: "น.ส.กริษฐา พวงพันธ์", position: "ผู้ช่วยพยาบาล" },
+  { name: "นางชริสรา ธุมาสิงห์", position: "ผู้ช่วยพยาบาล" },
+  { name: "นายทรงศักดิ์ ธรรมจักร์", position: "ผู้ช่วยพยาบาล" }
 ];
 const TEAMS = ["team1", "team2"];
 const DEFAULT_SETTINGS = {
   rows: 16,
   titleText: "บันทึกค่าตอบแทน Work load งาน",
   totalLabel: "รวมค่าตอบแทนพยาบาลห้องผ่าตัด 1 คน",
+  assistTotalLabel: "รวมค่าตอบแทนผู้ช่วยพยาบาลห้องผ่าตัด 1 คน",
   signerName: "นางสาลินี พุทธขิน",
   signerTitle: "หัวหน้ากลุ่มงานการพยาบาลผู้ป่วยห้องผ่าตัด",
-  autoCalc: true, rateSmall: 120, rateBig: 240, minTotal: 770, divideByScrub: false, calcV2: true,
+  autoCalc: true, rateSmall: 120, rateBig: 240, minTotal: 770,
+  assistRateSmall: 60, assistRateBig: 125, assistMinTotal: 400,
+  divideByScrub: false, calcV2: true,
   model: "gemini-3.8-flash", autoScan: true,
   memoOrg: "โรงพยาบาลอำนาจเจริญ  กลุ่มภารกิจด้านการพยาบาล  โทร. ๑๒๔๑-๒",
   memoDocNo: "อจ ๐๐๓๓.๒๐๔/",
@@ -776,10 +791,10 @@ function highlightMatch(text, query) {
   return escapeHtml(text.slice(0, idx)) + "<mark>" + escapeHtml(text.slice(idx, idx + q.length)) + "</mark>" + escapeHtml(text.slice(idx + q.length));
 }
 
-// Seed built-in OR staff roster (24 คน) + any existing saved records
+// Seed built-in OR staff roster (27 คน: พยาบาล 24 + ผู้ช่วยพยาบาล 3) + any existing saved records
 function harvestExistingStaff() {
   let changedAny = false;
-  if (!localStorage.getItem("orwl.staffSeed.v20")) {
+  if (!localStorage.getItem("orwl.staffSeed.v24")) {
     for (const def of DEFAULT_STAFF) {
       const ex = staffList.find((s) => s.name === def.name);
       if (ex) {
@@ -789,7 +804,7 @@ function harvestExistingStaff() {
         changedAny = true;
       }
     }
-    try { localStorage.setItem("orwl.staffSeed.v20", "1"); } catch {}
+    try { localStorage.setItem("orwl.staffSeed.v24", "1"); } catch {}
   }
   for (const r of Object.values(records)) {
     for (const t of TEAMS) {
@@ -1041,7 +1056,10 @@ document.addEventListener("mousedown", (e) => {
 });
 function getLinkedPosInput(nameEl) {
   const pm = nameEl?.dataset?.posM;
-  return pm ? $(`#memoSheet [data-m="${pm}"]`) : null;
+  if (pm) return $(`#memoSheet [data-m="${pm}"]`);
+  const pf = nameEl?.dataset?.posF;
+  if (pf) return $(`#sheet [data-f="${pf}"]`);
+  return null;
 }
 function pickStaff(item) {
   if (!acTarget || !item) return;
@@ -1094,7 +1112,14 @@ document.addEventListener("focusout", (e) => {
     if (el.value.trim().length >= 2) rememberStaff(el.value, posEl ? posEl.value : "");
     setTimeout(() => { if (acTarget === el && document.activeElement !== el) closeAc(); }, 120);
   }
-  // เมื่อพิมพ์ตำแหน่งในใบที่ 2 ให้จำคู่กับชื่อในแถว/บล็อกเดียวกันด้วย
+  // เมื่อพิมพ์ตำแหน่งในใบที่ 1 (scrub1Pos..3Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย
+  if (el.dataset && el.dataset.f && /^team[12]\.scrub[123]Pos$/.test(el.dataset.f)) {
+    const namePath = el.dataset.f.replace(/Pos$/, "");
+    const nameEl = $(`#sheet [data-f="${namePath}"]`);
+    if (nameEl && nameEl.value.trim().length >= 2 && el.value.trim()) {
+      rememberStaff(nameEl.value, el.value);
+    }
+  }
   if (el.dataset && el.dataset.m && /\.(pos)$/.test(el.dataset.m)) {
     const namePath = el.dataset.m.replace(/\.pos$/, ".name");
     const nameEl = $(`#memoSheet [data-m="${namePath}"]`);
@@ -1251,7 +1276,10 @@ $("#btnExportStaff").onclick = async () => {
 
 /* ==================== FORM 1: Work load ==================== */
 const emptyRow = () => ({ name: "", hn: "", an: "", diagnosis: "", operation: "", small: false, big: false });
-const emptyTeam = (n) => ({ scrub1: "", scrub2: "", scrub3: "", total: "", rows: Array.from({ length: n }, emptyRow) });
+const emptyTeam = (n) => ({
+  scrub1: "", scrub1Pos: "", scrub2: "", scrub2Pos: "", scrub3: "", scrub3Pos: "",
+  total: "", assistTotal: "", rows: Array.from({ length: n }, emptyRow)
+});
 const isRowEmpty = (r) => !r || (!r.name && !r.hn && !r.an && !r.diagnosis && !r.operation && !r.small && !r.big);
 function splitHnAn(hnRaw, anRaw) {
   const clean = (v, rx) => {
@@ -1280,7 +1308,15 @@ function normalize(r) {
   r.id = r.id || uid();
   r.header = { work: "", day: "", month: "", year: "", shift: "", ...(r.header || {}) };
   for (const t of TEAMS) {
-    r[t] = { ...emptyTeam(0), ...(r[t] || {}) };
+    const rawTeam = r[t] || {};
+    r[t] = { ...emptyTeam(0), ...rawTeam };
+    for (const k of [1, 2, 3]) {
+      const nm = (r[t]["scrub" + k] || "").trim();
+      if (nm && rawTeam["scrub" + k + "Pos"] === undefined) {
+        const saved = staffList.find((s) => s.name === nm);
+        if (saved?.position) r[t]["scrub" + k + "Pos"] = saved.position;
+      }
+    }
     r[t].rows = (r[t].rows || []).map((x) => {
       const row = { ...emptyRow(), ...x };
       const ha = splitHnAn(row.hn, row.an);
@@ -1299,14 +1335,19 @@ function recordLabel(r) {
 
 function buildSheet() {
   const n = settings.rows;
-  document.documentElement.style.setProperty("--rowh", (120 / n).toFixed(2) + "mm");
+  document.documentElement.style.setProperty("--rowh", (114 / n).toFixed(2) + "mm");
   $("#lblTitle").textContent = settings.titleText;
   $$(".lblTotal").forEach((e) => (e.textContent = settings.totalLabel));
+  $$(".lblAssistTotal").forEach((e) => (e.textContent = settings.assistTotalLabel || DEFAULT_SETTINGS.assistTotalLabel));
   $("#lblSigner").textContent = settings.signerName ? `(${settings.signerName})` : "(.............................................)";
   $("#lblSignerTitle").textContent = settings.signerTitle;
   const teamHead = (t, label) =>
     `<div class="team"><h3>${label}</h3>` +
-    [1, 2, 3].map((k) => `<div class="scrub"><span>scrub ${k}</span><input class="dot" data-f="${t}.scrub${k}" data-staff="1" autocomplete="off"></div>`).join("") +
+    [1, 2, 3].map((k) =>
+      `<div class="scrub"><span>scrub ${k}</span>` +
+      `<input class="dot scrub-name" data-f="${t}.scrub${k}" data-staff="1" data-pos-f="${t}.scrub${k}Pos" autocomplete="off" placeholder="ชื่อ-สกุล">` +
+      `<input class="dot scrub-pos" data-f="${t}.scrub${k}Pos" placeholder="ตำแหน่ง"></div>`
+    ).join("") +
     `</div>`;
   const rowCells = (t, i, mid) => {
     const p = `${t}.rows.${i}`, sep = mid ? ' class="mid-sep"' : "";
@@ -1369,11 +1410,11 @@ function teamCounts(t) {
   return { s: rows.filter((r) => r.small).length, b: rows.filter((r) => r.big).length,
            scrubs: [1, 2, 3].filter((k) => (current[t]["scrub" + k] || "").trim()).length };
 }
-function calcTeamPay(c) {
+function calcPay(c, rateSmall, rateBig, minTotal) {
   if (!(c.s + c.b)) return { raw: 0, final: 0, floored: false };
-  let raw = c.s * Number(settings.rateSmall || 0) + c.b * Number(settings.rateBig || 0);
+  let raw = c.s * Number(rateSmall || 0) + c.b * Number(rateBig || 0);
   if (settings.divideByScrub && c.scrubs > 0) raw = raw / c.scrubs;
-  const minT = Number(settings.minTotal || 0);
+  const minT = Number(minTotal || 0);
   const final = minT > 0 ? Math.max(minT, raw) : raw;
   return { raw, final, floored: minT > 0 && raw < minT };
 }
@@ -1381,23 +1422,29 @@ function recalc() {
   if (!settings.autoCalc) return;
   for (const t of TEAMS) {
     const c = teamCounts(t);
-    const p = calcTeamPay(c);
-    current[t].total = (c.s + c.b) ? p.final.toLocaleString("th-TH", { maximumFractionDigits: 2 }) : "";
-    const el = $(`#sheet [data-f="${t}.total"]`); if (el) { el.value = current[t].total; fit(el); }
+    const pNurse = calcPay(c, settings.rateSmall, settings.rateBig, settings.minTotal);
+    const pAssist = calcPay(c, settings.assistRateSmall ?? 60, settings.assistRateBig ?? 125, settings.assistMinTotal ?? 400);
+    current[t].total = (c.s + c.b) ? pNurse.final.toLocaleString("th-TH", { maximumFractionDigits: 2 }) : "";
+    current[t].assistTotal = (c.s + c.b) ? pAssist.final.toLocaleString("th-TH", { maximumFractionDigits: 2 }) : "";
+    const el1 = $(`#sheet [data-f="${t}.total"]`); if (el1) { el1.value = current[t].total; fit(el1); }
+    const el2 = $(`#sheet [data-f="${t}.assistTotal"]`); if (el2) { el2.value = current[t].assistTotal; fit(el2); }
   }
 }
 function updateHints() {
   for (const t of TEAMS) {
     const c = teamCounts(t);
-    if (!(c.s || c.b)) { $("#hint-" + t).textContent = ""; continue; }
+    const h1 = $("#hint-" + t), h2 = $("#hint-assist-" + t);
+    if (!(c.s || c.b)) { h1.textContent = ""; h2.textContent = ""; continue; }
     if (settings.autoCalc) {
-      const p = calcTeamPay(c);
-      const rawTxt = p.raw.toLocaleString("th-TH", { maximumFractionDigits: 2 });
-      $("#hint-" + t).textContent = p.floored
-        ? `(เล็ก ${c.s} ใหญ่ ${c.b} = ${rawTxt}→ขั้นต่ำ ${p.final})`
-        : `(เล็ก ${c.s} ใหญ่ ${c.b} = ${rawTxt})`;
+      const pN = calcPay(c, settings.rateSmall, settings.rateBig, settings.minTotal);
+      const rN = pN.raw.toLocaleString("th-TH", { maximumFractionDigits: 2 });
+      h1.textContent = pN.floored ? `(เล็ก ${c.s} ใหญ่ ${c.b} = ${rN}→ขั้นต่ำ ${pN.final})` : `(เล็ก ${c.s} ใหญ่ ${c.b} = ${rN})`;
+      const pA = calcPay(c, settings.assistRateSmall ?? 60, settings.assistRateBig ?? 125, settings.assistMinTotal ?? 400);
+      const rA = pA.raw.toLocaleString("th-TH", { maximumFractionDigits: 2 });
+      h2.textContent = pA.floored ? `(= ${rA}→ขั้นต่ำ ${pA.final})` : `(= ${rA})`;
     } else {
-      $("#hint-" + t).textContent = `(เล็ก ${c.s} / ใหญ่ ${c.b})`;
+      h1.textContent = `(เล็ก ${c.s} / ใหญ่ ${c.b})`;
+      h2.textContent = "";
     }
   }
 }
@@ -1528,6 +1575,7 @@ function syncTeam2ToMemo(silent = false) {
 
   t2.forEach((nm, i) => {
     const saved = staffList.find((s) => s.name === nm);
+    const wlPos = (current.team2["scrub" + (i + 1) + "Pos"] || "").trim();
     const prev = targetMemo.rows[i] || emptyMemoRow();
     const nameChanged = prev.name !== nm;
     targetMemo.rows[i] = {
@@ -1535,7 +1583,7 @@ function syncTeam2ToMemo(silent = false) {
       shift: shift,
       time: time || prev.time || "",
       name: nm,
-      pos: (nameChanged || !prev.pos) ? (saved?.position || "พยาบาลวิชาชีพ") : prev.pos,
+      pos: wlPos || ((nameChanged || !prev.pos) ? (saved?.position || "พยาบาลวิชาชีพ") : prev.pos),
       ot: prev.ot || "1 เวร"
     };
   });
@@ -1556,13 +1604,13 @@ $("#btnPullWl").onclick = () => {
   const { longDate, shortDate } = wlDates(current.header);
   const shift = (current.header.shift || "").trim();
   const time = shiftToTime(shift);
-  const t2 = [1, 2, 3].map((k) => (current.team2["scrub" + k] || "").trim()).filter(Boolean);
-  const t1 = [1, 2, 3].map((k) => (current.team1["scrub" + k] || "").trim()).filter(Boolean);
-  const names = t2.length ? t2 : t1;
-  if (!names.length) return alert("ยังไม่มีรายชื่อ scrub ในใบ Work load ปัจจุบัน");
+  const t2 = [1, 2, 3].map((k) => ({ nm: (current.team2["scrub" + k] || "").trim(), pos: (current.team2["scrub" + k + "Pos"] || "").trim() })).filter((x) => x.nm);
+  const t1 = [1, 2, 3].map((k) => ({ nm: (current.team1["scrub" + k] || "").trim(), pos: (current.team1["scrub" + k + "Pos"] || "").trim() })).filter((x) => x.nm);
+  const picked = t2.length ? t2 : t1;
+  if (!picked.length) return alert("ยังไม่มีรายชื่อ scrub ในใบ Work load ปัจจุบัน");
   if (longDate) currentMemo.date = longDate;
-  while (currentMemo.rows.length < names.length) currentMemo.rows.push(emptyMemoRow());
-  names.forEach((nm, i) => {
+  while (currentMemo.rows.length < picked.length) currentMemo.rows.push(emptyMemoRow());
+  picked.forEach(({ nm, pos }, i) => {
     const saved = staffList.find((s) => s.name === nm);
     const prev = currentMemo.rows[i] || emptyMemoRow();
     currentMemo.rows[i] = {
@@ -1570,12 +1618,12 @@ $("#btnPullWl").onclick = () => {
       shift: shift || prev.shift || "",
       time: time || prev.time || "",
       name: nm,
-      pos: prev.pos || saved?.position || "พยาบาลวิชาชีพ",
+      pos: pos || prev.pos || saved?.position || "พยาบาลวิชาชีพ",
       ot: prev.ot || "1 เวร"
     };
   });
   fillMemo(); changed();
-  setStatus(`📋 ดึงรายชื่อจากใบ Work load (${t2.length ? "ทีม 2" : "ทีม 1"}) แล้ว ${names.length} คน`);
+  setStatus(`📋 ดึงรายชื่อจากใบ Work load (${t2.length ? "ทีม 2" : "ทีม 1"}) แล้ว ${picked.length} คน`);
 };
 
 /* ---------- Save / Records / Tabs ---------- */
@@ -1668,8 +1716,8 @@ sheet.addEventListener("input", (e) => {
     changed(true);
     return;
   }
-  setPath(current, el.dataset.f, el.value); fit(el); changed(el.dataset.f.endsWith(".total"));
-  if (/^(team2\.scrub[123]|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
+  setPath(current, el.dataset.f, el.value); fit(el); changed(/\.(total|assistTotal)$/.test(el.dataset.f));
+  if (/^(team2\.scrub[123](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
     syncTeam2ToMemo(false);
   }
 });
@@ -1875,10 +1923,14 @@ $("#btnPrintBlank").onclick = () => {
 const dlg = $("#settingsDlg");
 $("#btnSettings").onclick = () => {
   $("#sTitle").value = settings.titleText; $("#sTotalLabel").value = settings.totalLabel;
+  $("#sAssistTotalLabel").value = settings.assistTotalLabel || DEFAULT_SETTINGS.assistTotalLabel;
   $("#sSigner").value = settings.signerName; $("#sSignerTitle").value = settings.signerTitle;
   $("#sRows").value = settings.rows; $("#sModel").value = settings.model;
   $("#sAutoCalc").checked = settings.autoCalc; $("#sRateSmall").value = settings.rateSmall;
   $("#sRateBig").value = settings.rateBig; $("#sMinTotal").value = settings.minTotal ?? 770;
+  $("#sAssistRateSmall").value = settings.assistRateSmall ?? 60;
+  $("#sAssistRateBig").value = settings.assistRateBig ?? 125;
+  $("#sAssistMinTotal").value = settings.assistMinTotal ?? 400;
   $("#sDivide").checked = settings.divideByScrub;
   $("#sMemoOrg").value = settings.memoOrg; $("#sMemoDocNo").value = settings.memoDocNo;
   $("#sMemoSubject").value = settings.memoSubject; $("#sMemoTo").value = settings.memoTo;
@@ -1890,11 +1942,15 @@ $("#btnSettingsSave").onclick = () => {
   settings = { ...settings,
     titleText: $("#sTitle").value.trim() || DEFAULT_SETTINGS.titleText,
     totalLabel: $("#sTotalLabel").value.trim() || DEFAULT_SETTINGS.totalLabel,
+    assistTotalLabel: $("#sAssistTotalLabel").value.trim() || DEFAULT_SETTINGS.assistTotalLabel,
     signerName: $("#sSigner").value.trim(), signerTitle: $("#sSignerTitle").value.trim(),
     rows: Math.min(24, Math.max(8, parseInt($("#sRows").value, 10) || 16)),
     model: ($("#sModel").value.trim() || DEFAULT_SETTINGS.model).replace(/^models\//, ""),
     autoCalc: $("#sAutoCalc").checked, rateSmall: Number($("#sRateSmall").value) || 0,
     rateBig: Number($("#sRateBig").value) || 0, minTotal: Number($("#sMinTotal").value) || 0,
+    assistRateSmall: Number($("#sAssistRateSmall").value) || 0,
+    assistRateBig: Number($("#sAssistRateBig").value) || 0,
+    assistMinTotal: Number($("#sAssistMinTotal").value) || 0,
     divideByScrub: $("#sDivide").checked, calcV2: true,
     memoOrg: $("#sMemoOrg").value.trim() || DEFAULT_SETTINGS.memoOrg,
     memoDocNo: $("#sMemoDocNo").value.trim() || DEFAULT_SETTINGS.memoDocNo,
