@@ -62,10 +62,11 @@
   .frame { flex:1; min-height:0; border:1px solid #000; display:flex; flex-direction:column; }
   .team { height:100%; padding:0.8mm 3mm 0.5mm; }
   .team h3 { margin:0 0 .3mm; font-size:10pt; font-weight:400; text-align:center; }
-  .scrub { display:flex; align-items:baseline; gap:5px; margin-left:4mm; height:5.4mm; }
-  .scrub span, .scrub input.scrub-lbl { width:12mm; flex:none; font-weight:400; font-size:9.5pt; text-align:left; padding:0; }
-  .scrub input.scrub-name { width:56mm; flex:none; text-align:left; font-weight:400; font-size:9.5pt; }
+  .scrub { display:flex; align-items:baseline; gap:5px; margin-left:3mm; height:5.4mm; }
+  .scrub span, .scrub input.scrub-lbl { width:16mm; flex:none; font-weight:400; font-size:9.5pt; text-align:left; padding:0; }
+  .scrub input.scrub-name { width:54mm; flex:none; text-align:left; font-weight:400; font-size:9.5pt; }
   .scrub input.scrub-pos { flex:1; min-width:34mm; text-align:left; font-weight:400; font-size:9.5pt; }
+  .scrub.empty-scrub4 .scrub-lbl { opacity:.6; }
   table.grid { width:100%; border-collapse:collapse; table-layout:fixed; }
   .grid th, .grid td { border:1px solid #000; padding:0; }
   .grid thead tr.team-row th { border-top:0; height:28mm; vertical-align:top; text-align:left; font-weight:400; }
@@ -255,7 +256,7 @@
     .paper { zoom:1 !important; box-shadow:none; }
     .paper-wl { width:auto; height:auto; padding:0; }
     .paper-memo { width:210mm; min-height:0; height:auto; padding:11mm 17mm 8mm 23mm; }
-    .memo-other.empty-other { display:none !important; }
+    .memo-other.empty-other, .scrub.empty-scrub4 { display:none !important; }
     .memo-other.print-blank { display:block !important; }
     .memo-other.print-blank .memo-other-lbl, .memo-other.print-blank .memo-chk-inline { opacity:1 !important; }
     .memo-other-edit:focus { background:transparent; }
@@ -303,7 +304,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.5</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.6</span>
 </div>
 
 <div class="workspace">
@@ -1283,7 +1284,7 @@ $("#btnExportStaff").onclick = async () => {
 const emptyRow = () => ({ name: "", hn: "", an: "", diagnosis: "", operation: "", small: false, big: false });
 const emptyTeam = (n) => ({
   scrub1: "", scrub1Pos: "", scrub2: "", scrub2Pos: "", scrub3: "", scrub3Pos: "",
-  scrub4Label: "จนท.", scrub4: "", scrub4Pos: "",
+  scrub4Label: "เจ้าหน้าที่", scrub4: "", scrub4Pos: "",
   total: "", assistTotal: "", rows: Array.from({ length: n }, emptyRow)
 });
 const isRowEmpty = (r) => !r || (!r.name && !r.hn && !r.an && !r.diagnosis && !r.operation && !r.small && !r.big);
@@ -1316,6 +1317,7 @@ function normalize(r) {
   for (const t of TEAMS) {
     const rawTeam = r[t] || {};
     r[t] = { ...emptyTeam(0), ...rawTeam };
+    if (!r[t].scrub4Label || r[t].scrub4Label === "จนท.") r[t].scrub4Label = "เจ้าหน้าที่";
     for (const k of [1, 2, 3, 4]) {
       const nm = (r[t]["scrub" + k] || "").trim();
       if (nm && rawTeam["scrub" + k + "Pos"] === undefined) {
@@ -1354,9 +1356,9 @@ function buildSheet() {
       `<input class="dot scrub-name" data-f="${t}.scrub${k}" data-staff="1" data-pos-f="${t}.scrub${k}Pos" autocomplete="off" placeholder="ชื่อ-สกุล">` +
       `<input class="dot scrub-pos" data-f="${t}.scrub${k}Pos" placeholder="ตำแหน่ง"></div>`
     ).join("") +
-    `<div class="scrub">` +
+    `<div class="scrub empty-scrub4" id="scrub4-${t}">` +
       `<input class="scrub-lbl" data-f="${t}.scrub4Label" title="คลิกแก้หัวข้อตำแหน่งคนที่ 4 ได้">` +
-      `<input class="dot scrub-name" data-f="${t}.scrub4" data-staff="1" data-pos-f="${t}.scrub4Pos" autocomplete="off" placeholder="ชื่อ-สกุล (คนที่ 4)">` +
+      `<input class="dot scrub-name" data-f="${t}.scrub4" data-staff="1" data-pos-f="${t}.scrub4Pos" autocomplete="off" placeholder="ชื่อ-สกุล (คนที่ 4 · ว่างจะไม่พิมพ์)">` +
       `<input class="dot scrub-pos" data-f="${t}.scrub4Pos" placeholder="ตำแหน่ง">` +
     `</div></div>`;
   const rowCells = (t, i, mid) => {
@@ -1407,12 +1409,21 @@ function fitArea(el) {
   }
   el.style.paddingTop = Math.max(0, (box - h) / 2) + "px";
 }
+function syncScrub4Visibility() {
+  for (const t of TEAMS) {
+    const row = $("#scrub4-" + t);
+    if (!row) continue;
+    const has4 = !!(current[t]?.scrub4 || "").trim();
+    row.classList.toggle("empty-scrub4", !has4);
+  }
+}
 function fillSheet() {
   for (const el of $$("#sheet [data-f]")) {
     const v = getPath(current, el.dataset.f);
     if (el.classList.contains("tick")) el.textContent = v ? "✓" : "";
     else { el.value = v ?? ""; fit(el); }
   }
+  syncScrub4Visibility();
   updateHints();
 }
 function teamCounts(t) {
@@ -1729,6 +1740,7 @@ sheet.addEventListener("input", (e) => {
     return;
   }
   setPath(current, el.dataset.f, el.value); fit(el); changed(/\.(total|assistTotal)$/.test(el.dataset.f));
+  if (/\.scrub4$/.test(el.dataset.f)) syncScrub4Visibility();
   if (/^(team2\.scrub[1-4](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
     syncTeam2ToMemo(false);
   }
