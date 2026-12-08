@@ -134,14 +134,15 @@
              align-items:center; justify-content:center; font-size:11px; font-weight:700; padding:0; cursor:pointer; }
   .sig-line { display:flex; align-items:baseline; justify-content:center; gap:2px; width:100%; white-space:nowrap; }
   .sig-dots { border-bottom:1px dotted #000; display:inline-block; height:1em; }
-  .sig-name-in { border-bottom:1px dotted #000 !important; width:45mm; text-align:center; font-size:12pt; }
+  .sig-name-in { border-bottom:1px dotted #000 !important; width:50mm; text-align:center; font-size:12pt; }
   .sig-pos-in { border-bottom:1px dotted #000 !important; width:45mm; text-align:center; font-size:12pt; }
   .sig-date-in { border-bottom:1px dotted #000 !important; width:36mm; text-align:center; font-size:11.5pt; }
 
   /* ---------- Autocomplete Dropdown ---------- */
   #acMenu { position:fixed; z-index:999; display:none; background:#fff; border:1px solid #94a3b8; border-radius:8px;
-            box-shadow:0 8px 24px rgba(15,23,42,.2); max-height:240px; overflow-y:auto; min-width:220px; max-width:340px; font-size:13.5px; }
+            box-shadow:0 8px 24px rgba(15,23,42,.2); max-height:280px; overflow-y:auto; min-width:220px; max-width:340px; font-size:13.5px; }
   #acMenu.open { display:block; }
+  .ac-head { padding:5px 10px; font-size:11.5px; font-weight:700; color:var(--accent2); background:#f1f5f9; border-bottom:1px solid #e2e8f0; position:sticky; top:0; }
   .ac-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 10px; cursor:pointer; border-bottom:1px solid #f1f5f9; }
   .ac-item:last-child { border-bottom:0; }
   .ac-item:hover, .ac-item.active { background:#e0f2fe; }
@@ -304,7 +305,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.6</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v2.7</span>
 </div>
 
 <div class="workspace">
@@ -420,7 +421,7 @@
           <!-- ซ้ายบน: ผู้เสนอ -->
           <div class="sig-box top-left">
             <div class="sig-line"><span>(ลงชื่อ)</span><span class="sig-dots" style="width:36mm"></span><span>ผู้เสนอ</span></div>
-            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig1.name" data-staff="1"><span>)</span></div>
+            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig1.name" data-staff="1" autocomplete="off"><span>)</span></div>
             <div>หัวหน้าเวรพยาบาลงานห้องผ่าตัด</div>
             <div class="sig-line"><input class="sig-date-in" data-m="sig1.date" placeholder="......../................/........"></div>
           </div>
@@ -432,7 +433,7 @@
               <span class="sig-chk-wrap" data-m-radio="sig2.decision:reject"><button type="button" class="sig-chk"></button><span>เห็นควรไม่อนุมัติ</span></span>
             </div>
             <div class="sig-line"><span>(ลงชื่อ)</span><span class="sig-dots" style="width:46mm"></span></div>
-            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig2.name" data-staff="1" data-pos-m="sig2.pos"><span>)</span></div>
+            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig2.name" data-staff="1" data-pos-m="sig2.pos" autocomplete="off"><span>)</span></div>
             <div class="sig-line"><span>ตำแหน่ง</span><input class="sig-pos-in" data-m="sig2.pos"></div>
             <div class="sig-line"><input class="sig-date-in" data-m="sig2.date" placeholder="......../................/........"></div>
           </div>
@@ -440,7 +441,7 @@
           <!-- ซ้ายล่าง: ผู้ตรวจการพยาบาล -->
           <div class="sig-box bot-left">
             <div class="sig-line"><span>(ลงชื่อ)</span><span class="sig-dots" style="width:46mm"></span></div>
-            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig3.name" data-staff="1"><span>)</span></div>
+            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig3.name" data-staff="1" data-staff-role="ผู้ตรวจการพยาบาล" autocomplete="off" placeholder="คลิกเลือก/พิมพ์ชื่อผู้ตรวจการฯ"><span>)</span></div>
             <div>ผู้ตรวจการพยาบาล</div>
             <div class="sig-line"><input class="sig-date-in" data-m="sig3.date" placeholder="......../................/........"></div>
           </div>
@@ -452,7 +453,7 @@
               <span class="sig-chk-wrap" data-m-radio="sig4.decision:reject"><button type="button" class="sig-chk"></button><span>ไม่อนุมัติ</span></span>
             </div>
             <div class="sig-line"><span>(ลงชื่อ)</span><span class="sig-dots" style="width:46mm"></span></div>
-            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig4.name" data-staff="1" data-pos-m="sig4.pos"><span>)</span></div>
+            <div class="sig-line"><span>(</span><input class="sig-name-in" data-m="sig4.name" data-staff="1" data-pos-m="sig4.pos" autocomplete="off"><span>)</span></div>
             <div class="sig-line"><span>ตำแหน่ง</span><input class="sig-pos-in" data-m="sig4.pos"></div>
             <div class="sig-line"><input class="sig-date-in" data-m="sig4.date" placeholder="......../................/........"></div>
           </div>
@@ -649,13 +650,23 @@ const DEFAULT_STAFF = [
   { name: "น.ส.ศิริประภา พรมโสภา", position: "พยาบาลวิชาชีพ" },
   { name: "น.ส.สิริยากร มีทองแสน", position: "พยาบาลวิชาชีพ" },
   { name: "น.ส.กริษฐา พวงพันธ์", position: "ผู้ช่วยพยาบาล" },
-  { name: "นางชริสรา ธุมาสิงห์", position: "ผู้ช่วยพยาบาล" },
+  { name: "นางสาวชริสรา ธุมาสิงห์", position: "ผู้ช่วยพยาบาล" },
   { name: "นายทรงศักดิ์ ธรรมจักร์", position: "ผู้ช่วยพยาบาล" },
   { name: "นายอภินัน เรืองมนตรี", position: "พกส." },
   { name: "นายวรพล สร้างสุข", position: "พกส." },
   { name: "นายวัชรพล ไชยวงค์", position: "พกส." },
   { name: "นายธเนตร งานดี", position: "พกส." },
-  { name: "นายวินัย แผนมะหิงษ์", position: "พกส." }
+  { name: "นายวินัย แผนมะหิงษ์", position: "พกส." },
+  { name: "นางเมธินันท์ ผิวขำ", position: "ผู้ตรวจการพยาบาล" },
+  { name: "นางนงนุช ศรีแก้ว", position: "ผู้ตรวจการพยาบาล" },
+  { name: "นางธิดารัตน์ พรหมกสิกร", position: "ผู้ตรวจการพยาบาล" },
+  { name: "นางจันทิมา ช่วงโชติ", position: "ผู้ตรวจการพยาบาล" },
+  { name: "นางมาลัย ลือนาม", position: "ผู้ตรวจการพยาบาล" },
+  { name: "นางอัญชลี ประสีระตา", position: "ผู้ตรวจการพยาบาล" },
+  { name: "นางสุนันท์ ลาผ่าน", position: "ผู้ตรวจการพยาบาล" },
+  { name: "นางจารุวรรณ บุญอารีย์รักษ์", position: "ผู้ตรวจการพยาบาล" },
+  { name: "นางนวมเทวี บุญมี", position: "ผู้ตรวจการพยาบาล" },
+  { name: "นางยุวรี ขุมทอง", position: "ผู้ตรวจการพยาบาล" }
 ];
 const TEAMS = ["team1", "team2"];
 const DEFAULT_SETTINGS = {
@@ -710,8 +721,18 @@ let records = load(LS.rec, {});
 let memoRecords = load(LS.memoRec, {});
 let staffList = load(LS.staff, []);
 if (!Array.isArray(staffList)) staffList = [];
+let staffMigrated = false;
 if (staffList.some((s) => s?.name === "นางสาลินี พุทธชิน")) {
   staffList.forEach((s) => { if (s?.name === "นางสาลินี พุทธชิน") s.name = "นางสาลินี พุทธขิน"; });
+  staffMigrated = true;
+}
+if (staffList.some((s) => s?.name === "นางชริสรา ธุมาสิงห์")) {
+  const hasNew = staffList.some((s) => s?.name === "นางสาวชริสรา ธุมาสิงห์");
+  if (hasNew) staffList = staffList.filter((s) => s?.name !== "นางชริสรา ธุมาสิงห์");
+  else staffList.forEach((s) => { if (s?.name === "นางชริสรา ธุมาสิงห์") s.name = "นางสาวชริสรา ธุมาสิงห์"; });
+  staffMigrated = true;
+}
+if (staffMigrated) {
   try { localStorage.setItem(LS.staff, JSON.stringify(staffList)); } catch {}
 }
 let activeTab = localStorage.getItem(LS.tab) === "memo" ? "memo" : "wl";
@@ -754,14 +775,14 @@ function saveStaffList() {
   try { localStorage.setItem(LS.staff, JSON.stringify(staffList)); } catch {}
   $("#staffCount").textContent = staffList.length;
 }
-function rememberStaff(rawName, rawPos = "") {
+function rememberStaff(rawName, rawPos = "", onlyIfEmptyPos = false) {
   const name = String(rawName || "").replace(/\s+/g, " ").trim();
   const pos = String(rawPos || "").replace(/\s+/g, " ").trim();
   if (name.length < 2 || /\(\?\)|\.\.\./.test(name)) return false;
   const idx = staffList.findIndex((s) => s.name === name);
   const now = Date.now();
   if (idx >= 0) {
-    if (pos) staffList[idx].position = pos;
+    if (pos && (!onlyIfEmptyPos || !staffList[idx].position)) staffList[idx].position = pos;
     staffList[idx].usedAt = now;
   } else {
     staffList.unshift({ name, position: pos, usedAt: now });
@@ -769,9 +790,34 @@ function rememberStaff(rawName, rawPos = "") {
   saveStaffList();
   return idx < 0;
 }
-function findStaffMatches(query) {
+function findStaffMatches(query, role = "", showAllRole = false) {
   const q = String(query || "").trim().toLowerCase();
-  if (!q) return [...staffList].sort((a, b) => (b.usedAt || 0) - (a.usedAt || 0)).slice(0, 30);
+  const isRole = (s) => (s.position || "").trim() === role;
+  if (role) {
+    const roleList = staffList.filter(isRole);
+    if (!q || showAllRole) return roleList.slice(0, 30);
+    const qNoPre = stripPrefix(q);
+    const scored = [];
+    for (const s of staffList) {
+      const full = s.name.toLowerCase();
+      const body = stripPrefix(s.name).toLowerCase();
+      let score = 0;
+      if (body.startsWith(q) || (qNoPre && body.startsWith(qNoPre))) score = 100;
+      else if (full.startsWith(q)) score = 90;
+      else if (body.includes(q)) score = 70;
+      else if (full.includes(q)) score = 60;
+      else if ((s.position || "").toLowerCase().includes(q)) score = 40;
+      if (score > 0) scored.push({ s, score: score + (isRole(s) ? 50 : 0) });
+    }
+    scored.sort((a, b) => b.score - a.score || (b.s.usedAt || 0) - (a.s.usedAt || 0) || a.s.name.localeCompare(b.s.name, "th"));
+    return scored.slice(0, 12).map((x) => x.s);
+  }
+  if (!q) {
+    return staffList
+      .filter((s) => (s.position || "").trim() !== "ผู้ตรวจการพยาบาล")
+      .sort((a, b) => (b.usedAt || 0) - (a.usedAt || 0))
+      .slice(0, 35);
+  }
   const qNoPre = stripPrefix(q);
   const scored = [];
   for (const s of staffList) {
@@ -783,7 +829,10 @@ function findStaffMatches(query) {
     else if (body.includes(q)) score = 70;
     else if (full.includes(q)) score = 60;
     else if ((s.position || "").toLowerCase().includes(q)) score = 40;
-    if (score > 0) scored.push({ s, score });
+    if (score > 0) {
+      const bonus = (s.position || "").trim() === "ผู้ตรวจการพยาบาล" ? 0 : 10;
+      scored.push({ s, score: score + bonus });
+    }
   }
   scored.sort((a, b) => b.score - a.score || (b.s.usedAt || 0) - (a.s.usedAt || 0) || a.s.name.localeCompare(b.s.name, "th"));
   return scored.slice(0, 10).map((x) => x.s);
@@ -797,10 +846,10 @@ function highlightMatch(text, query) {
   return escapeHtml(text.slice(0, idx)) + "<mark>" + escapeHtml(text.slice(idx, idx + q.length)) + "</mark>" + escapeHtml(text.slice(idx + q.length));
 }
 
-// Seed built-in OR staff roster (32 คน: พยาบาล 24 + ผู้ช่วยพยาบาล 3 + พกส. 5) + any existing saved records
+// Seed built-in OR staff roster (42 คน: พยาบาล 24 + ผู้ช่วยพยาบาล 3 + พกส. 5 + ผู้ตรวจการพยาบาล 10) + any existing saved records
 function harvestExistingStaff() {
   let changedAny = false;
-  if (!localStorage.getItem("orwl.staffSeed.v25")) {
+  if (!localStorage.getItem("orwl.staffSeed.v27")) {
     for (const def of DEFAULT_STAFF) {
       const ex = staffList.find((s) => s.name === def.name);
       if (ex) {
@@ -810,13 +859,14 @@ function harvestExistingStaff() {
         changedAny = true;
       }
     }
-    try { localStorage.setItem("orwl.staffSeed.v25", "1"); } catch {}
+    try { localStorage.setItem("orwl.staffSeed.v27", "1"); } catch {}
   }
+  const fixLegacyName = (v) => v === "นางชริสรา ธุมาสิงห์" ? "นางสาวชริสรา ธุมาสิงห์" : (v === "นางสาลินี พุทธชิน" ? "นางสาลินี พุทธขิน" : v);
   for (const r of Object.values(records)) {
     for (const t of TEAMS) {
       if (!r || !r[t]) continue;
       for (const k of [1, 2, 3, 4]) {
-        const v = (r[t]["scrub" + k] || "").trim();
+        const v = fixLegacyName((r[t]["scrub" + k] || "").trim());
         if (v && !staffList.some((s) => s.name === v)) {
           staffList.push({ name: v, position: "", usedAt: r.updatedAt || 0 });
           changedAny = true;
@@ -826,7 +876,7 @@ function harvestExistingStaff() {
   }
   for (const m of Object.values(memoRecords)) {
     for (const row of (m?.rows || [])) {
-      const v = (row.name || "").trim();
+      const v = fixLegacyName((row.name || "").trim());
       if (v && !staffList.some((s) => s.name === v)) {
         staffList.push({ name: v, position: (row.pos || "").trim(), usedAt: m.updatedAt || 0 });
         changedAny = true;
@@ -848,8 +898,8 @@ function positionAcMenu(el) {
   const top = rect.bottom + 2;
   const spaceBelow = window.innerHeight - top;
   acMenu.style.left = Math.max(6, Math.min(rect.left, window.innerWidth - 260)) + "px";
-  acMenu.style.minWidth = Math.max(210, Math.round(rect.width)) + "px";
-  if (spaceBelow < 180 && rect.top > 200) {
+  acMenu.style.minWidth = Math.max(220, Math.round(rect.width)) + "px";
+  if (spaceBelow < 220 && rect.top > 240) {
     acMenu.style.top = "auto";
     acMenu.style.bottom = (window.innerHeight - rect.top + 2) + "px";
   } else {
@@ -857,21 +907,31 @@ function positionAcMenu(el) {
     acMenu.style.top = top + "px";
   }
 }
-function openAc(el) {
+function openAc(el, fromFocus = false) {
   acTarget = el;
+  const role = el.dataset.staffRole || "";
   const q = el.value.trim();
-  acItems = findStaffMatches(q);
-  acIndex = acItems.length ? 0 : -1;
+  const isExactRoleMatch = !!(role && q && staffList.some((s) => s.name === q && (s.position || "").trim() === role));
+  const showAllRole = !!(role && (!q || (fromFocus && isExactRoleMatch)));
+  acItems = findStaffMatches(q, role, showAllRole);
+  if (showAllRole && q) {
+    const selIdx = acItems.findIndex((s) => s.name === q);
+    acIndex = selIdx >= 0 ? selIdx : (acItems.length ? 0 : -1);
+  } else {
+    acIndex = acItems.length ? 0 : -1;
+  }
   const exactExists = q && staffList.some((s) => s.name === q);
   if (!acItems.length && q.length < 2) { closeAc(); return; }
-  let html = acItems.map((s, i) =>
+  let html = role ? `<div class="ac-head">${escapeHtml(role)} (คลิกเลือก หรือพิมพ์ค้นหา/แก้ไข)</div>` : "";
+  const hlQ = showAllRole ? "" : q;
+  html += acItems.map((s, i) =>
     `<div class="ac-item${i === acIndex ? " active" : ""}" data-ac-idx="${i}">` +
-      `<span class="ac-name">${highlightMatch(s.name, q)}</span>` +
-      (s.position ? `<span class="ac-pos">${escapeHtml(s.position)}</span>` : "") +
+      `<span class="ac-name">${highlightMatch(s.name, hlQ)}</span>` +
+      (!role && s.position ? `<span class="ac-pos">${escapeHtml(s.position)}</span>` : "") +
     `</div>`
   ).join("");
   if (q.length >= 2 && !exactExists) {
-    html += `<div class="ac-add" data-ac-add="1">➕ บันทึก "${escapeHtml(q)}" เข้าคลังรายชื่อ</div>`;
+    html += `<div class="ac-add" data-ac-add="1">➕ บันทึก "${escapeHtml(q)}" เข้าคลังรายชื่อ${role ? ` (${escapeHtml(role)})` : ""}</div>`;
   }
   if (!html) { closeAc(); return; }
   acMenu.innerHTML = html;
@@ -1090,32 +1150,35 @@ acMenu.addEventListener("mousedown", (e) => {
   if (itemEl) { pickStaff(acItems[Number(itemEl.dataset.acIdx)]); return; }
   if (e.target.closest("[data-ac-add]") && acTarget) {
     const posEl = getLinkedPosInput(acTarget);
-    rememberStaff(acTarget.value, posEl ? posEl.value : "");
+    const posVal = posEl ? posEl.value : (acTarget.dataset.staffRole || "");
+    rememberStaff(acTarget.value, posVal, !posEl && !!acTarget.dataset.staffRole);
     setStatus(`✔ จำรายชื่อ "${acTarget.value.trim()}" แล้ว`);
     closeAc();
   }
 });
 document.addEventListener("focusin", (e) => {
   const el = e.target;
-  if (el.dataset && el.dataset.staff === "1") { closeCal(); closeShift(); openAc(el); }
+  if (el.dataset && el.dataset.staff === "1") { closeCal(); closeShift(); openAc(el, true); }
   else if (el.dataset && el.dataset.cal) { openCal(el); }
   else if (el.dataset && el.dataset.shiftPick === "1") { openShift(el); }
   else if (!el.closest("#acMenu") && !el.closest("#calPop") && !el.closest("#shiftMenu")) { closeAllPopups(); }
 });
 document.addEventListener("click", (e) => {
   const el = e.target;
-  if (el.dataset && el.dataset.cal && !calPop.classList.contains("open")) openCal(el);
+  if (el.dataset && el.dataset.staff === "1" && !acMenu.classList.contains("open")) openAc(el, true);
+  else if (el.dataset && el.dataset.cal && !calPop.classList.contains("open")) openCal(el);
   else if (el.dataset && el.dataset.shiftPick === "1" && !shiftMenu.classList.contains("open")) openShift(el);
 });
 document.addEventListener("input", (e) => {
   const el = e.target;
-  if (el.dataset && el.dataset.staff === "1") openAc(el);
+  if (el.dataset && el.dataset.staff === "1") openAc(el, false);
 });
 document.addEventListener("focusout", (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.staff === "1") {
     const posEl = getLinkedPosInput(el);
-    if (el.value.trim().length >= 2) rememberStaff(el.value, posEl ? posEl.value : "");
+    const posVal = posEl ? posEl.value : (el.dataset.staffRole || "");
+    if (el.value.trim().length >= 2) rememberStaff(el.value, posVal, !posEl && !!el.dataset.staffRole);
     setTimeout(() => { if (acTarget === el && document.activeElement !== el) closeAc(); }, 120);
   }
   // เมื่อพิมพ์ตำแหน่งในใบที่ 1 (scrub1Pos..4Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย
