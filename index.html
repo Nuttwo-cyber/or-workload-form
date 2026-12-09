@@ -205,17 +205,23 @@
   .wl2-title { text-align:center; font-size:13pt; font-weight:700; line-height:1.2; margin:0 0 0.5mm; }
   .wl2-date-bar { display:flex; justify-content:center; align-items:baseline; gap:4px; font-size:12pt; font-weight:700; margin-bottom:2mm; }
   .wl2-date-in { border-bottom:1px dotted #000 !important; width:96mm; text-align:center; font-weight:400; font-size:12pt; }
-  table.wl2-grid { width:100%; border-collapse:collapse; table-layout:fixed; flex:1; }
+  table.wl2-grid { width:100%; border-collapse:collapse; table-layout:fixed; }
   .wl2-grid th, .wl2-grid td { border:1px solid #000; padding:0; }
-  .wl2-grid .wl2-team-hd th { height:6.6mm; font-size:11.5pt; font-weight:700; text-align:center; vertical-align:middle; }
-  .wl2-grid .wl2-staff-row td { height:6.2mm; vertical-align:middle; padding:0 2mm; }
+  .wl2-grid .wl2-team-hd th { height:6.2mm; font-size:11.5pt; font-weight:700; text-align:center; vertical-align:middle; }
+  .wl2-grid .wl2-staff-row td { height:5.8mm; vertical-align:middle; padding:0 2mm; }
+  .wl2-grid .wl2-staff-row.wl2-dual td { height:9.2mm; vertical-align:middle; padding:0.3mm 2mm; }
   .wl2-staff-cell { display:flex; align-items:baseline; gap:4px; width:100%; }
+  .wl2-staff-cell.dual { align-items:flex-start; }
+  .wl2-staff-cell.dual .wl2-staff-lbl { padding-top:0.3mm; }
+  .wl2-staff-stack { flex:1; min-width:0; display:flex; flex-direction:column; gap:0.2mm; }
+  .wl2-staff-stack .wl2-staff-in { width:100%; height:4.1mm; line-height:4.1mm; font-size:9.5pt; }
+  .wl2-staff-stack .wl2-staff-in + .wl2-staff-in { border-top:1px dashed #cbd5e1; }
   .wl2-staff-lbl { font-weight:700; font-size:10.8pt; white-space:nowrap; flex:none; }
   .wl2-staff-in { flex:1; min-width:0; font-size:10.8pt; text-align:left; }
-  .wl2-grid .wl2-sub-hd th { height:6.3mm; font-size:11pt; font-weight:700; text-align:center; vertical-align:middle; }
-  .wl2-grid .wl2-col-hd th { height:6.3mm; font-size:11pt; font-weight:700; text-align:center; vertical-align:middle; }
-  .wl2-grid tbody td { height:7.7mm; vertical-align:top; }
-  .wl2-grid .cell { position:relative; width:100%; height:7.7mm; overflow:hidden; }
+  .wl2-grid .wl2-sub-hd th { height:5.8mm; font-size:11pt; font-weight:700; text-align:center; vertical-align:middle; }
+  .wl2-grid .wl2-col-hd th { height:5.8mm; font-size:11pt; font-weight:700; text-align:center; vertical-align:middle; }
+  .wl2-grid tbody td { height:6.85mm; vertical-align:top; }
+  .wl2-grid .cell { position:relative; width:100%; height:6.85mm; overflow:hidden; }
   .wl2-grid .cell > textarea { position:absolute; inset:0; width:100%; height:100%; display:block; resize:none; overflow:hidden;
                                font-size:10pt; line-height:1.1; white-space:pre-wrap; word-break:break-word; padding:0 2px; }
   .wl2-grid .mid-sep { border-left:1.5px solid #000; }
@@ -350,6 +356,7 @@
     .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus { background:transparent; }
     input::placeholder, textarea::placeholder { color:transparent; }
     .memo2 input.m2-sig-date::placeholder { color:#000 !important; }
+    .wl2-staff-stack .wl2-staff-in + .wl2-staff-in { border-top:0 !important; }
     * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
 </style>
@@ -394,7 +401,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.2</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.3</span>
 </div>
 
 <div class="workspace">
@@ -885,6 +892,12 @@ const DEFAULT_STAFF = [
   { name: "นายวัชรพล ไชยวงค์", position: "พกส." },
   { name: "นายธเนตร งานดี", position: "พกส." },
   { name: "นายวินัย แผนมะหิงษ์", position: "พกส." },
+  { name: "นางประชาพร บุญภา", position: "ผู้ช่วยเหลือคนไข้" },
+  { name: "นางแสนสุข สิมมา", position: "ผู้ช่วยเหลือคนไข้" },
+  { name: "น.ส.พยอม สามารถ", position: "ผู้ช่วยเหลือคนไข้" },
+  { name: "นางกัลยกร นิยมศรี", position: "ผู้ช่วยเหลือคนไข้" },
+  { name: "นางสาวนิภาพร จงฟุ้งกลาง", position: "ผู้ช่วยเหลือคนไข้" },
+  { name: "นางสาวจตุพร สิทธิธรรม", position: "ผู้ช่วยเหลือคนไข้" },
   { name: "นางเมธินันท์ ผิวขำ", position: "ผู้ตรวจการพยาบาล" },
   { name: "นางนงนุช ศรีแก้ว", position: "ผู้ตรวจการพยาบาล" },
   { name: "นางธิดารัตน์ พรหมกสิกร", position: "ผู้ตรวจการพยาบาล" },
@@ -1051,7 +1064,7 @@ function findStaffMatches(query, role = "", showAllRole = false) {
     return staffList
       .filter((s) => (s.position || "").trim() !== "ผู้ตรวจการพยาบาล")
       .sort((a, b) => (b.usedAt || 0) - (a.usedAt || 0))
-      .slice(0, 35);
+      .slice(0, 50);
   }
   const qNoPre = stripPrefix(q);
   const scored = [];
@@ -1081,10 +1094,10 @@ function highlightMatch(text, query) {
   return escapeHtml(text.slice(0, idx)) + "<mark>" + escapeHtml(text.slice(idx, idx + q.length)) + "</mark>" + escapeHtml(text.slice(idx + q.length));
 }
 
-// Seed built-in OR staff roster (42 คน: พยาบาล 24 + ผู้ช่วยพยาบาล 3 + พกส. 5 + ผู้ตรวจการพยาบาล 10) + any existing saved records
+// Seed built-in OR staff roster (48 คน: พยาบาล 24 + ผู้ช่วยพยาบาล 3 + พกส. 5 + ผู้ช่วยเหลือคนไข้ 6 + ผู้ตรวจการพยาบาล 10) + any existing saved records
 function harvestExistingStaff() {
   let changedAny = false;
-  if (!localStorage.getItem("orwl.staffSeed.v27")) {
+  if (!localStorage.getItem("orwl.staffSeed.v33")) {
     for (const def of DEFAULT_STAFF) {
       const ex = staffList.find((s) => s.name === def.name);
       if (ex) {
@@ -1094,7 +1107,7 @@ function harvestExistingStaff() {
         changedAny = true;
       }
     }
-    try { localStorage.setItem("orwl.staffSeed.v27", "1"); } catch {}
+    try { localStorage.setItem("orwl.staffSeed.v33", "1"); } catch {}
   }
   const fixLegacyName = (v) => v === "นางชริสรา ธุมาสิงห์" ? "นางสาวชริสรา ธุมาสิงห์" : (v === "นางสาลินี พุทธชิน" ? "นางสาลินี พุทธขิน" : v);
   for (const r of Object.values(records)) {
@@ -1121,7 +1134,7 @@ function harvestExistingStaff() {
   for (const w of Object.values(wl2Records)) {
     for (const t of TEAMS) {
       if (!w || !w[t]) continue;
-      for (const k of ["n1", "n2", "n3", "helper", "worker"]) {
+      for (const k of ["n1", "n2", "n3", "helper", "helper2", "worker", "worker2"]) {
         const v = fixLegacyName((w[t][k] || "").trim());
         if (v && !staffList.some((s) => s.name === v)) {
           staffList.push({ name: v, position: "", usedAt: w.updatedAt || 0 });
@@ -1169,7 +1182,8 @@ function openAc(el, fromFocus = false) {
   }
   const exactExists = q && staffList.some((s) => s.name === q);
   if (!acItems.length && q.length < 2) { closeAc(); return; }
-  let html = role ? `<div class="ac-head">${escapeHtml(role)} (คลิกเลือก หรือพิมพ์ค้นหา/แก้ไข)</div>` : "";
+  const roleLbl = el.dataset.staffLabel || role;
+  let html = role ? `<div class="ac-head">${escapeHtml(roleLbl)} (คลิกเลือก หรือพิมพ์ค้นหา/แก้ไข)</div>` : "";
   const hlQ = showAllRole ? "" : q;
   html += acItems.map((s, i) =>
     `<div class="ac-item${i === acIndex ? " active" : ""}" data-ac-idx="${i}">` +
@@ -2144,7 +2158,7 @@ $("#btnMemo2DelRow").onclick = () => {
 const WL2_ROWS = 16;
 const emptyWl2Row = () => ({ patient: "", operation: "" });
 const emptyWl2Team = () => ({
-  n1: "", n2: "", n3: "", helper: "", worker: "",
+  n1: "", n2: "", n3: "", helper: "", helper2: "", worker: "", worker2: "",
   rows: Array.from({ length: WL2_ROWS }, emptyWl2Row)
 });
 function newWl2Record() {
@@ -2173,21 +2187,31 @@ function wl2Label(w) {
 function buildWl2Sheet() {
   const cols = `<col style="width:13.333%"><col style="width:20%">`.repeat(3);
   const staffRows = [
-    ["n1", "พยาบาล ๑."],
-    ["n2", "๒."],
-    ["n3", "๓."],
-    ["helper", "ผู้ช่วยเหลือคนไข้"],
-    ["worker", "คนงาน"]
-  ].map(([key, lbl]) =>
-    `<tr class="wl2-staff-row">` +
-      TEAMS.map((t, idx) =>
-        `<td colspan="2"${idx > 0 ? ' class="mid-sep"' : ""}>` +
+    { key: "n1", lbl: "พยาบาล ๑." },
+    { key: "n2", lbl: "๒." },
+    { key: "n3", lbl: "๓." },
+    { key: "helper", key2: "helper2", lbl: "ผู้ช่วยเหลือคนไข้", role: "ผู้ช่วยเหลือคนไข้", dualTeam1: true },
+    { key: "worker", key2: "worker2", lbl: "คนงาน", role: "พกส.", roleLbl: "คนงาน / พกส.", dualTeam1: true }
+  ].map(({ key, key2, lbl, role, roleLbl, dualTeam1 }) => {
+    const roleAttrs = role ? ` data-staff-role="${role}"${roleLbl ? ` data-staff-label="${roleLbl}"` : ""}` : "";
+    return `<tr class="wl2-staff-row${dualTeam1 ? " wl2-dual" : ""}">` +
+      TEAMS.map((t, idx) => {
+        const sep = idx > 0 ? ' class="mid-sep"' : "";
+        if (dualTeam1 && t === "team1") {
+          return `<td colspan="2"${sep}>` +
+            `<div class="wl2-staff-cell dual"><span class="wl2-staff-lbl">${lbl}</span>` +
+            `<div class="wl2-staff-stack">` +
+              `<input class="wl2-staff-in" data-w2="${t}.${key}" data-staff="1"${roleAttrs} autocomplete="off" placeholder="คนที่ 1">` +
+              `<input class="wl2-staff-in" data-w2="${t}.${key2}" data-staff="1"${roleAttrs} autocomplete="off" placeholder="คนที่ 2 (ถ้ามี)">` +
+            `</div></div></td>`;
+        }
+        return `<td colspan="2"${sep}>` +
           `<div class="wl2-staff-cell"><span class="wl2-staff-lbl">${lbl}</span>` +
-          `<input class="wl2-staff-in" data-w2="${t}.${key}" data-staff="1" autocomplete="off"></div>` +
-        `</td>`
-      ).join("") +
-    `</tr>`
-  ).join("");
+          `<input class="wl2-staff-in" data-w2="${t}.${key}" data-staff="1"${roleAttrs} autocomplete="off"></div>` +
+        `</td>`;
+      }).join("") +
+    `</tr>`;
+  }).join("");
   let bodyRows = "";
   for (let i = 0; i < WL2_ROWS; i++) {
     bodyRows += `<tr>` + TEAMS.map((t, idx) =>
@@ -2529,7 +2553,12 @@ wl2Sheet.addEventListener("input", (e) => {
 wl2Sheet.addEventListener("keydown", (e) => {
   const el = e.target, f = el.dataset && el.dataset.w2;
   if (!f || !["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+  if (acMenu.classList.contains("open")) return;
   const dir = e.key === "ArrowUp" ? -1 : 1;
+  const pairMap = { "team1.helper": "team1.helper2", "team1.worker": "team1.worker2" };
+  const revPair = { "team1.helper2": "team1.helper", "team1.worker2": "team1.worker" };
+  if (dir === 1 && pairMap[f]) { const n = $(`#wl2Sheet [data-w2="${pairMap[f]}"]`); if (n) { e.preventDefault(); n.focus(); return; } }
+  if (dir === -1 && revPair[f]) { const n = $(`#wl2Sheet [data-w2="${revPair[f]}"]`); if (n) { e.preventDefault(); n.focus(); return; } }
   const m = f.match(/^(team\d)\.rows\.(\d+)\.(\w+)$/);
   if (m) {
     const next = $(`#wl2Sheet [data-w2="${m[1]}.rows.${Number(m[2]) + dir}.${m[3]}"]`);
