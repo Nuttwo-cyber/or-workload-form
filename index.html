@@ -209,31 +209,41 @@
   .memo2 .chk { display:inline-flex; align-items:center; cursor:pointer; }
   .memo2 .chk .sig-chk { width:3.3mm; height:3.3mm; font-size:8.5pt; margin-right:3mm; align-self:center; }
 
-  /* ---------- Form 4: Work load ทีมเสริม (3 ทีม — A4 Landscape) ---------- */
-  .wl2 { width:283mm; height:196mm; display:flex; flex-direction:column; font-family:var(--font-gov); font-size:10.5pt; line-height:1.15; color:#000; }
-  .wl2-title { text-align:center; font-size:13pt; font-weight:700; line-height:1.2; margin:0 0 0.5mm; }
-  .wl2-date-bar { display:flex; justify-content:center; align-items:baseline; gap:4px; font-size:12pt; font-weight:700; margin-bottom:2mm; }
-  .wl2-date-in { border-bottom:1px dotted #000 !important; width:96mm; text-align:center; font-weight:400; font-size:12pt; }
+  /* ---------- Form 4: Work load ทีมเสริม (3 ทีม — A4 Landscape, สเกลและฟอนต์ตรงต้นฉบับ 100%) ---------- */
+  .wl2 { width:283mm; height:196mm; padding:1.5mm 3.5mm 2.5mm; display:flex; flex-direction:column; font-family:var(--font-gov); font-size:9.4pt; line-height:1.15; color:#000;
+         --wl2-dot-bg:repeating-linear-gradient(to right,#000 0,#000 1.2px,transparent 1.2px,transparent 4px); }
+  .wl2-title { text-align:center; font-size:11pt; font-weight:700; line-height:1.25; margin:0 0 0.4mm; }
+  .wl2-date-bar { display:flex; justify-content:center; align-items:baseline; gap:0; font-size:10.2pt; font-weight:700; margin-bottom:2.2mm; }
+  .wl2-date-in { border-bottom:0 !important; background-image:var(--wl2-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.7mm);
+                 width:116mm; height:5.2mm; line-height:5.2mm; text-align:center; font-weight:400; font-size:10.2pt; padding:0 1.5mm !important; }
   table.wl2-grid { width:100%; border-collapse:collapse; table-layout:fixed; }
   .wl2-grid th, .wl2-grid td { border:1px solid #000; padding:0; }
-  .wl2-grid .wl2-team-hd th { height:6.2mm; font-size:11.5pt; font-weight:700; text-align:center; vertical-align:middle; }
-  .wl2-grid .wl2-staff-row td { height:5.8mm; vertical-align:middle; padding:0 2mm; }
-  .wl2-grid .wl2-staff-row.wl2-dual td { height:9.2mm; vertical-align:middle; padding:0.3mm 2mm; }
-  .wl2-staff-cell { display:flex; align-items:baseline; gap:4px; width:100%; }
-  .wl2-staff-cell.dual { align-items:flex-start; }
-  .wl2-staff-cell.dual .wl2-staff-lbl { padding-top:0.3mm; }
-  .wl2-staff-stack { flex:1; min-width:0; display:flex; flex-direction:column; gap:0.2mm; }
-  .wl2-staff-stack .wl2-staff-in { width:100%; height:4.1mm; line-height:4.1mm; font-size:9.5pt; }
-  .wl2-staff-stack .wl2-staff-in + .wl2-staff-in { border-top:1px dashed #cbd5e1; }
-  .wl2-staff-lbl { font-weight:700; font-size:10.8pt; white-space:nowrap; flex:none; }
-  .wl2-staff-in { flex:1; min-width:0; font-size:10.8pt; text-align:left; }
-  .wl2-grid .wl2-sub-hd th { height:5.8mm; font-size:11pt; font-weight:700; text-align:center; vertical-align:middle; }
-  .wl2-grid .wl2-col-hd th { height:5.8mm; font-size:11pt; font-weight:700; text-align:center; vertical-align:middle; }
-  .wl2-grid tbody td { height:6.85mm; vertical-align:top; }
-  .wl2-grid .cell { position:relative; width:100%; height:6.85mm; overflow:hidden; }
+  .wl2-grid .wl2-team-hd th { height:6.4mm; font-size:9.8pt; font-weight:700; text-align:center; vertical-align:middle; }
+  .wl2-grid .wl2-staff-row td { height:6.1mm; vertical-align:middle; padding:0 1.8mm; }
+  .wl2-staff-cell { display:flex; align-items:baseline; gap:1.5mm; width:100%; }
+  .wl2-staff-lbl { font-weight:400; font-size:9.4pt; white-space:nowrap; flex:none; }
+  .wl2-staff-in { flex:1; min-width:0; font-size:9.2pt; font-weight:400; text-align:left; height:5.2mm; line-height:5.2mm; padding:0 1px !important; }
+  .wl2-staff-pair { flex:1; min-width:0; display:flex; align-items:baseline; gap:0.8mm; }
+  .wl2-staff-pair .wl2-staff-in { flex:1; min-width:0; font-size:7.4pt; height:5.2mm; line-height:5.2mm; padding:0 1px !important; }
+  .wl2-staff-pair .wl2-staff-in::placeholder { font-size:7.2pt; color:#94a3b8; }
+  .wl2-pair-sep { flex:none; font-size:7.6pt; color:#94a3b8; user-select:none; }
+  .wl2-staff-pair.has-both .wl2-pair-sep { color:#000; }
+  .wl2-grid .wl2-sub-hd th { height:6.1mm; font-size:9.8pt; font-weight:700; text-align:center; vertical-align:middle; }
+  .wl2-grid .wl2-col-hd th { height:6.2mm; font-size:9.4pt; font-weight:400; text-align:center; vertical-align:middle; }
+  .wl2-grid .wl2-col-hd th.wl2-col-left { text-align:left; padding-left:1.8mm; }
+  .wl2-grid tbody td { height:7.75mm; vertical-align:top; }
+  .wl2-grid .cell { position:relative; width:100%; height:7.75mm; overflow:hidden; }
   .wl2-grid .cell > textarea { position:absolute; inset:0; width:100%; height:100%; display:block; resize:none; overflow:hidden;
-                               font-size:10pt; line-height:1.1; white-space:pre-wrap; word-break:break-word; padding:0 2px; }
-  .wl2-grid .mid-sep { border-left:1.5px solid #000; }
+                               font-size:9.2pt; line-height:1.12; white-space:pre-wrap; word-break:break-word; padding:0.4mm 1.5mm; }
+  .wl2-grid .cell.wl2-pt-cell { display:flex; flex-direction:column; justify-content:center; padding:0.15mm 1.2mm; }
+  .wl2 .wl2-pt-name { width:100%; height:3.9mm; line-height:3.9mm; font-size:8.2pt; font-weight:400; text-align:left; padding:0 !important; }
+  .wl2-pt-ids { display:flex; align-items:baseline; width:100%; height:3.45mm; line-height:3.45mm; gap:0.5mm; opacity:0; transition:opacity .12s; }
+  .wl2-pt-cell:hover .wl2-pt-ids, .wl2-pt-cell:focus-within .wl2-pt-ids, .wl2-pt-ids.has-id { opacity:1; }
+  .wl2 .wl2-pt-hn, .wl2 .wl2-pt-an { flex:1; min-width:0; height:3.4mm; line-height:3.4mm; font-size:7.8pt; font-weight:400; text-align:left; padding:0 !important; }
+  .wl2-pt-hn::placeholder, .wl2-pt-an::placeholder { font-size:6.8pt; color:#94a3b8; }
+  .wl2-pt-slash { flex:none; font-size:7.2pt; line-height:3.4mm; color:#94a3b8; user-select:none; padding:0 0.3mm; }
+  .wl2-pt-ids.has-both .wl2-pt-slash, .wl2-pt-ids.has-an .wl2-pt-slash { color:#000; }
+  .wl2-grid .mid-sep { border-left:1px solid #000; }
 
   /* ---------- Autocomplete Dropdown ---------- */
   #acMenu { position:fixed; z-index:999; display:none; background:#fff; border:1px solid #94a3b8; border-radius:8px;
@@ -363,9 +373,14 @@
     .memo-other-edit:empty::before { content:""; }
     .sheet input:focus, .sheet textarea:focus, .memo input:focus, .memo textarea:focus,
     .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus { background-color:transparent; }
-    input::placeholder, textarea::placeholder { color:transparent; }
+    input::placeholder, textarea::placeholder { color:transparent !important; }
     .memo2 input.m2-sig-date::placeholder { color:#000 !important; }
-    .wl2-staff-stack .wl2-staff-in + .wl2-staff-in { border-top:0 !important; }
+    .wl2-staff-pair .wl2-staff-in::placeholder, .wl2-pt-hn::placeholder, .wl2-pt-an::placeholder { color:transparent !important; }
+    .wl2-staff-pair:not(.has-both) .wl2-pair-sep { display:none !important; }
+    .wl2-staff-pair.one-only input:last-of-type { display:none !important; }
+    .wl2-pt-ids:not(.has-id) { opacity:0 !important; }
+    .wl2-pt-ids:not(.has-both):not(.has-an) .wl2-pt-slash { display:none !important; }
+    .wl2-pt-ids.only-hn .wl2-pt-an { display:none !important; }
     * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
 </style>
@@ -410,7 +425,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.5</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.7</span>
 </div>
 
 <div class="workspace">
@@ -1766,9 +1781,22 @@ function buildSheet() {
 }
 
 // คงขนาดตัวอักษรทุกช่องให้เท่ากัน ยกเว้นช่อง Diagnosis (ชื่อโรค) และ Operation (การผ่าตัด) ที่ย่ออัตโนมัติเมื่อข้อความยาว
+function fitInput(el) {
+  el.style.fontSize = "";
+  if (!el.value || !el.clientWidth) return;
+  let s = parseFloat(getComputedStyle(el).fontSize);
+  const minS = s * 0.65;
+  while (el.scrollWidth > el.clientWidth + 1 && s > minS) {
+    s -= 0.3;
+    el.style.fontSize = s + "px";
+  }
+}
 function fit(el) {
   if (el.tagName === "TEXTAREA") return fitArea(el);
-  if (el.tagName === "INPUT") el.style.fontSize = "";
+  if (el.tagName === "INPUT") {
+    if (el.classList.contains("auto-fit-in")) return fitInput(el);
+    el.style.fontSize = "";
+  }
 }
 function fitArea(el) {
   el.style.fontSize = ""; el.style.paddingTop = "0px";
@@ -2171,7 +2199,7 @@ $("#btnMemo2DelRow").onclick = () => {
 
 /* ==================== FORM 4: Work load ทีมเสริม 3 ทีม (A4 Landscape) ==================== */
 const WL2_ROWS = 16;
-const emptyWl2Row = () => ({ patient: "", operation: "" });
+const emptyWl2Row = () => ({ patient: "", hn: "", an: "", operation: "" });
 const emptyWl2Team = () => ({
   n1: "", n2: "", n3: "", helper: "", helper2: "", worker: "", worker2: "",
   rows: Array.from({ length: WL2_ROWS }, emptyWl2Row)
@@ -2196,7 +2224,9 @@ function normalizeWl2(w) {
 }
 function wl2Label(w) {
   const d = (w.date || "").trim() || "ไม่ระบุวันที่";
-  const cases = TEAMS.reduce((acc, t) => acc + (w[t]?.rows || []).filter((r) => (r.patient || "").trim() || (r.operation || "").trim()).length, 0);
+  const cases = TEAMS.reduce((acc, t) => acc + (w[t]?.rows || []).filter((r) =>
+    (r.patient || "").trim() || (r.hn || "").trim() || (r.an || "").trim() || (r.operation || "").trim()
+  ).length, 0);
   return d + (cases ? ` · ${cases} เคส` : "");
 }
 function buildWl2Sheet() {
@@ -2209,20 +2239,21 @@ function buildWl2Sheet() {
     { key: "worker", key2: "worker2", lbl: "คนงาน", role: "พกส.", roleLbl: "คนงาน / พกส.", dualTeam1: true }
   ].map(({ key, key2, lbl, role, roleLbl, dualTeam1 }) => {
     const roleAttrs = role ? ` data-staff-role="${role}"${roleLbl ? ` data-staff-label="${roleLbl}"` : ""}` : "";
-    return `<tr class="wl2-staff-row${dualTeam1 ? " wl2-dual" : ""}">` +
+    return `<tr class="wl2-staff-row">` +
       TEAMS.map((t, idx) => {
         const sep = idx > 0 ? ' class="mid-sep"' : "";
         if (dualTeam1 && t === "team1") {
           return `<td colspan="2"${sep}>` +
-            `<div class="wl2-staff-cell dual"><span class="wl2-staff-lbl">${lbl}</span>` +
-            `<div class="wl2-staff-stack">` +
-              `<input class="wl2-staff-in" data-w2="${t}.${key}" data-staff="1"${roleAttrs} autocomplete="off" placeholder="คนที่ 1">` +
-              `<input class="wl2-staff-in" data-w2="${t}.${key2}" data-staff="1"${roleAttrs} autocomplete="off" placeholder="คนที่ 2 (ถ้ามี)">` +
+            `<div class="wl2-staff-cell"><span class="wl2-staff-lbl">${lbl}</span>` +
+            `<div class="wl2-staff-pair" data-wl2-pair="${key}">` +
+              `<input class="wl2-staff-in auto-fit-in" data-w2="${t}.${key}" data-staff="1"${roleAttrs} autocomplete="off" placeholder="คนที่ 1">` +
+              `<span class="wl2-pair-sep" aria-hidden="true">/</span>` +
+              `<input class="wl2-staff-in auto-fit-in" data-w2="${t}.${key2}" data-staff="1"${roleAttrs} autocomplete="off" placeholder="คนที่ 2">` +
             `</div></div></td>`;
         }
         return `<td colspan="2"${sep}>` +
           `<div class="wl2-staff-cell"><span class="wl2-staff-lbl">${lbl}</span>` +
-          `<input class="wl2-staff-in" data-w2="${t}.${key}" data-staff="1"${roleAttrs} autocomplete="off"></div>` +
+          `<input class="wl2-staff-in auto-fit-in" data-w2="${t}.${key}" data-staff="1"${roleAttrs} autocomplete="off"></div>` +
         `</td>`;
       }).join("") +
     `</tr>`;
@@ -2230,7 +2261,14 @@ function buildWl2Sheet() {
   let bodyRows = "";
   for (let i = 0; i < WL2_ROWS; i++) {
     bodyRows += `<tr>` + TEAMS.map((t, idx) =>
-      `<td${idx > 0 ? ' class="mid-sep"' : ""}><div class="cell"><textarea rows="1" class="auto-fit" data-w2="${t}.rows.${i}.patient"></textarea></div></td>` +
+      `<td${idx > 0 ? ' class="mid-sep"' : ""}><div class="cell wl2-pt-cell">` +
+        `<input class="wl2-pt-name auto-fit-in" data-w2="${t}.rows.${i}.patient" autocomplete="off" title="ชื่อ-สกุลผู้ป่วย">` +
+        `<div class="wl2-pt-ids">` +
+          `<input class="wl2-pt-hn auto-fit-in" data-w2="${t}.rows.${i}.hn" autocomplete="off" placeholder="HN" title="เลข HN (กด / เพื่อข้ามไปกรอก AN)">` +
+          `<span class="wl2-pt-slash" aria-hidden="true">/</span>` +
+          `<input class="wl2-pt-an auto-fit-in" data-w2="${t}.rows.${i}.an" autocomplete="off" placeholder="AN" title="เลข AN">` +
+        `</div>` +
+      `</div></td>` +
       `<td><div class="cell"><textarea rows="1" class="auto-fit" data-w2="${t}.rows.${i}.operation"></textarea></div></td>`
     ).join("") + `</tr>`;
   }
@@ -2241,13 +2279,30 @@ function buildWl2Sheet() {
         staffRows +
         `<tr class="wl2-sub-hd"><th colspan="2">รายการผ่าตัด</th><th colspan="2" class="mid-sep">รายการผ่าตัด</th><th colspan="2" class="mid-sep">รายการผ่าตัด</th></tr>` +
         `<tr class="wl2-col-hd">` +
-          `<th>ชื่อ-สกุล/HN/AN</th><th>Operation</th>` +
-          `<th class="mid-sep">ชื่อ-สกุล/HN/AN</th><th>Operation</th>` +
-          `<th class="mid-sep">ชื่อ-สกุล/HN/AN</th><th>Operation</th>` +
+          `<th class="wl2-col-left">ชื่อ-สกุล/HN/AN</th><th>Operation</th>` +
+          `<th class="mid-sep wl2-col-left">ชื่อ-สกุล/HN/AN</th><th>Operation</th>` +
+          `<th class="mid-sep wl2-col-left">ชื่อ-สกุล/HN/AN</th><th>Operation</th>` +
         `</tr>` +
       `</thead>` +
       `<tbody>${bodyRows}</tbody>` +
     `</table>`;
+}
+function syncWl2Pairs() {
+  for (const box of $$("#wl2Sheet .wl2-staff-pair")) {
+    const ins = box.querySelectorAll("input");
+    const v1 = (ins[0]?.value || "").trim();
+    const v2 = (ins[1]?.value || "").trim();
+    box.classList.toggle("has-both", !!(v1 && v2));
+    box.classList.toggle("one-only", !!(v1 && !v2));
+  }
+  for (const box of $$("#wl2Sheet .wl2-pt-ids")) {
+    const hn = (box.querySelector(".wl2-pt-hn")?.value || "").trim();
+    const an = (box.querySelector(".wl2-pt-an")?.value || "").trim();
+    box.classList.toggle("has-id", !!(hn || an));
+    box.classList.toggle("has-both", !!(hn && an));
+    box.classList.toggle("has-an", !!an);
+    box.classList.toggle("only-hn", !!(hn && !an));
+  }
 }
 function fillWl2() {
   for (const el of $$("#wl2Sheet [data-w2]")) {
@@ -2255,6 +2310,7 @@ function fillWl2() {
     el.value = v ?? "";
     fit(el);
   }
+  syncWl2Pairs();
 }
 
 /* ---------- Save / Records / Tabs ---------- */
@@ -2563,20 +2619,45 @@ wl2Sheet.addEventListener("input", (e) => {
     el.value = el.value.replace(/\s*[\r\n]+\s*/g, " ");
   }
   setPath(currentWl2, el.dataset.w2, el.value);
+  syncWl2Pairs();
   fit(el); changed();
 });
 wl2Sheet.addEventListener("keydown", (e) => {
   const el = e.target, f = el.dataset && el.dataset.w2;
-  if (!f || !["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+  if (!f) return;
+  if (e.key === "/" && /\.hn$/.test(f)) {
+    const an = $(`#wl2Sheet [data-w2="${f.replace(/\.hn$/, ".an")}"]`);
+    if (an) { e.preventDefault(); an.focus(); return; }
+  }
+  if (!["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
   if (acMenu.classList.contains("open")) return;
   const dir = e.key === "ArrowUp" ? -1 : 1;
   const pairMap = { "team1.helper": "team1.helper2", "team1.worker": "team1.worker2" };
   const revPair = { "team1.helper2": "team1.helper", "team1.worker2": "team1.worker" };
   if (dir === 1 && pairMap[f]) { const n = $(`#wl2Sheet [data-w2="${pairMap[f]}"]`); if (n) { e.preventDefault(); n.focus(); return; } }
   if (dir === -1 && revPair[f]) { const n = $(`#wl2Sheet [data-w2="${revPair[f]}"]`); if (n) { e.preventDefault(); n.focus(); return; } }
-  const m = f.match(/^(team\d)\.rows\.(\d+)\.(\w+)$/);
+  const m = f.match(/^(team\d)\.rows\.(\d+)\.(patient|hn|an|operation)$/);
   if (m) {
-    const next = $(`#wl2Sheet [data-w2="${m[1]}.rows.${Number(m[2]) + dir}.${m[3]}"]`);
+    const [, t, idxStr, col] = m, idx = Number(idxStr);
+    if (e.key === "Enter") {
+      const target = col === "patient" ? `${t}.rows.${idx}.hn`
+        : col === "hn" ? `${t}.rows.${idx}.an`
+        : col === "an" ? `${t}.rows.${idx}.operation`
+        : `${t}.rows.${idx + 1}.patient`;
+      const next = $(`#wl2Sheet [data-w2="${target}"]`);
+      if (next) { e.preventDefault(); next.focus(); }
+      return;
+    }
+    if (col === "patient" && dir === 1) {
+      const hn = $(`#wl2Sheet [data-w2="${t}.rows.${idx}.hn"]`);
+      if (hn) { e.preventDefault(); hn.focus(); return; }
+    }
+    if ((col === "hn" || col === "an") && dir === -1) {
+      const pt = $(`#wl2Sheet [data-w2="${t}.rows.${idx}.patient"]`);
+      if (pt) { e.preventDefault(); pt.focus(); return; }
+    }
+    const nextCol = (col === "hn" || col === "an") && dir === 1 ? "patient" : col;
+    const next = $(`#wl2Sheet [data-w2="${t}.rows.${idx + dir}.${nextCol}"]`);
     if (next) { e.preventDefault(); next.focus(); }
   }
 });
