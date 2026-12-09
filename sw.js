@@ -1,4 +1,4 @@
-const CACHE_NAME = "or-forms-v2.8";
+const CACHE_NAME = "or-forms-v3.2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./staff.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
