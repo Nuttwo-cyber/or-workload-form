@@ -61,9 +61,9 @@
   /* ---------- Form 1: Work load (A4 Landscape) ---------- */
   .sheet { width:283mm; height:196mm; display:flex; flex-direction:column; font-size:10.5pt; line-height:1.25; }
   .sheet input, .sheet textarea, .memo input, .memo textarea, .memo2 input, .memo2 textarea, .wl2 input, .wl2 textarea {
-    font:inherit; color:inherit; background:transparent; border:0; outline:none; padding:0 2px; margin:0; min-width:0; }
+    font:inherit; color:inherit; background-color:transparent; border:0; outline:none; padding:0 2px; margin:0; min-width:0; }
   .sheet input:focus, .sheet textarea:focus, .memo input:focus, .memo textarea:focus,
-  .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus { background:#fef9c3; }
+  .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus { background-color:#fef9c3; }
   .grid td textarea { display:block; resize:none; overflow:hidden; font-size:9.5pt; line-height:1.12; white-space:pre-wrap; word-break:break-word; }
   .grid .cell.hn-stack { display:flex; flex-direction:column; justify-content:center; }
   .grid .cell.hn-stack > input.hn-line { position:static; width:100%; height:50%; text-align:center; font-size:8.5pt; line-height:1; padding:0 1px; }
@@ -168,26 +168,32 @@
   .sig-date-in { border-bottom:1px dotted #000 !important; width:36mm; text-align:center; font-size:11.5pt; }
 
   /* ---------- Form 3: บันทึกข้อความขอเสริม (แบบหอผู้ป่วย/คลินิก/งาน — A4 Portrait, สเกลและตำแหน่งตรงต้นฉบับ 100%) ---------- */
-  .memo2 { position:relative; width:210mm; height:297mm; overflow:hidden; font-family:var(--font-gov); font-size:9.6pt; color:#000; line-height:1.1; }
+  .memo2 { position:relative; width:210mm; height:297mm; overflow:hidden; font-family:var(--font-gov); font-size:9.6pt; color:#000; line-height:1.1;
+           --m2-dot-bg:repeating-linear-gradient(to right,#000 0,#000 1.2px,transparent 1.2px,transparent 4px); }
   .memo2 .ab { position:absolute; display:flex; align-items:baseline; white-space:nowrap; height:6mm; line-height:6mm; }
   .memo2 .ab > * { line-height:6mm; }
   .memo2 .b { font-weight:700; }
   .memo2 .lbl20 { font-size:12.8pt; font-weight:700; }
-  .memo2 .dl { border-bottom:1px dotted #000 !important; height:5.1mm !important; line-height:5.1mm !important; padding:0.3mm 1mm 0 !important; text-align:left; font-size:9.6pt; }
+  .memo2 .dl { border-bottom:0 !important; background-image:var(--m2-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.75mm);
+               height:5.1mm !important; line-height:5.1mm !important; padding:0.3mm 1mm 0 !important; text-align:left; font-size:9.6pt; }
   .memo2 .dl.c { text-align:center; }
+  .memo2 .dl.m2-docno { font-size:11.5pt !important; font-weight:700 !important; height:5.6mm !important; line-height:5.6mm !important; background-position:0 calc(100% - 0.75mm); }
   .memo2 .ul { border-bottom:1px solid #000 !important; height:5.1mm !important; line-height:5.1mm !important; padding:0.3mm 0.8mm 0 !important; text-align:center; font-size:9.6pt; }
   .memo2 .m2-heading { font-size:18.5pt; font-weight:700; justify-content:center; height:10mm; line-height:10mm; }
   .memo2 .m2-heading > * { line-height:10mm; }
   .memo2 .m2-garuda { position:absolute; display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .memo2 .m2-garuda img, .memo2 .m2-garuda svg { max-width:100%; max-height:100%; object-fit:contain; }
   .memo2 .m2-garuda.hidden { visibility:hidden; }
+  .memo2 .m2-note-hd { font-size:10.8pt; font-weight:700; height:5.8mm; line-height:5.8mm; }
+  .memo2 .m2-note-hd > * { line-height:5.8mm; }
   .memo2 .sm { font-size:8.6pt; height:5.4mm; line-height:5.4mm; }
   .memo2 .sm > * { line-height:5.4mm; }
-  .memo2 .sm .dl { font-size:8.6pt; height:4.6mm !important; line-height:4.6mm !important; }
+  .memo2 .sm .dl { font-size:8.6pt; height:4.6mm !important; line-height:4.6mm !important; background-position:0 calc(100% - 0.65mm); }
   .memo2 .m2-sig-date { text-align:center; font-size:9.4pt; height:5mm !important; line-height:5mm !important; padding:0.2mm 0 0 !important; }
-  .memo2 .m2-sig-date:not(:placeholder-shown) { border-bottom:1px dotted #000 !important; }
-  .memo2 .m2-sig-date::placeholder { color:#475569; }
-  .memo2 .m2-dots { border-bottom:1px dotted #000; display:inline-block; height:4.3mm; }
+  .memo2 .m2-sig-date:placeholder-shown { letter-spacing:1.22px; }
+  .memo2 .m2-sig-date:not(:placeholder-shown) { border-bottom:0 !important; background-image:var(--m2-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.65mm); }
+  .memo2 .m2-sig-date::placeholder { color:#000; opacity:1; }
+  .memo2 .m2-dots { border-bottom:0 !important; background-image:var(--m2-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 bottom; display:inline-block; height:4.3mm; }
   table.m2-table { position:absolute; border-collapse:collapse; table-layout:fixed; font-size:9.5pt; }
   .m2-table th { border:1px solid #000; height:6.6mm; padding:0 1px; font-weight:700; text-align:center; vertical-align:middle; line-height:1; font-size:9.8pt; white-space:nowrap; }
   .m2-table td { border:1px solid #000; height:5.8mm; padding:0; vertical-align:middle; }
@@ -353,7 +359,7 @@
     .memo-other-edit:focus { background:transparent; }
     .memo-other-edit:empty::before { content:""; }
     .sheet input:focus, .sheet textarea:focus, .memo input:focus, .memo textarea:focus,
-    .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus { background:transparent; }
+    .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus { background-color:transparent; }
     input::placeholder, textarea::placeholder { color:transparent; }
     .memo2 input.m2-sig-date::placeholder { color:#000 !important; }
     .wl2-staff-stack .wl2-staff-in + .wl2-staff-in { border-top:0 !important; }
@@ -401,7 +407,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.3</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.4</span>
 </div>
 
 <div class="workspace">
@@ -564,7 +570,7 @@
         </div>
         <div class="ab" style="left:34mm;top:42.5mm;width:157mm;gap:1.5mm">
           <span class="lbl20">ที่</span>
-          <input class="dl" style="width:71mm;flex:none" data-m2="docNo">
+          <input class="dl m2-docno" style="width:71mm;flex:none" data-m2="docNo">
           <span class="lbl20" style="margin-left:1mm">วันที่</span>
           <input class="dl" style="flex:1" data-m2="date" data-cal="memo-long" title="คลิกเพื่อเลือกวันที่จากปฏิทิน">
         </div>
@@ -631,7 +637,7 @@
         <!-- ส่วนล่างทั้งหมด (เลื่อนลงอัตโนมัติเมื่อเพิ่มแถวเกิน 3 แถว และทุกบรรทัดฝั่งขวาอยู่ภายในแนวขวาของตาราง 191mm) -->
         <div class="m2-lower" id="m2Lower">
           <!-- ซ้าย: หมายเหตุ -->
-          <div class="ab sm b" style="left:35mm;top:148.5mm">หมายเหตุ</div>
+          <div class="ab m2-note-hd" style="left:35mm;top:147.6mm">หมายเหตุ</div>
           <div class="ab sm" style="left:35mm;top:154mm"><span style="width:20mm">ประเภทที่&nbsp;&nbsp;๔</span><span style="width:3.5mm">=</span><span style="width:33mm">ผู้ป่วยอาการหนักมาก</span><span>(๔&nbsp;ชม.)</span></div>
           <div class="ab sm" style="left:35mm;top:159.5mm"><span style="width:20mm">ประเภทที่&nbsp;&nbsp;๓</span><span style="width:3.5mm">=</span><span style="width:33mm">ผู้ป่วยอาการหนัก</span><span>(๒.๖&nbsp;ชม.)</span></div>
           <div class="ab sm" style="left:35mm;top:165mm"><span style="width:20mm">ประเภทที่&nbsp;&nbsp;๒</span><span style="width:3.5mm">=</span><span style="width:33mm">ผู้ป่วยอาการปานกลาง</span><span>(๑.๕&nbsp;ชม.)</span></div>
@@ -650,13 +656,13 @@
           <!-- ซ้ายล่าง: ลายเซ็น -->
           <div class="ab sm" style="left:36mm;top:234.5mm"><span>(ลงชื่อ)</span><span class="m2-dots" style="width:30mm"></span></div>
           <div class="ab sm" style="left:36mm;top:240.5mm"><span>(</span><input class="dl c" style="width:37mm" data-m2="sigLeft.name" data-staff="1" autocomplete="off"><span>)</span></div>
-          <div class="ab sm" style="left:36mm;top:246.5mm"><input class="m2-sig-date" style="width:39mm;font-size:8.6pt" data-m2="sigLeft.date" placeholder="............/............../............"></div>
+          <div class="ab sm" style="left:36mm;top:246.5mm"><input class="m2-sig-date" style="width:39mm" data-m2="sigLeft.date" placeholder="........../............/.........."></div>
 
           <!-- ขวาบน: ผู้เสนอ -->
           <div class="ab m2-r" style="left:138mm;top:148mm"><span class="m2-dots" style="width:37mm"></span><span>ผู้เสนอ</span></div>
           <div class="ab m2-r" style="left:140mm;top:154mm"><span>(</span><input class="dl c" style="width:37mm" data-m2="sig1.name" data-staff="1" autocomplete="off"><span>)</span></div>
           <div class="ab m2-r" style="left:115mm;top:160.5mm;width:74mm;justify-content:center">หัวหน้าหอผู้ป่วย/คลินิก/งาน/&nbsp;ผู้ตรวจการพยาบาล</div>
-          <div class="ab m2-r" style="left:140mm;top:166.5mm"><input class="m2-sig-date" style="width:39mm" data-m2="sig1.date" placeholder=".........../............../..........."></div>
+          <div class="ab m2-r" style="left:140mm;top:166.5mm"><input class="m2-sig-date" style="width:39mm" data-m2="sig1.date" placeholder="........../............/.........."></div>
 
           <!-- ขวากลาง: เห็นควรอนุมัติ / เห็นควรไม่อนุมัติ -->
           <div class="ab m2-r" style="left:127mm;top:183.5mm;gap:7mm">
@@ -674,8 +680,8 @@
           </div>
           <div class="ab m2-r" style="left:138mm;top:235.5mm"><span>(ลงชื่อ)</span><span class="m2-dots" style="width:36mm"></span></div>
           <div class="ab m2-r" style="left:140mm;top:241.5mm"><span>(</span><input class="dl c" style="width:46mm" data-m2="sig3.name" data-staff="1" data-pos-m2="sig3.pos" autocomplete="off"><span>)</span></div>
-          <div class="ab m2-r" style="left:130mm;top:247.5mm"><span>ตำแหน่ง</span><input class="dl" style="width:45mm" data-m2="sig3.pos"></div>
-          <div class="ab m2-r" style="left:144mm;top:253.5mm"><input class="m2-sig-date" style="width:39mm" data-m2="sig3.date" placeholder=".........../............../..........."></div>
+          <div class="ab m2-r" style="left:130mm;top:247.5mm"><span>ตำแหน่ง</span><input class="dl" style="width:47mm" data-m2="sig3.pos"></div>
+          <div class="ab m2-r" style="left:144mm;top:253.5mm"><input class="m2-sig-date" style="width:39mm" data-m2="sig3.date" placeholder="........../............/.........."></div>
         </div>
       </div>
     </div>
