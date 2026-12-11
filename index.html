@@ -489,7 +489,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.2</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.3</span>
 </div>
 
 <div class="workspace">
@@ -1005,11 +1005,11 @@ const DEFAULT_STAFF = [
   { name: "น.ส.กริษฐา พวงพันธ์", position: "ผู้ช่วยพยาบาล" },
   { name: "นางสาวชริสรา ธุมาสิงห์", position: "ผู้ช่วยพยาบาล" },
   { name: "นายทรงศักดิ์ ธรรมจักร์", position: "ผู้ช่วยพยาบาล" },
-  { name: "นายอภินัน เรืองมนตรี", position: "พกส." },
-  { name: "นายวรพล สร้างสุข", position: "พกส." },
-  { name: "นายวัชรพล ไชยวงค์", position: "พกส." },
-  { name: "นายธเนตร งานดี", position: "พกส." },
-  { name: "นายวินัย แผนมะหิงษ์", position: "พกส." },
+  { name: "นายอภินัน เรืองมนตรี", position: "พนักงานเปล พกส." },
+  { name: "นายวรพล สร้างสุข", position: "พนักงานเปล พกส." },
+  { name: "นายวัชรพล ไชยวงค์", position: "พนักงานเปล พกส." },
+  { name: "นายธเนตร งานดี", position: "พนักงานเปล พกส." },
+  { name: "นายวินัย แผนมะหิงษ์", position: "พนักงานเปล พกส." },
   { name: "นางประชาพร บุญภา", position: "ผู้ช่วยเหลือคนไข้" },
   { name: "นางแสนสุข สิมมา", position: "ผู้ช่วยเหลือคนไข้" },
   { name: "น.ส.พยอม สามารถ", position: "ผู้ช่วยเหลือคนไข้" },
@@ -1096,6 +1096,13 @@ if (staffList.some((s) => s?.name === "นางชริสรา ธุมา�
   if (hasNew) staffList = staffList.filter((s) => s?.name !== "นางชริสรา ธุมาสิงห์");
   else staffList.forEach((s) => { if (s?.name === "นางชริสรา ธุมาสิงห์") s.name = "นางสาวชริสรา ธุมาสิงห์"; });
   staffMigrated = true;
+}
+const STRETCHER_NAMES = ["นายอภินัน เรืองมนตรี", "นายวรพล สร้างสุข", "นายวัชรพล ไชยวงค์", "นายธเนตร งานดี", "นายวินัย แผนมะหิงษ์"];
+for (const s of staffList) {
+  if (s && STRETCHER_NAMES.includes(s.name) && (!s.position || s.position === "พกส.")) {
+    s.position = "พนักงานเปล พกส.";
+    staffMigrated = true;
+  }
 }
 if (staffMigrated) {
   try { localStorage.setItem(LS.staff, JSON.stringify(staffList)); } catch {}
@@ -1535,12 +1542,12 @@ function pickStaff(item) {
   acTarget.value = item.name;
   acTarget.dispatchEvent(new Event("input", { bubbles: true }));
   const posEl = getLinkedPosInput(acTarget);
-  const inWlb = !!(posEl && posEl.closest("#sheetWlb"));
+  const useShortPos = !!(posEl && (posEl.closest("#sheetWlb") || (posEl.closest("#memo2Sheet") && /^rows\.\d+\.pos$/.test(posEl.dataset.m2 || ""))));
   if (posEl && item.position) {
-    posEl.value = inWlb ? formatWlbPos(item.position, item.name) : item.position;
+    posEl.value = useShortPos ? formatWlbPos(item.position, item.name) : item.position;
     posEl.dispatchEvent(new Event("input", { bubbles: true }));
   }
-  rememberStaff(item.name, item.position || ((posEl && !inWlb) ? posEl.value : ""));
+  rememberStaff(item.name, item.position || ((posEl && !useShortPos) ? posEl.value : ""));
   closeAc();
 }
 function updateAcActive() {
@@ -1581,12 +1588,12 @@ document.addEventListener("focusout", (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.staff === "1") {
     const posEl = getLinkedPosInput(el);
-    const inWlb = !!(posEl && posEl.closest("#sheetWlb"));
-    const posVal = (posEl && !inWlb) ? posEl.value : (el.dataset.staffRole || "");
+    const useShortPos = !!(posEl && (posEl.closest("#sheetWlb") || (posEl.closest("#memo2Sheet") && /^rows\.\d+\.pos$/.test(posEl.dataset.m2 || ""))));
+    const posVal = (posEl && !useShortPos) ? posEl.value : (el.dataset.staffRole || "");
     if (el.value.trim().length >= 2) rememberStaff(el.value, posVal, !posEl && !!el.dataset.staffRole);
     setTimeout(() => { if (acTarget === el && document.activeElement !== el) closeAc(); }, 120);
   }
-  // เมื่อพิมพ์ตำแหน่งในใบที่ 1 (scrub1Pos..4Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย (ไม่ทับตำแหน่งเต็มของฐานกลางจากใบที่ 5 ที่ใช้ RN)
+  // เมื่อพิมพ์ตำแหน่งในใบที่ 1 (scrub1Pos..4Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย (ไม่ทับตำแหน่งเต็มของฐานกลางจากใบที่ใช้ RN)
   if (el.dataset && el.dataset.f && /^team[1-3]\.scrub[1-4]Pos$/.test(el.dataset.f) && !el.closest("#sheetWlb")) {
     const namePath = el.dataset.f.replace(/Pos$/, "");
     const scope = el.closest(".sheet") || $("#sheet");
@@ -1602,7 +1609,7 @@ document.addEventListener("focusout", (e) => {
       rememberStaff(nameEl.value, el.value);
     }
   }
-  if (el.dataset && el.dataset.m2 && /\.(pos)$/.test(el.dataset.m2)) {
+  if (el.dataset && el.dataset.m2 && /\.(pos)$/.test(el.dataset.m2) && !/^rows\.\d+\.pos$/.test(el.dataset.m2)) {
     const namePath = el.dataset.m2.replace(/\.pos$/, ".name");
     const nameEl = $(`#memo2Sheet [data-m2="${namePath}"]`);
     if (nameEl && nameEl.value.trim().length >= 2 && el.value.trim()) {
@@ -1965,6 +1972,7 @@ function formatWlbPos(rawPos, name = "") {
     return /พกส\.?/.test(p) ? p : "ผู้ช่วยพยาบาล พกส.";
   }
   if (/พยาบาลวิชาชีพ/i.test(p) || /^rn$/i.test(p)) return "RN";
+  if (p === "พกส." && (!name || STRETCHER_NAMES.includes(name))) return "พนักงานเปล พกส.";
   return p;
 }
 function isAssistantPerson(nm, pos = "") {
@@ -2439,6 +2447,7 @@ $("#btnPullWl").onclick = () => {
 };
 
 /* ==================== FORM 3: บันทึกข้อความขอเสริม (แบบหอผู้ป่วย/คลินิก/งาน) ==================== */
+const MEMO2_DEFAULT_REASON1 = "ทีมเวรบ่ายกำลังผ่าตัด ขณะเดียวกันแพทย์จำเป็นต้องผ่าตัด      จึงขอเสริมอัตรากำลังเพิ่ม 1 ทีม ดังนี้";
 const emptyMemo2Row = (shift = "") => ({ date: "", shift, bd: "", full: "", time: "", name: "", pos: "", ot: "" });
 function newMemo2Record() {
   return {
@@ -2450,7 +2459,7 @@ function newMemo2Record() {
     subject: "ขออนุมัติอัตรากำลังเสริม",
     to: "ผู้อำนวยการโรงพยาบาลอำนาจเจริญ",
     dept: "",
-    reason1: "", reason2: "", reason3: "", reason4: "", reason5: "", reason6: "",
+    reason1: MEMO2_DEFAULT_REASON1, reason2: "", reason3: "", reason4: "", reason5: "", reason6: "",
     rows: [emptyMemo2Row("ช"), emptyMemo2Row("บ"), emptyMemo2Row("ด")],
     wl4: "", wl3: "", wl2: "", wl1: "", wlExt: "", wlTotal: "",
     sigLeft: { name: "", date: "" },
@@ -2472,7 +2481,13 @@ function normalizeMemo2(m) {
   m.sig1 = { ...def.sig1, ...(m.sig1 || {}) };
   m.sig2 = { ...def.sig2, ...(m.sig2 || {}) };
   m.sig3 = { ...def.sig3, ...(m.sig3 || {}) };
-  m.rows = Array.isArray(m.rows) && m.rows.length ? m.rows.map((r) => ({ ...emptyMemo2Row(), ...r })) : def.rows;
+  m.rows = Array.isArray(m.rows) && m.rows.length
+    ? m.rows.map((r) => {
+        const row = { ...emptyMemo2Row(), ...r };
+        if (row.pos) row.pos = formatWlbPos(row.pos, row.name);
+        return row;
+      })
+    : def.rows;
   return m;
 }
 function memo2Label(m) {
@@ -2493,8 +2508,8 @@ function buildMemo2Rows() {
       `<td><input data-m2="rows.${i}.bd"></td>` +
       `<td><button type="button" class="m2-full-chk" data-m2-chk="rows.${i}.full" aria-label="Full แถวที่ ${i + 1}" aria-pressed="false" title="คลิกเพื่อติ๊กเครื่องหมายถูก ✓ / ยกเลิก"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 8.6L6.3 12.4L13.6 3.8" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td>` +
       `<td><input data-m2="rows.${i}.time"></td>` +
-      `<td class="left"><input data-m2="rows.${i}.name" data-staff="1" data-pos-m2="rows.${i}.pos" autocomplete="off"></td>` +
-      `<td class="left"><input data-m2="rows.${i}.pos"></td>` +
+      `<td class="left"><input class="auto-fit-in" data-m2="rows.${i}.name" data-staff="1" data-pos-m2="rows.${i}.pos" autocomplete="off"></td>` +
+      `<td class="left"><input class="auto-fit-in" data-m2="rows.${i}.pos"></td>` +
       `<td><input data-m2="rows.${i}.ot"></td>` +
     `</tr>`
   ).join("");
@@ -2567,7 +2582,7 @@ function buildWl2Sheet() {
     { key: "n2", lbl: "๒." },
     { key: "n3", lbl: "๓." },
     { key: "helper", key2: "helper2", lbl: "ผู้ช่วยเหลือคนไข้", role: "ผู้ช่วยเหลือคนไข้", dualTeam1: true },
-    { key: "worker", key2: "worker2", lbl: "คนงาน", role: "พกส.", roleLbl: "คนงาน / พกส.", dualTeam1: true }
+    { key: "worker", key2: "worker2", lbl: "คนงาน", role: "พนักงานเปล พกส.", roleLbl: "คนงาน / พนักงานเปล พกส.", dualTeam1: true }
   ].map(({ key, key2, lbl, role, roleLbl, dualTeam1 }) => {
     const roleAttrs = role ? ` data-staff-role="${role}"${roleLbl ? ` data-staff-label="${roleLbl}"` : ""}` : "";
     return `<tr class="wl2-staff-row">` +
@@ -3196,7 +3211,7 @@ $("#btnPrintBlank").onclick = () => {
     currentMemo = normalizeMemo({ ...newMemoRecord(), date: "", rows: [emptyMemoRow(), emptyMemoRow(), emptyMemoRow()] });
     fillMemo();
   } else if (activeTab === "memo2") {
-    currentMemo2 = normalizeMemo2({ ...newMemo2Record(), date: "", rows: [emptyMemo2Row("ช"), emptyMemo2Row("บ"), emptyMemo2Row("ด")] });
+    currentMemo2 = normalizeMemo2({ ...newMemo2Record(), date: "", reason1: "", rows: [emptyMemo2Row("ช"), emptyMemo2Row("บ"), emptyMemo2Row("ด")] });
     fillMemo2();
   } else if (activeTab === "wl2") {
     currentWl2 = normalizeWl2({ ...newWl2Record(), date: "" });
@@ -3675,6 +3690,10 @@ fillMemo();
 const startMemo2Id = localStorage.getItem(LS.memo2Cur);
 const sortedMemo2 = Object.values(memo2Records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 currentMemo2 = normalizeMemo2(memo2Records[startMemo2Id] || sortedMemo2[0] || newMemo2Record());
+if (!localStorage.getItem("orwl.m2ReasonDef.v43")) {
+  if (!(currentMemo2.reason1 || "").trim()) currentMemo2.reason1 = MEMO2_DEFAULT_REASON1;
+  try { localStorage.setItem("orwl.m2ReasonDef.v43", "1"); } catch {}
+}
 memo2Records[currentMemo2.id] = currentMemo2;
 fillMemo2();
 
