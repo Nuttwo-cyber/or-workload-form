@@ -49,8 +49,8 @@
   .workspace { display:flex; gap:12px; padding:14px; align-items:flex-start; }
   .sheet-wrap { flex:1; min-width:0; display:flex; justify-content:center; }
   .paper { background:#fff; box-shadow:0 4px 22px rgba(0,0,0,.16); flex:none; }
-  .paper-wl, .paper-wlb { width:297mm; height:210mm; padding:7mm; }
-  .paper-memo { width:210mm; min-height:297mm; padding:14mm 18mm 14mm 24mm; }
+  .paper-wl, .paper-wlb { width:297mm; height:210mm; padding:7mm; font-family:var(--font-gov); }
+  .paper-memo { width:210mm; min-height:297mm; padding:14mm 18mm 14mm 24mm; font-family:var(--font-gov); }
   .paper-memo2 { width:210mm; height:297mm; padding:0; font-family:var(--font-gov); }
   .paper-wl2 { width:297mm; height:210mm; padding:7mm; font-family:var(--font-gov); }
   .paper-sup { width:297mm; height:210mm; padding:7mm; font-family:var(--font-gov); }
@@ -121,18 +121,18 @@
   .sheet.three-teams .sign { padding-right:0; }
 
   /* ---------- Form 2: บันทึกข้อความขออนุมัติอัตรากำลังเสริม (A4 Portrait) ---------- */
-  .memo { width:100%; font-size:12pt; line-height:1.33; color:#000; }
+  .memo { width:100%; font-family:var(--font-gov); font-size:10.2pt; line-height:1.35; color:#000; }
   .memo-top { position:relative; display:flex; align-items:flex-end; justify-content:center; height:15mm; margin-bottom:2mm; }
   .garuda-box { position:absolute; left:0; bottom:0; width:15mm; height:15mm; display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .garuda-box img, .garuda-box svg { max-width:15mm; max-height:15mm; object-fit:contain; }
   .garuda-box.hidden { visibility:hidden; }
-  .memo-heading { font-size:24pt; font-weight:700; line-height:1; letter-spacing:0.3px; }
+  .memo-heading { font-size:19pt; font-weight:700; line-height:1; letter-spacing:0.3px; }
   .memo-field { display:flex; align-items:baseline; gap:4px; margin-bottom:1mm; }
-  .memo-field .lbl { font-size:14.5pt; font-weight:700; white-space:nowrap; }
-  .memo-field .dot-in { flex:1; border-bottom:1px dotted #000 !important; text-align:left; padding:0 4px; font-size:12.5pt; }
+  .memo-field .lbl { font-size:12.8pt; font-weight:700; white-space:nowrap; }
+  .memo-field .dot-in { flex:1; border-bottom:1px dotted #000 !important; text-align:left; padding:0 4px; font-size:10.4pt; }
   .memo-to { display:flex; align-items:baseline; gap:6px; margin:3mm 0 2.5mm; }
-  .memo-to .lbl { font-weight:700; font-size:13.5pt; white-space:nowrap; }
-  .memo-to input { flex:1; font-size:12.5pt; }
+  .memo-to .lbl { font-weight:700; font-size:11.2pt; white-space:nowrap; }
+  .memo-to input { flex:1; font-size:10.4pt; }
   .memo-p { margin:0 0 1.6mm; text-align:justify; }
   .memo-indent { text-indent:18mm; }
   .memo-chk-inline { display:inline-flex; align-items:center; justify-content:center; vertical-align:-1.5px;
@@ -143,21 +143,21 @@
   .memo-other-lbl { cursor:text; }
   .memo-other-edit { outline:none; display:inline; }
   .memo-other-edit:focus { background:#fef9c3; }
-  .memo-other-edit:empty::before { content:attr(data-placeholder); color:#94a3b8; font-size:11pt; }
+  .memo-other-edit:empty::before { content:attr(data-placeholder); color:#94a3b8; font-size:9.6pt; }
   .memo-other.empty-other .memo-other-lbl, .memo-other.empty-other .memo-chk-inline { opacity:.55; }
-  table.memo-table { width:100%; border-collapse:collapse; table-layout:fixed; margin:2mm 0 1.5mm; font-size:11.5pt; }
+  table.memo-table { width:100%; border-collapse:collapse; table-layout:fixed; margin:2mm 0 1.5mm; font-size:9.8pt; }
   .memo-table th { border:1px solid #000; padding:1.2mm 1mm; font-weight:700; text-align:center; line-height:1.15; vertical-align:middle; }
   .memo-table td { border-left:1px solid #000; border-right:1px solid #000; border-top:1px dotted #000; border-bottom:1px dotted #000;
                    height:7.6mm; padding:0; vertical-align:middle; }
   table.memo-table.compact-rows td { height:6.2mm; }
   .memo-table tbody tr:first-child td { border-top:1px solid #000; }
   .memo-table tbody tr:last-child td { border-bottom:1px solid #000; }
-  .memo-table td input { width:100%; height:100%; font-size:11.5pt; padding:0 2px; text-align:center; }
+  .memo-table td input { width:100%; height:100%; font-size:9.6pt; padding:0 2px; text-align:center; }
   .memo-table td.left input { text-align:left; padding:0 4px; }
-  .memo-row-bar { display:flex; gap:6px; align-items:center; margin-bottom:2mm; }
+  .memo-row-bar { display:flex; gap:6px; align-items:center; margin-bottom:2mm; font-family:"Sarabun",sans-serif; }
   .memo-close { margin:2.5mm 0 3mm; text-indent:18mm; }
 
-  .sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:3.5mm 8mm; margin-top:1mm; font-size:11.5pt; line-height:1.4; }
+  .sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:3.5mm 8mm; margin-top:1mm; font-size:9.8pt; line-height:1.4; }
   .sig-box { display:flex; flex-direction:column; align-items:center; }
   .sig-box.top-left { padding-top:4mm; }
   .sig-box.bot-left { padding-top:4mm; }
@@ -167,9 +167,9 @@
              align-items:center; justify-content:center; font-size:11px; font-weight:700; padding:0; cursor:pointer; }
   .sig-line { display:flex; align-items:baseline; justify-content:center; gap:2px; width:100%; white-space:nowrap; }
   .sig-dots { border-bottom:1px dotted #000; display:inline-block; height:1em; }
-  .sig-name-in { border-bottom:1px dotted #000 !important; width:50mm; text-align:center; font-size:12pt; }
-  .sig-pos-in { border-bottom:1px dotted #000 !important; width:45mm; text-align:center; font-size:12pt; }
-  .sig-date-in { border-bottom:1px dotted #000 !important; width:36mm; text-align:center; font-size:11.5pt; }
+  .sig-name-in { border-bottom:1px dotted #000 !important; width:50mm; text-align:center; font-size:10pt; }
+  .sig-pos-in { border-bottom:1px dotted #000 !important; width:45mm; text-align:center; font-size:10pt; }
+  .sig-date-in { border-bottom:1px dotted #000 !important; width:36mm; text-align:center; font-size:9.6pt; }
 
   /* ---------- Form 3: บันทึกข้อความขอเสริม (แบบหอผู้ป่วย/คลินิก/งาน — A4 Portrait, สเกลและตำแหน่งตรงต้นฉบับ 100%) ---------- */
   .memo2 { position:relative; width:210mm; height:297mm; overflow:hidden; font-family:var(--font-gov); font-size:9.6pt; color:#000; line-height:1.1;
@@ -299,9 +299,12 @@
   .sheet-wlb .wlb-sum-person { flex:1; min-width:0; display:inline-flex; align-items:baseline; gap:1.5mm; height:calc(var(--wlb-sum-h, 5.8mm) - 0.8mm);
                                background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.55mm); }
   .sheet-wlb .wlb-sum-name { flex:1; min-width:0; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-nfs, 9pt); font-weight:400; padding:0 0.5mm 0 1mm !important; }
-  .sheet-wlb .wlb-sum-pos { width:33mm; flex:none; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-pfs, 8.6pt); font-weight:400; padding:0 0.8mm 0 0 !important; }
+  .sheet-wlb .wlb-sum-pos { width:31mm; flex:none; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-pfs, 8.6pt); font-weight:400; padding:0 0.8mm 0 0 !important; }
   .sheet-wlb .wlb-sum-pos::placeholder { color:#94a3b8; font-size:7.6pt; }
-  .sheet-wlb .wlb-sum-amt { width:22mm; flex:none; height:calc(var(--wlb-sum-h, 5.8mm) - 0.8mm) !important; line-height:inherit !important; text-align:center !important; font-size:var(--wlb-sum-afs, 9.2pt); }
+  .sheet-wlb .wlb-sum-pay { width:25mm; flex:none; display:inline-flex; align-items:baseline; height:calc(var(--wlb-sum-h, 5.8mm) - 0.8mm);
+                            background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.55mm); }
+  .sheet-wlb .wlb-sum-amt, .sheet-wlb .wlb-sum-over { flex:1; min-width:0; height:100%; line-height:inherit; text-align:center !important; font-size:var(--wlb-sum-afs, 9.2pt); font-weight:400; padding:0 0.3mm !important; }
+  .sheet-wlb .wlb-sum-slash { flex:none; font-size:var(--wlb-sum-afs, 9.2pt); font-weight:700; line-height:inherit; padding:0 0.3mm; user-select:none; }
   .sheet-wlb.sum-md { --wlb-rowh:7.05mm; --wlb-foot-mt:2mm; --wlb-sum-h:5.3mm; --wlb-sum-gap:0.45mm; --wlb-sum-fs:9.1pt; --wlb-sum-nfs:8.7pt; --wlb-sum-pfs:8.3pt; --wlb-sum-afs:8.9pt; }
   .sheet-wlb.sum-lg { --wlb-rowh:6.55mm; --wlb-foot-mt:1.6mm; --wlb-sum-h:4.9mm; --wlb-sum-gap:0.35mm; --wlb-sum-fs:8.7pt; --wlb-sum-nfs:8.3pt; --wlb-sum-pfs:7.9pt; --wlb-sum-afs:8.5pt; }
   .sheet-wlb.sum-xl { --wlb-rowh:5.95mm; --wlb-foot-mt:1.2mm; --wlb-sum-h:4.4mm; --wlb-sum-gap:0.25mm; --wlb-sum-fs:8.1pt; --wlb-sum-nfs:7.8pt; --wlb-sum-pfs:7.5pt; --wlb-sum-afs:8pt; }
@@ -507,7 +510,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.8</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.9</span>
 </div>
 
 <div class="workspace">
@@ -1869,18 +1872,19 @@ function newRecord() {
     team1: emptyTeam(settings.rows), team2: emptyTeam(settings.rows), team3: emptyTeam(settings.rows) };
 }
 const WLB_ROWS = 14;
+const WLB_MIN_SUMMARY = 6;
 const WLB_LEGACY_TITLE = "ใบรวบรวมภาระงานการให้บริการการระงับความรู้สึก";
 const WLB_DEFAULT_TITLE = "บันทึกค่าตอบแทน Work load งาน ห้องผ่าตัด";
 const WLB_DEFAULT_VERIFIER_NAME = "(นางประไพ ใจเติบ)";
 const WLB_DEFAULT_VERIFIER_TITLE = "หัวหน้างานห้องผ่าตัด";
-const emptyWlbSummary = () => ({ name: "", pos: "", amount: "", manualName: false, manualPos: false, manualAmt: false });
+const emptyWlbSummary = () => ({ name: "", pos: "", amount: "", over: "", manualName: false, manualPos: false, manualAmt: false, manualOver: false });
 function newWlbRecord() {
   return {
     ...newRecord(), type: "wlb",
     title: WLB_DEFAULT_TITLE,
     verifierName: WLB_DEFAULT_VERIFIER_NAME,
     verifierTitle: WLB_DEFAULT_VERIFIER_TITLE,
-    summary: Array.from({ length: 4 }, emptyWlbSummary)
+    summary: Array.from({ length: WLB_MIN_SUMMARY }, emptyWlbSummary)
   };
 }
 function normalizeWlb(r) {
@@ -1898,10 +1902,15 @@ function normalizeWlb(r) {
     }
   }
   const rawSum = Array.isArray(n.summary) ? n.summary : [];
-  const cnt = Math.max(4, rawSum.length);
+  const cnt = Math.max(WLB_MIN_SUMMARY, rawSum.length);
   n.summary = Array.from({ length: cnt }, (_, i) => {
     const s = { ...emptyWlbSummary(), ...(rawSum[i] || {}) };
     if (s.name && !s.manualPos) s.pos = formatWlbPos(s.pos, s.name);
+    if (typeof s.amount === "string" && s.amount.includes("/") && !s.over) {
+      const parts = s.amount.split("/");
+      s.amount = (parts[0] || "").trim();
+      s.over = (parts.slice(1).join("/") || "").trim();
+    }
     return s;
   });
   return n;
@@ -2012,13 +2021,13 @@ function wlbDesiredSummaryCount(rec, collectedLen = 0) {
   let maxManual = 0;
   for (let i = 0; i < arr.length; i++) {
     const s = arr[i];
-    if (s && ((s.manualName && (s.name || "").trim()) || (s.manualPos && (s.pos || "").trim()) || (s.manualAmt && (s.amount || "").trim()))) {
+    if (s && ((s.manualName && (s.name || "").trim()) || (s.manualPos && (s.pos || "").trim()) || (s.manualAmt && (s.amount || "").trim()) || (s.manualOver && (s.over || "").trim()))) {
       maxManual = i + 1;
     }
   }
-  return Math.max(4, collectedLen, maxManual);
+  return Math.max(WLB_MIN_SUMMARY, collectedLen, maxManual);
 }
-function renderWlbSummaryDom(count = Math.max(4, currentWlb?.summary?.length || 4)) {
+function renderWlbSummaryDom(count = Math.max(WLB_MIN_SUMMARY, currentWlb?.summary?.length || WLB_MIN_SUMMARY)) {
   const sheetEl = $("#sheetWlb");
   const totalsEl = $("#totalsWrapWlb");
   if (!sheetEl || !totalsEl) return;
@@ -2034,7 +2043,11 @@ function renderWlbSummaryDom(count = Math.max(4, currentWlb?.summary?.length || 
         `<input class="wlb-sum-pos auto-fit-in" data-f="summary.${i}.pos" placeholder="ตำแหน่ง" title="ตำแหน่งเจ้าหน้าที่ (แก้ไขได้)">` +
       `</span>` +
       `<span>รวมเงิน</span>` +
-      `<input class="wlb-dot wlb-sum-amt auto-fit-in" data-f="summary.${i}.amount" id="wlb-sum-amt-${i}">` +
+      `<span class="wlb-sum-pay">` +
+        `<input class="wlb-sum-amt auto-fit-in" data-f="summary.${i}.amount" id="wlb-sum-amt-${i}" title="ยอดรวมค่าตอบแทน">` +
+        `<span class="wlb-sum-slash" aria-hidden="true">/</span>` +
+        `<input class="wlb-sum-over auto-fit-in" data-f="summary.${i}.over" id="wlb-sum-over-${i}" title="ยอดเบิกส่วนเกินจากค่าเริ่มต้น (หัก 770 / 400 / คงที่ 350)">` +
+      `</span>` +
       `<span>บาท</span>` +
     `</div>`
   ).join("");
@@ -2110,7 +2123,7 @@ function recalcWlb() {
     }
     const effPos = (slot.pos || rawPos || "").trim();
     let hintTitle = "";
-    if (settings.autoCalc && !slot.manualAmt) {
+    if (settings.autoCalc && (!slot.manualAmt || !slot.manualOver)) {
       if (curName && teamKey) {
         const rows = (rec[teamKey]?.rows || []).slice(0, WLB_ROWS);
         const c = { s: rows.filter((r) => r.small).length, b: rows.filter((r) => r.big).length,
@@ -2119,7 +2132,8 @@ function recalcWlb() {
         const isFixed = !isAssist && isFixedSupportPerson(curName, effPos);
         if (c.s + c.b) {
           if (isFixed) {
-            slot.amount = "350/0";
+            if (!slot.manualAmt) slot.amount = "350";
+            if (!slot.manualOver) slot.over = "0";
             hintTitle = `ทีม ${teamKey.slice(-1)} · ${effPos || "ผู้ช่วยเหลือคนไข้/พนักงานเปล"} (คงที่ 350 บาท · หักฐาน = 0)`;
           } else {
             const baseMin = isAssist ? Number(settings.assistMinTotal ?? 400) : Number(settings.minTotal ?? 770);
@@ -2127,14 +2141,17 @@ function recalcWlb() {
               ? calcPay(c, settings.assistRateSmall ?? 60, settings.assistRateBig ?? 125, baseMin)
               : calcPay(c, settings.rateSmall, settings.rateBig, baseMin);
             const excess = Math.max(0, Math.round((pay.final - baseMin) * 100) / 100);
-            slot.amount = `${fmtNum(pay.final)}/${fmtNum(excess)}`;
+            if (!slot.manualAmt) slot.amount = fmtNum(pay.final);
+            if (!slot.manualOver) slot.over = fmtNum(excess);
             hintTitle = `ทีม ${teamKey.slice(-1)} · ${isAssist ? "ผู้ช่วยพยาบาล พกส." : "RN"} (เล็ก ${c.s} ใหญ่ ${c.b} = ${fmtNum(pay.raw)}${pay.floored ? "→ขั้นต่ำ " + fmtNum(pay.final) : ""} · หัก ${baseMin} = ${fmtNum(excess)})`;
           }
         } else {
-          slot.amount = "";
+          if (!slot.manualAmt) slot.amount = "";
+          if (!slot.manualOver) slot.over = "";
         }
       } else {
-        slot.amount = "";
+        if (!slot.manualAmt) slot.amount = "";
+        if (!slot.manualOver) slot.over = "";
       }
     }
     const nEl = sheetEl?.querySelector(`[data-f="summary.${i}.name"]`);
@@ -2144,7 +2161,12 @@ function recalcWlb() {
     const aEl = sheetEl?.querySelector(`[data-f="summary.${i}.amount"]`);
     if (aEl) {
       if (aEl !== document.activeElement) { aEl.value = slot.amount; fit(aEl); }
-      aEl.title = hintTitle;
+      aEl.title = hintTitle || "ยอดรวมค่าตอบแทน";
+    }
+    const oEl = sheetEl?.querySelector(`[data-f="summary.${i}.over"]`);
+    if (oEl) {
+      if (oEl !== document.activeElement) { oEl.value = slot.over; fit(oEl); }
+      oEl.title = hintTitle || "ยอดเบิกส่วนเกินจากค่าเริ่มต้น (หัก 770 / 400 / คงที่ 350)";
     }
   }
 }
@@ -3050,9 +3072,25 @@ function bindWlSheetEvents(sheetEl, isB) {
       const smP = el.dataset.f.match(/^summary\.(\d+)\.pos$/);
       if (smP) rec.summary[Number(smP[1])].manualPos = !!el.value.trim();
       const smA = el.dataset.f.match(/^summary\.(\d+)\.amount$/);
-      if (smA) rec.summary[Number(smA[1])].manualAmt = !!el.value.trim();
+      if (smA) {
+        const idx = Number(smA[1]);
+        if (el.value.includes("/")) {
+          const parts = el.value.split("/");
+          el.value = (parts[0] || "").trim();
+          rec.summary[idx].amount = el.value;
+          rec.summary[idx].manualAmt = !!el.value;
+          const ov = (parts.slice(1).join("/") || "").trim();
+          const ovEl = sheetEl.querySelector(`[data-f="summary.${idx}.over"]`);
+          if (ov) { rec.summary[idx].over = ov; rec.summary[idx].manualOver = true; if (ovEl) { ovEl.value = ov; fit(ovEl); } }
+          if (ovEl) ovEl.focus();
+        } else {
+          rec.summary[idx].manualAmt = !!el.value.trim();
+        }
+      }
+      const smO = el.dataset.f.match(/^summary\.(\d+)\.over$/);
+      if (smO) rec.summary[Number(smO[1])].manualOver = !!el.value.trim();
     }
-    changed(/\.(total|assistTotal)$/.test(el.dataset.f) || /^summary\.\d+\.amount$/.test(el.dataset.f));
+    changed(/\.(total|assistTotal)$/.test(el.dataset.f) || /^summary\.\d+\.(amount|over)$/.test(el.dataset.f));
     if (/\.scrub4$/.test(el.dataset.f)) syncScrub4Visibility(isB);
     if (!isB && /\.scrub[1-4](Pos)?$/.test(el.dataset.f)) syncAssistVisibility(false);
     if (/^(team[23]\.scrub[1-4](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
