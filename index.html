@@ -298,8 +298,8 @@
   .sheet-wlb .wlb-sum-row { display:flex; align-items:baseline; gap:0.8mm; height:var(--wlb-sum-h, 5.8mm); line-height:var(--wlb-sum-h, 5.8mm); font-size:var(--wlb-sum-fs, 9.6pt); font-weight:700; white-space:nowrap; }
   .sheet-wlb .wlb-sum-person { flex:1; min-width:0; display:inline-flex; align-items:baseline; gap:1.5mm; height:calc(var(--wlb-sum-h, 5.8mm) - 0.8mm);
                                background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.55mm); }
-  .sheet-wlb .wlb-sum-name { flex:1; min-width:0; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-nfs, 9pt) !important; font-weight:400; padding:0 0.5mm 0 1mm !important; }
-  .sheet-wlb .wlb-sum-pos { width:26mm; flex:none; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-pfs, 8.6pt) !important; font-weight:400; padding:0 0.8mm 0 0 !important; }
+  .sheet-wlb .wlb-sum-name { flex:1; min-width:0; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-nfs, 9pt); font-weight:400; padding:0 0.5mm 0 1mm !important; }
+  .sheet-wlb .wlb-sum-pos { width:33mm; flex:none; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-pfs, 8.6pt); font-weight:400; padding:0 0.8mm 0 0 !important; }
   .sheet-wlb .wlb-sum-pos::placeholder { color:#94a3b8; font-size:7.6pt; }
   .sheet-wlb .wlb-sum-amt { width:20mm; flex:none; height:calc(var(--wlb-sum-h, 5.8mm) - 0.8mm) !important; line-height:inherit !important; text-align:center !important; font-size:var(--wlb-sum-afs, 9.4pt) !important; }
   .sheet-wlb.sum-md { --wlb-rowh:7.05mm; --wlb-foot-mt:2mm; --wlb-sum-h:5.3mm; --wlb-sum-gap:0.45mm; --wlb-sum-fs:9.1pt; --wlb-sum-nfs:8.7pt; --wlb-sum-pfs:8.3pt; --wlb-sum-afs:8.9pt; }
@@ -489,7 +489,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.3</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.4</span>
 </div>
 
 <div class="workspace">
@@ -697,9 +697,9 @@
             <col style="width:10mm">
             <col style="width:11mm">
             <col style="width:22.5mm">
-            <col style="width:41mm">
-            <col style="width:25.5mm">
-            <col style="width:17mm">
+            <col style="width:39.5mm">
+            <col style="width:27.5mm">
+            <col style="width:16.5mm">
           </colgroup>
           <thead>
             <tr>
@@ -1010,12 +1010,12 @@ const DEFAULT_STAFF = [
   { name: "นายวัชรพล ไชยวงค์", position: "พนักงานเปล พกส." },
   { name: "นายธเนตร งานดี", position: "พนักงานเปล พกส." },
   { name: "นายวินัย แผนมะหิงษ์", position: "พนักงานเปล พกส." },
-  { name: "นางประชาพร บุญภา", position: "ผู้ช่วยเหลือคนไข้" },
-  { name: "นางแสนสุข สิมมา", position: "ผู้ช่วยเหลือคนไข้" },
-  { name: "น.ส.พยอม สามารถ", position: "ผู้ช่วยเหลือคนไข้" },
-  { name: "นางกัลยกร นิยมศรี", position: "ผู้ช่วยเหลือคนไข้" },
-  { name: "นางสาวนิภาพร จงฟุ้งกลาง", position: "ผู้ช่วยเหลือคนไข้" },
-  { name: "นางสาวจตุพร สิทธิธรรม", position: "ผู้ช่วยเหลือคนไข้" },
+  { name: "นางประชาพร บุญภา", position: "ผู้ช่วยเหลือคนไข้ ลจป." },
+  { name: "นางแสนสุข สิมมา", position: "ผู้ช่วยเหลือคนไข้ พรก." },
+  { name: "น.ส.พยอม สามารถ", position: "ผู้ช่วยเหลือคนไข้ พกส." },
+  { name: "นางสาวกัลยกร นิยมศรี", position: "พนง. ทำความสะอาด พกส." },
+  { name: "นางสาวนิภาพร จงฟุ้งกลาง", position: "ผู้ช่วยเหลือคนไข้ พกส." },
+  { name: "นางสาวจตุพร สิทธิธรรม", position: "ผู้ช่วยเหลือคนไข้ พกส." },
   { name: "นางเมธินันท์ ผิวขำ", position: "ผู้ตรวจการพยาบาล" },
   { name: "นางนงนุช ศรีแก้ว", position: "ผู้ตรวจการพยาบาล" },
   { name: "นางธิดารัตน์ พรหมกสิกร", position: "ผู้ตรวจการพยาบาล" },
@@ -1098,9 +1098,27 @@ if (staffList.some((s) => s?.name === "นางชริสรา ธุมา�
   staffMigrated = true;
 }
 const STRETCHER_NAMES = ["นายอภินัน เรืองมนตรี", "นายวรพล สร้างสุข", "นายวัชรพล ไชยวงค์", "นายธเนตร งานดี", "นายวินัย แผนมะหิงษ์"];
+const HELPER_POS_MAP = {
+  "นางประชาพร บุญภา": "ผู้ช่วยเหลือคนไข้ ลจป.",
+  "นางแสนสุข สิมมา": "ผู้ช่วยเหลือคนไข้ พรก.",
+  "น.ส.พยอม สามารถ": "ผู้ช่วยเหลือคนไข้ พกส.",
+  "นางสาวกัลยกร นิยมศรี": "พนง. ทำความสะอาด พกส.",
+  "นางสาวนิภาพร จงฟุ้งกลาง": "ผู้ช่วยเหลือคนไข้ พกส.",
+  "นางสาวจตุพร สิทธิธรรม": "ผู้ช่วยเหลือคนไข้ พกส."
+};
+if (staffList.some((s) => s?.name === "นางกัลยกร นิยมศรี")) {
+  const hasNew = staffList.some((s) => s?.name === "นางสาวกัลยกร นิยมศรี");
+  if (hasNew) staffList = staffList.filter((s) => s?.name !== "นางกัลยกร นิยมศรี");
+  else staffList.forEach((s) => { if (s?.name === "นางกัลยกร นิยมศรี") s.name = "นางสาวกัลยกร นิยมศรี"; });
+  staffMigrated = true;
+}
 for (const s of staffList) {
   if (s && STRETCHER_NAMES.includes(s.name) && (!s.position || s.position === "พกส.")) {
     s.position = "พนักงานเปล พกส.";
+    staffMigrated = true;
+  }
+  if (s && HELPER_POS_MAP[s.name] && (!s.position || s.position === "ผู้ช่วยเหลือคนไข้")) {
+    s.position = HELPER_POS_MAP[s.name];
     staffMigrated = true;
   }
 }
@@ -1167,9 +1185,18 @@ function rememberStaff(rawName, rawPos = "", onlyIfEmptyPos = false) {
   saveStaffList();
   return idx < 0;
 }
+function matchesStaffRole(s, role) {
+  const p = (s?.position || "").trim();
+  if (!role) return true;
+  if (p === role) return true;
+  if (role === "ผู้ช่วยเหลือคนไข้") {
+    return p.startsWith("ผู้ช่วยเหลือคนไข้") || /^พนง\.\s*ทำความสะอาด/.test(p);
+  }
+  return false;
+}
 function findStaffMatches(query, role = "", showAllRole = false) {
   const q = String(query || "").trim().toLowerCase();
-  const isRole = (s) => (s.position || "").trim() === role;
+  const isRole = (s) => matchesStaffRole(s, role);
   if (role) {
     const roleList = staffList.filter(isRole);
     if (!q || showAllRole) return roleList.slice(0, 30);
@@ -1238,7 +1265,9 @@ function harvestExistingStaff() {
     }
     try { localStorage.setItem("orwl.staffSeed.v33", "1"); } catch {}
   }
-  const fixLegacyName = (v) => v === "นางชริสรา ธุมาสิงห์" ? "นางสาวชริสรา ธุมาสิงห์" : (v === "นางสาลินี พุทธชิน" ? "นางสาลินี พุทธขิน" : v);
+  const fixLegacyName = (v) => v === "นางชริสรา ธุมาสิงห์" ? "นางสาวชริสรา ธุมาสิงห์"
+    : (v === "นางกัลยกร นิยมศรี" ? "นางสาวกัลยกร นิยมศรี"
+    : (v === "นางสาลินี พุทธชิน" ? "นางสาลินี พุทธขิน" : v));
   for (const r of [...Object.values(records), ...Object.values(wlbRecords)]) {
     for (const t of TEAMS) {
       if (!r || !r[t]) continue;
@@ -1300,7 +1329,7 @@ function openAc(el, fromFocus = false) {
   acTarget = el;
   const role = el.dataset.staffRole || "";
   const q = el.value.trim();
-  const isExactRoleMatch = !!(role && q && staffList.some((s) => s.name === q && (s.position || "").trim() === role));
+  const isExactRoleMatch = !!(role && q && staffList.some((s) => s.name === q && matchesStaffRole(s, role)));
   const showAllRole = !!(role && (!q || (fromFocus && isExactRoleMatch)));
   acItems = findStaffMatches(q, role, showAllRole);
   if (showAllRole && q) {
@@ -1317,7 +1346,7 @@ function openAc(el, fromFocus = false) {
   html += acItems.map((s, i) =>
     `<div class="ac-item${i === acIndex ? " active" : ""}" data-ac-idx="${i}">` +
       `<span class="ac-name">${highlightMatch(s.name, hlQ)}</span>` +
-      (!role && s.position ? `<span class="ac-pos">${escapeHtml(s.position)}</span>` : "") +
+      (s.position && (!role || s.position.trim() !== role) ? `<span class="ac-pos">${escapeHtml(s.position)}</span>` : "") +
     `</div>`
   ).join("");
   if (q.length >= 2 && !exactExists) {
@@ -1973,6 +2002,8 @@ function formatWlbPos(rawPos, name = "") {
   }
   if (/พยาบาลวิชาชีพ/i.test(p) || /^rn$/i.test(p)) return "RN";
   if (p === "พกส." && (!name || STRETCHER_NAMES.includes(name))) return "พนักงานเปล พกส.";
+  const normNm = name === "นางกัลยกร นิยมศรี" ? "นางสาวกัลยกร นิยมศรี" : name;
+  if (p === "ผู้ช่วยเหลือคนไข้" && normNm && HELPER_POS_MAP[normNm]) return HELPER_POS_MAP[normNm];
   return p;
 }
 function isAssistantPerson(nm, pos = "") {
@@ -2108,12 +2139,20 @@ function buildSheet(isB = false) {
 }
 
 // คงขนาดตัวอักษรทุกช่องให้เท่ากัน ยกเว้นช่อง Diagnosis (ชื่อโรค) และ Operation (การผ่าตัด) ที่ย่ออัตโนมัติเมื่อข้อความยาว
-let _fitMeasureCtx = null;
+let _fitMeasureSpan = null;
 function measureInputTextPx(text, cs, fontSizePx) {
-  if (!_fitMeasureCtx) _fitMeasureCtx = document.createElement("canvas").getContext("2d");
-  if (!_fitMeasureCtx) return 0;
-  _fitMeasureCtx.font = `${cs.fontStyle || "normal"} ${cs.fontWeight || "400"} ${fontSizePx}px ${cs.fontFamily || "sans-serif"}`;
-  return _fitMeasureCtx.measureText(text).width;
+  if (!_fitMeasureSpan) {
+    _fitMeasureSpan = document.createElement("span");
+    _fitMeasureSpan.style.cssText = "position:fixed;left:-9999px;top:-9999px;visibility:hidden;white-space:pre;pointer-events:none;padding:0;margin:0;border:0;";
+    document.body.appendChild(_fitMeasureSpan);
+  }
+  _fitMeasureSpan.style.fontFamily = cs.fontFamily;
+  _fitMeasureSpan.style.fontWeight = cs.fontWeight;
+  _fitMeasureSpan.style.fontStyle = cs.fontStyle;
+  _fitMeasureSpan.style.letterSpacing = cs.letterSpacing;
+  _fitMeasureSpan.style.fontSize = fontSizePx + "px";
+  _fitMeasureSpan.textContent = text;
+  return _fitMeasureSpan.getBoundingClientRect().width;
 }
 function fitInput(el) {
   el.style.fontSize = "";
@@ -2123,17 +2162,14 @@ function fitInput(el) {
   const avail = el.clientWidth - padX - 2;
   if (avail <= 4) return;
   const base = parseFloat(cs.fontSize);
-  let s = base;
-  const minS = base * 0.62;
-  const overflows = () => (el.scrollWidth > el.clientWidth + 1) || (measureInputTextPx(el.value, cs, s) > avail);
-  if (overflows()) {
-    const measured = measureInputTextPx(el.value, cs, base);
-    if (measured > avail) s = Math.max(minS, Math.floor((base * (avail / measured)) * 10) / 10);
+  const measured = measureInputTextPx(el.value, cs, base);
+  if (measured <= avail && el.scrollWidth <= el.clientWidth + 1) return;
+  const minS = base * 0.55;
+  let s = measured > avail ? Math.max(minS, Math.floor((base * (avail / measured)) * 10) / 10) : base;
+  el.style.fontSize = s + "px";
+  while ((measureInputTextPx(el.value, cs, s) > avail || el.scrollWidth > el.clientWidth + 1) && s > minS) {
+    s = Math.round((s - 0.3) * 10) / 10;
     el.style.fontSize = s + "px";
-    while (overflows() && s > minS) {
-      s = Math.round((s - 0.3) * 10) / 10;
-      el.style.fontSize = s + "px";
-    }
   }
 }
 function fit(el) {
@@ -2759,6 +2795,12 @@ function openMemo(m) { currentMemo = normalizeMemo(m); fillMemo(); saveNow(); }
 function openMemo2(m) { currentMemo2 = normalizeMemo2(m); fillMemo2(); saveNow(); }
 function openWl2(w) { currentWl2 = normalizeWl2(w); fillWl2(); saveNow(); }
 
+function refitActiveSheet() {
+  if (document.body.classList.contains("locked")) return;
+  const map = { wl: "#sheet", wlb: "#sheetWlb", memo: "#memoSheet", memo2: "#memo2Sheet", wl2: "#wl2Sheet" };
+  const root = $(map[activeTab] || "#sheet");
+  if (root) root.querySelectorAll("input, textarea").forEach(fit);
+}
 function switchTab(tab) {
   closeAllPopups();
   activeTab = VALID_TABS.includes(tab) ? tab : "wl";
@@ -2781,11 +2823,8 @@ function switchTab(tab) {
   else if (activeTab === "wlb") syncTeam3Btn(currentWlb);
   refreshRecordList();
   fitZoom();
-  if (activeTab === "wl") $$("#sheet input, #sheet textarea").forEach(fit);
-  else if (activeTab === "wlb") $$("#sheetWlb input, #sheetWlb textarea").forEach(fit);
-  else if (activeTab === "memo") $$("#memoSheet input, #memoSheet textarea").forEach(fit);
-  else if (activeTab === "memo2") $$("#memo2Sheet input, #memo2Sheet textarea").forEach(fit);
-  else if (activeTab === "wl2") $$("#wl2Sheet input, #wl2Sheet textarea").forEach(fit);
+  refitActiveSheet();
+  if (document.fonts) document.fonts.ready.then(refitActiveSheet);
 }
 $("#tabWl").onclick = () => switchTab("wl");
 $("#tabMemo").onclick = () => switchTab("memo");
@@ -3728,11 +3767,13 @@ syncSharedStaff(true);
 localStorage.removeItem(AUTH_LS);
 sessionStorage.removeItem(AUTH_LS);
 setTimeout(() => $("#loginPw")?.focus(), 50);
-if (document.fonts) document.fonts.ready.then(() => {
-  if (!document.body.classList.contains("locked")) {
-    $$("#sheet input, #sheet textarea, #sheetWlb input, #sheetWlb textarea, #memoSheet input, #memoSheet textarea, #memo2Sheet input, #memo2Sheet textarea, #wl2Sheet input, #wl2Sheet textarea").forEach(fit);
-  }
-});
+if (document.fonts) {
+  document.fonts.load('400 12px "THSarabunNew"').catch(() => {});
+  document.fonts.load('700 12px "THSarabunNew"').catch(() => {});
+  document.fonts.addEventListener?.("loadingdone", refitActiveSheet);
+  document.fonts.ready.then(refitActiveSheet);
+}
+window.addEventListener("beforeprint", refitActiveSheet);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
