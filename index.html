@@ -259,9 +259,8 @@
   .paper-wlb { font-family:var(--font-gov); }
   .sheet-wlb { width:283mm; height:196mm; padding:1mm 2mm 0; display:flex; flex-direction:column; font-family:var(--font-gov); font-size:9.6pt; line-height:1.15; color:#000;
                --wlb-dot-bg:repeating-linear-gradient(to right,#000 0,#000 1.2px,transparent 1.2px,transparent 4px); }
-  .sheet-wlb .wlb-head { display:flex; flex-direction:column; align-items:center; margin-bottom:1.8mm; }
-  .sheet-wlb .wlb-title-in { width:165mm; text-align:center; font-size:10.8pt; font-weight:700; height:6mm; line-height:6mm; padding:0 !important; }
-  .sheet-wlb .wlb-date-row { display:flex; align-items:baseline; justify-content:center; gap:0.8mm; font-size:10pt; font-weight:700; height:5.8mm; line-height:5.8mm; white-space:nowrap; }
+  .sheet-wlb .wlb-head { display:flex; align-items:baseline; justify-content:center; gap:1mm; font-size:10.2pt; font-weight:700; height:6.6mm; line-height:6.6mm; margin-bottom:1.8mm; white-space:nowrap; }
+  .sheet-wlb .wlb-title-in { width:77mm; flex:none; text-align:right; font-size:10.4pt; font-weight:700; height:6mm; line-height:6mm; padding:0 0.8mm 0 0 !important; }
   .sheet-wlb .wlb-dot { border-bottom:0 !important; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.65mm);
                         height:5mm; line-height:5mm; font-size:9.6pt; font-weight:400; text-align:center; padding:0 1mm !important; }
   .sheet-wlb .wlb-dot.left { text-align:left; }
@@ -291,12 +290,10 @@
   .sheet-wlb.three-teams .grid thead tr.col-head th { font-size:8.4pt; }
   .sheet-wlb.three-teams .grid td textarea { font-size:7.8pt; }
   .sheet-wlb.three-teams .grid .cell.hn-stack > input.hn-line { font-size:6.8pt; }
-  .sheet-wlb .wlb-footer { display:grid; grid-template-columns:28% 28% 44%; align-items:start; margin-top:var(--wlb-foot-mt, 2.5mm); padding:0 1mm; }
-  .sheet-wlb .wlb-sig-left, .sheet-wlb .wlb-sig-mid { display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:5.5mm; font-size:9.8pt; font-weight:700; line-height:1.45; }
-  .sheet-wlb .wlb-sig-dots { display:inline-block; height:4.8mm; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 bottom; margin-bottom:1.2mm; }
-  .sheet-wlb .wlb-sig-mid .wlb-sig-dots, .sheet-wlb .wlb-ver-lbl { margin-left:10mm; }
-  .sheet-wlb .wlb-ver-row { display:flex; align-items:baseline; justify-content:center; gap:1mm; width:100%; }
-  .sheet-wlb .wlb-ver-pos { width:42mm; flex:none; font-size:9.4pt; font-weight:400; text-align:center; }
+  .sheet-wlb .wlb-footer { display:grid; grid-template-columns:25% 29% 46%; align-items:start; margin-top:var(--wlb-foot-mt, 2.5mm); padding:0 1mm; }
+  .sheet-wlb .wlb-sig-left, .sheet-wlb .wlb-sig-mid { display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:4mm; font-size:9.6pt; font-weight:700; line-height:1.38; }
+  .sheet-wlb .wlb-sig-dots { display:inline-block; height:4.6mm; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 bottom; margin-bottom:1mm; }
+  .sheet-wlb .wlb-sig-in { width:100%; text-align:center; font-size:9.6pt; font-weight:700; line-height:1.38; height:4.9mm; padding:0 !important; }
   .sheet-wlb .wlb-sum-col { display:flex; flex-direction:column; gap:var(--wlb-sum-gap, 0.8mm); padding-left:2mm; }
   .sheet-wlb .wlb-sum-row { display:flex; align-items:baseline; gap:0.8mm; height:var(--wlb-sum-h, 5.8mm); line-height:var(--wlb-sum-h, 5.8mm); font-size:var(--wlb-sum-fs, 9.6pt); font-weight:700; white-space:nowrap; }
   .sheet-wlb .wlb-sum-person { flex:1; min-width:0; display:inline-flex; align-items:baseline; gap:1.5mm; height:calc(var(--wlb-sum-h, 5.8mm) - 0.8mm);
@@ -304,7 +301,7 @@
   .sheet-wlb .wlb-sum-name { flex:1; min-width:0; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-nfs, 9pt); font-weight:400; padding:0 0.5mm 0 1mm !important; }
   .sheet-wlb .wlb-sum-pos { width:33mm; flex:none; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-pfs, 8.6pt); font-weight:400; padding:0 0.8mm 0 0 !important; }
   .sheet-wlb .wlb-sum-pos::placeholder { color:#94a3b8; font-size:7.6pt; }
-  .sheet-wlb .wlb-sum-amt { width:20mm; flex:none; height:calc(var(--wlb-sum-h, 5.8mm) - 0.8mm) !important; line-height:inherit !important; text-align:center !important; font-size:var(--wlb-sum-afs, 9.4pt) !important; }
+  .sheet-wlb .wlb-sum-amt { width:22mm; flex:none; height:calc(var(--wlb-sum-h, 5.8mm) - 0.8mm) !important; line-height:inherit !important; text-align:center !important; font-size:var(--wlb-sum-afs, 9.2pt); }
   .sheet-wlb.sum-md { --wlb-rowh:7.05mm; --wlb-foot-mt:2mm; --wlb-sum-h:5.3mm; --wlb-sum-gap:0.45mm; --wlb-sum-fs:9.1pt; --wlb-sum-nfs:8.7pt; --wlb-sum-pfs:8.3pt; --wlb-sum-afs:8.9pt; }
   .sheet-wlb.sum-lg { --wlb-rowh:6.55mm; --wlb-foot-mt:1.6mm; --wlb-sum-h:4.9mm; --wlb-sum-gap:0.35mm; --wlb-sum-fs:8.7pt; --wlb-sum-nfs:8.3pt; --wlb-sum-pfs:7.9pt; --wlb-sum-afs:8.5pt; }
   .sheet-wlb.sum-xl { --wlb-rowh:5.95mm; --wlb-foot-mt:1.2mm; --wlb-sum-h:4.4mm; --wlb-sum-gap:0.25mm; --wlb-sum-fs:8.1pt; --wlb-sum-nfs:7.8pt; --wlb-sum-pfs:7.5pt; --wlb-sum-afs:8pt; }
@@ -510,7 +507,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.7</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.8</span>
 </div>
 
 <div class="workspace">
@@ -806,25 +803,25 @@
     <div class="paper paper-wlb" id="paperWlb">
       <div class="sheet sheet-wlb" id="sheetWlb">
         <div class="wlb-head">
-          <input class="wlb-title-in" data-f="title" title="คลิกเพื่อแก้ไขชื่อหัวแบบฟอร์มได้">
-          <div class="wlb-date-row">
-            <span>วันที่</span><input class="wlb-dot" style="width:15mm" data-f="header.day" data-cal="wlb" title="คลิกเพื่อเลือกวันที่จากปฏิทิน"><button type="button" class="cal-icon-btn no-print" id="btnWlbCal" title="เปิดปฏิทินเลือกวันที่">📅</button>
-            <span>เดือน</span><input class="wlb-dot" style="width:28mm" data-f="header.month">
-            <span>ปี</span><input class="wlb-dot" style="width:15mm" data-f="header.year">
-            <span>เวร</span><input class="wlb-dot" style="width:18mm" data-f="header.shift" data-shift-pick="1" autocomplete="off" title="คลิกเพื่อเลือก เช้า / บ่าย / ดึก">
-          </div>
+          <input class="wlb-title-in auto-fit-in" data-f="title" title="คลิกเพื่อแก้ไขชื่อหัวแบบฟอร์มได้">
+          <span>ประจำวันที่</span><input class="wlb-dot" style="width:12mm" data-f="header.day" data-cal="wlb" title="คลิกเพื่อเลือกวันที่จากปฏิทิน"><button type="button" class="cal-icon-btn no-print" id="btnWlbCal" title="เปิดปฏิทินเลือกวันที่">📅</button>
+          <span>เดือน</span><input class="wlb-dot" style="width:27mm" data-f="header.month">
+          <span>พ.ศ.</span><input class="wlb-dot" style="width:15mm" data-f="header.year">
+          <span>เวร</span><input class="wlb-dot" style="width:17mm" data-f="header.shift" data-shift-pick="1" autocomplete="off" title="คลิกเพื่อเลือก เช้า / บ่าย / ดึก">
         </div>
         <div class="wlb-tbl-wrap" id="halvesWlb"></div>
         <div class="wlb-footer">
           <div class="wlb-sig-left">
-            <span class="wlb-sig-dots" style="width:42mm"></span>
-            <div id="lblSignerWlb"></div>
-            <div id="lblSignerTitleWlb"></div>
+            <span class="wlb-sig-dots" style="width:44mm"></span>
+            <input class="wlb-sig-in" data-f="verifierName" title="ชื่อผู้ตรวจสอบ (แก้ไขได้)">
+            <input class="wlb-sig-in" data-f="verifierTitle" title="ตำแหน่งผู้ตรวจสอบ (แก้ไขได้)">
+            <div>ผู้ตรวจสอบ</div>
           </div>
           <div class="wlb-sig-mid">
             <span class="wlb-sig-dots" style="width:44mm"></span>
-            <div class="wlb-ver-row"><span>ตำแหน่ง</span><input class="wlb-dot wlb-ver-pos" data-f="verifierPos"></div>
-            <div class="wlb-ver-lbl">ผู้ตรวจสอบ</div>
+            <div id="lblSignerWlb"></div>
+            <div id="lblSignerTitleWlb"></div>
+            <div>ผู้รับรอง</div>
           </div>
           <div class="wlb-sum-col" id="totalsWrapWlb"></div>
         </div>
@@ -1874,12 +1871,15 @@ function newRecord() {
 const WLB_ROWS = 14;
 const WLB_LEGACY_TITLE = "ใบรวบรวมภาระงานการให้บริการการระงับความรู้สึก";
 const WLB_DEFAULT_TITLE = "บันทึกค่าตอบแทน Work load งาน ห้องผ่าตัด";
+const WLB_DEFAULT_VERIFIER_NAME = "(นางประไพ ใจเติบ)";
+const WLB_DEFAULT_VERIFIER_TITLE = "หัวหน้างานห้องผ่าตัด";
 const emptyWlbSummary = () => ({ name: "", pos: "", amount: "", manualName: false, manualPos: false, manualAmt: false });
 function newWlbRecord() {
   return {
     ...newRecord(), type: "wlb",
     title: WLB_DEFAULT_TITLE,
-    verifierPos: "",
+    verifierName: WLB_DEFAULT_VERIFIER_NAME,
+    verifierTitle: WLB_DEFAULT_VERIFIER_TITLE,
     summary: Array.from({ length: 4 }, emptyWlbSummary)
   };
 }
@@ -1888,7 +1888,8 @@ function normalizeWlb(r) {
   n.type = "wlb";
   const rawTitle = typeof n.title === "string" ? n.title.trim() : "";
   n.title = (!rawTitle || rawTitle === WLB_LEGACY_TITLE) ? WLB_DEFAULT_TITLE : rawTitle;
-  n.verifierPos = typeof n.verifierPos === "string" ? n.verifierPos : "";
+  n.verifierName = (typeof n.verifierName === "string" && n.verifierName.trim()) ? n.verifierName : WLB_DEFAULT_VERIFIER_NAME;
+  n.verifierTitle = (typeof n.verifierTitle === "string" && n.verifierTitle.trim()) ? n.verifierTitle : WLB_DEFAULT_VERIFIER_TITLE;
   for (const t of TEAMS) {
     for (const k of [1, 2, 3, 4]) {
       const nm = (n[t]["scrub" + k] || "").trim();
@@ -2033,7 +2034,7 @@ function renderWlbSummaryDom(count = Math.max(4, currentWlb?.summary?.length || 
         `<input class="wlb-sum-pos auto-fit-in" data-f="summary.${i}.pos" placeholder="ตำแหน่ง" title="ตำแหน่งเจ้าหน้าที่ (แก้ไขได้)">` +
       `</span>` +
       `<span>รวมเงิน</span>` +
-      `<input class="wlb-dot wlb-sum-amt" data-f="summary.${i}.amount" id="wlb-sum-amt-${i}">` +
+      `<input class="wlb-dot wlb-sum-amt auto-fit-in" data-f="summary.${i}.amount" id="wlb-sum-amt-${i}">` +
       `<span>บาท</span>` +
     `</div>`
   ).join("");
@@ -2065,6 +2066,18 @@ function isAssistantPerson(nm, pos = "") {
   }
   return false;
 }
+function isFixedSupportPerson(nm, pos = "") {
+  const p = (pos || "").trim();
+  if (/ผู้ช่วยพยาบาล|ผู้ช่วยฯ|พชพ\.?/i.test(p)) return false;
+  const fixPosRe = /ผู้ช่วยเหลือคนไข้|พนักงานเปล|ทำความสะอาด|คนงาน|^พกส\.?$/i;
+  if (fixPosRe.test(p)) return true;
+  if (nm) {
+    if (STRETCHER_NAMES.includes(nm) || HELPER_POS_MAP[nm]) return true;
+    const saved = staffList.find((s) => s.name === nm);
+    if (saved && fixPosRe.test(saved.position || "")) return true;
+  }
+  return false;
+}
 function recalcWlb() {
   const rec = currentWlb;
   if (!rec) return;
@@ -2083,6 +2096,7 @@ function recalcWlb() {
   if (rec.summary.length > desired) rec.summary.length = desired;
   renderWlbSummaryDom(desired);
 
+  const fmtNum = (v) => Number(v || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 });
   const sheetEl = $("#sheetWlb");
   for (let i = 0; i < desired; i++) {
     const slot = rec.summary[i] || (rec.summary[i] = emptyWlbSummary());
@@ -2102,12 +2116,22 @@ function recalcWlb() {
         const c = { s: rows.filter((r) => r.small).length, b: rows.filter((r) => r.big).length,
                     scrubs: [1, 2, 3].filter((k) => (rec[teamKey]?.["scrub" + k] || "").trim()).length };
         const isAssist = isAssistantPerson(curName, effPos);
-        const pay = isAssist
-          ? calcPay(c, settings.assistRateSmall ?? 60, settings.assistRateBig ?? 125, settings.assistMinTotal ?? 400)
-          : calcPay(c, settings.rateSmall, settings.rateBig, settings.minTotal);
-        slot.amount = (c.s + c.b) ? pay.final.toLocaleString("th-TH", { maximumFractionDigits: 2 }) : "";
+        const isFixed = !isAssist && isFixedSupportPerson(curName, effPos);
         if (c.s + c.b) {
-          hintTitle = `ทีม ${teamKey.slice(-1)} · ${isAssist ? "ผู้ช่วยพยาบาล พกส." : "RN"} (เล็ก ${c.s} ใหญ่ ${c.b} = ${pay.raw}${pay.floored ? "→ขั้นต่ำ " + pay.final : ""})`;
+          if (isFixed) {
+            slot.amount = "350/0";
+            hintTitle = `ทีม ${teamKey.slice(-1)} · ${effPos || "ผู้ช่วยเหลือคนไข้/พนักงานเปล"} (คงที่ 350 บาท · หักฐาน = 0)`;
+          } else {
+            const baseMin = isAssist ? Number(settings.assistMinTotal ?? 400) : Number(settings.minTotal ?? 770);
+            const pay = isAssist
+              ? calcPay(c, settings.assistRateSmall ?? 60, settings.assistRateBig ?? 125, baseMin)
+              : calcPay(c, settings.rateSmall, settings.rateBig, baseMin);
+            const excess = Math.max(0, Math.round((pay.final - baseMin) * 100) / 100);
+            slot.amount = `${fmtNum(pay.final)}/${fmtNum(excess)}`;
+            hintTitle = `ทีม ${teamKey.slice(-1)} · ${isAssist ? "ผู้ช่วยพยาบาล พกส." : "RN"} (เล็ก ${c.s} ใหญ่ ${c.b} = ${fmtNum(pay.raw)}${pay.floored ? "→ขั้นต่ำ " + fmtNum(pay.final) : ""} · หัก ${baseMin} = ${fmtNum(excess)})`;
+          }
+        } else {
+          slot.amount = "";
         }
       } else {
         slot.amount = "";
@@ -2293,6 +2317,7 @@ function fillSheet(isB = false) {
     if (el.classList.contains("tick")) el.textContent = v ? "✓" : "";
     else { el.value = v ?? ""; fit(el); }
   }
+  if (isB && !blankMode) recalcWlb();
   if (isB === isWlbTab()) syncTeam3Btn(rec);
   syncScrub4Visibility(isB);
   syncAssistVisibility(isB);
@@ -3453,7 +3478,7 @@ $("#btnPrintBlank").onclick = () => {
     buildSheet(false);
     fillSheet(false);
   } else if (activeTab === "wlb") {
-    currentWlb = normalizeWlb({ hasTeam3: !!savedWlb.hasTeam3, title: savedWlb.title || WLB_DEFAULT_TITLE, header: {}, team1: {}, team2: {}, team3: {}, verifierPos: "", summary: [] });
+    currentWlb = normalizeWlb({ hasTeam3: !!savedWlb.hasTeam3, title: savedWlb.title || WLB_DEFAULT_TITLE, header: {}, team1: {}, team2: {}, team3: {}, verifierName: savedWlb.verifierName || WLB_DEFAULT_VERIFIER_NAME, verifierTitle: savedWlb.verifierTitle || WLB_DEFAULT_VERIFIER_TITLE, summary: [] });
     buildSheet(true);
     fillSheet(true);
   } else if (activeTab === "memo") {
