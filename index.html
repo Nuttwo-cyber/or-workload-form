@@ -202,6 +202,12 @@
   .m2-table td { border:1px solid #000; height:5.8mm; padding:0; vertical-align:middle; }
   .m2-table td input { width:100%; height:5.5mm; line-height:5.5mm; font-size:8.2pt; padding:0 1px; text-align:center; }
   .m2-table td.left input { text-align:left; padding:0 3px; }
+  .m2-table td button.m2-full-chk { width:100%; height:5.5mm; display:flex; align-items:center; justify-content:center;
+    background:transparent; border:0; padding:0; margin:0; cursor:pointer; outline:none; }
+  .m2-table td button.m2-full-chk:hover, .m2-table td button.m2-full-chk:focus-visible { background-color:#fef9c3; }
+  .m2-table td button.m2-full-chk svg { width:3.6mm; height:3.6mm; opacity:0; transition:opacity .1s; }
+  .m2-table td button.m2-full-chk:not(.checked):hover svg { opacity:.25; }
+  .m2-table td button.m2-full-chk.checked svg { opacity:1; }
   .memo2 .m2-lower { position:absolute; left:0; top:0; width:210mm; height:297mm; pointer-events:none; }
   .memo2 .m2-lower > * { pointer-events:auto; }
   .memo2 .m2-rowbar { position:absolute; right:19mm; top:112.2mm; display:flex; gap:4px; align-items:center; font-family:"Sarabun",sans-serif; }
@@ -375,6 +381,8 @@
     .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus { background-color:transparent; }
     input::placeholder, textarea::placeholder { color:transparent !important; }
     .memo2 input.m2-sig-date::placeholder { color:#000 !important; }
+    .m2-table td button.m2-full-chk { background-color:transparent !important; }
+    .m2-table td button.m2-full-chk:not(.checked) svg { opacity:0 !important; }
     .wl2-staff-pair .wl2-staff-in::placeholder, .wl2-pt-hn::placeholder, .wl2-pt-an::placeholder { color:transparent !important; }
     .wl2-staff-pair:not(.has-both) .wl2-pair-sep { display:none !important; }
     .wl2-staff-pair.one-only input:last-of-type { display:none !important; }
@@ -425,7 +433,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.7</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.8</span>
 </div>
 
 <div class="workspace">
@@ -2165,7 +2173,7 @@ function buildMemo2Rows() {
       `<td><input data-m2="rows.${i}.date" data-cal="memo-short" title="คลิกเพื่อเลือกวันที่จากปฏิทิน"></td>` +
       `<td><input data-m2="rows.${i}.shift" data-shift-pick="1" autocomplete="off" title="พิมพ์ ช/บ/ด หรือคลิกเลือกเวร"></td>` +
       `<td><input data-m2="rows.${i}.bd"></td>` +
-      `<td><input data-m2="rows.${i}.full"></td>` +
+      `<td><button type="button" class="m2-full-chk" data-m2-chk="rows.${i}.full" aria-label="Full แถวที่ ${i + 1}" aria-pressed="false" title="คลิกเพื่อติ๊กเครื่องหมายถูก ✓ / ยกเลิก"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 8.6L6.3 12.4L13.6 3.8" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td>` +
       `<td><input data-m2="rows.${i}.time"></td>` +
       `<td class="left"><input data-m2="rows.${i}.name" data-staff="1" data-pos-m2="rows.${i}.pos" autocomplete="off"></td>` +
       `<td class="left"><input data-m2="rows.${i}.pos"></td>` +
@@ -2184,6 +2192,11 @@ function fillMemo2() {
   for (const el of $$("#memo2Sheet [data-m2-radio]")) {
     const [path, val] = el.dataset.m2Radio.split(":");
     el.querySelector(".sig-chk").textContent = getPath(currentMemo2, path) === val ? "✓" : "";
+  }
+  for (const el of $$("#memo2Sheet [data-m2-chk]")) {
+    const on = !!getPath(currentMemo2, el.dataset.m2Chk);
+    el.classList.toggle("checked", on);
+    el.setAttribute("aria-pressed", on ? "true" : "false");
   }
 }
 $("#btnMemo2AddRow").onclick = () => {
@@ -2585,11 +2598,22 @@ memo2Sheet.addEventListener("click", (e) => {
     const [path, val] = rad.dataset.m2Radio.split(":");
     setPath(currentMemo2, path, getPath(currentMemo2, path) === val ? "" : val);
     fillMemo2(); changed();
+    return;
+  }
+  const chk = e.target.closest("[data-m2-chk]");
+  if (chk) {
+    const path = chk.dataset.m2Chk;
+    const next = getPath(currentMemo2, path) ? "" : "✓";
+    setPath(currentMemo2, path, next);
+    chk.classList.toggle("checked", !!next);
+    chk.setAttribute("aria-pressed", next ? "true" : "false");
+    changed();
   }
 });
 memo2Sheet.addEventListener("keydown", (e) => {
-  const el = e.target, f = el.dataset && el.dataset.m2;
+  const el = e.target, f = el.dataset && (el.dataset.m2 || el.dataset.m2Chk);
   if (!f || !["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+  if (el.dataset.m2Chk && e.key === "Enter") return;
   const dir = e.key === "ArrowUp" ? -1 : 1;
   const rm = f.match(/^reason(\d)$/);
   if (rm) {
@@ -2599,7 +2623,8 @@ memo2Sheet.addEventListener("keydown", (e) => {
   }
   const rowM = f.match(/^rows\.(\d+)\.(\w+)$/);
   if (rowM) {
-    const next = $(`#memo2Sheet [data-m2="rows.${Number(rowM[1]) + dir}.${rowM[2]}"]`);
+    const attr = el.dataset.m2Chk ? "data-m2-chk" : "data-m2";
+    const next = $(`#memo2Sheet [${attr}="rows.${Number(rowM[1]) + dir}.${rowM[2]}"]`);
     if (next) { e.preventDefault(); next.focus(); }
     return;
   }
