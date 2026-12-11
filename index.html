@@ -53,18 +53,21 @@
   .paper-memo { width:210mm; min-height:297mm; padding:14mm 18mm 14mm 24mm; }
   .paper-memo2 { width:210mm; height:297mm; padding:0; font-family:var(--font-gov); }
   .paper-wl2 { width:297mm; height:210mm; padding:7mm; font-family:var(--font-gov); }
+  .paper-sup { width:297mm; height:210mm; padding:7mm; font-family:var(--font-gov); }
   body:not(.mode-wl) .paper-wl { display:none; }
   body:not(.mode-memo) .paper-memo { display:none; }
   body:not(.mode-memo2) .paper-memo2 { display:none; }
   body:not(.mode-wl2) .paper-wl2 { display:none; }
   body:not(.mode-wlb) .paper-wlb { display:none; }
+  body:not(.mode-sup) .paper-sup { display:none; }
 
   /* ---------- Form 1: Work load (A4 Landscape) ---------- */
   .sheet { width:283mm; height:196mm; display:flex; flex-direction:column; font-size:10.5pt; line-height:1.25; }
-  .sheet input, .sheet textarea, .memo input, .memo textarea, .memo2 input, .memo2 textarea, .wl2 input, .wl2 textarea {
+  .sheet input, .sheet textarea, .memo input, .memo textarea, .memo2 input, .memo2 textarea, .wl2 input, .wl2 textarea, .sup input, .sup textarea {
     font:inherit; color:inherit; background-color:transparent; border:0; outline:none; padding:0 2px; margin:0; min-width:0; }
   .sheet input:focus, .sheet textarea:focus, .memo input:focus, .memo textarea:focus,
-  .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus { background-color:#fef9c3; }
+  .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus,
+  .sup input:focus, .sup textarea:focus { background-color:#fef9c3; }
   .grid td textarea { display:block; resize:none; overflow:hidden; font-size:9.5pt; line-height:1.12; white-space:pre-wrap; word-break:break-word; }
   .grid .cell.hn-stack { display:flex; flex-direction:column; justify-content:center; }
   .grid .cell.hn-stack > input.hn-line { position:static; width:100%; height:50%; text-align:center; font-size:8.5pt; line-height:1; padding:0 1px; }
@@ -306,6 +309,22 @@
   .sheet-wlb.sum-lg { --wlb-rowh:6.55mm; --wlb-foot-mt:1.6mm; --wlb-sum-h:4.9mm; --wlb-sum-gap:0.35mm; --wlb-sum-fs:8.7pt; --wlb-sum-nfs:8.3pt; --wlb-sum-pfs:7.9pt; --wlb-sum-afs:8.5pt; }
   .sheet-wlb.sum-xl { --wlb-rowh:5.95mm; --wlb-foot-mt:1.2mm; --wlb-sum-h:4.4mm; --wlb-sum-gap:0.25mm; --wlb-sum-fs:8.1pt; --wlb-sum-nfs:7.8pt; --wlb-sum-pfs:7.5pt; --wlb-sum-afs:8pt; }
 
+  /* ---------- Form 6: รายงานการนิเทศตรวจการนอกเวลาราชการ (A4 Landscape — 25 แถว ตรงต้นฉบับ) ---------- */
+  .sup { width:283mm; height:196mm; padding:0.5mm 1mm 0; display:flex; flex-direction:column; font-family:var(--font-gov); font-size:9pt; line-height:1.1; color:#000; }
+  .sup-title { text-align:center; font-size:10.4pt; font-weight:700; line-height:1.2; margin:0 0 1.2mm; }
+  table.sup-grid { width:100%; border-collapse:collapse; table-layout:fixed; border:1px solid #000; }
+  .sup-grid th, .sup-grid td { border:1px solid #000; padding:0; }
+  .sup-grid thead th { font-weight:700; text-align:center; vertical-align:middle; font-size:9pt; line-height:1.15; padding:0.5mm 0.4mm; }
+  .sup-grid thead tr:first-child th { height:6mm; }
+  .sup-grid thead tr:last-child th { height:5.6mm; font-size:8.8pt; }
+  .sup-grid thead th.sup-wl-hd { font-size:8.4pt; line-height:1.1; }
+  .sup-grid thead th.sup-sh-hd { font-size:8.3pt; white-space:nowrap; padding:0.5mm 0.15mm; }
+  .sup-grid tbody td { height:7.12mm; vertical-align:middle; }
+  .sup-grid td input.sup-in { width:100%; height:6.6mm; line-height:6.6mm; font-size:8.8pt; font-weight:400; padding:0 1.2mm; text-align:left; }
+  .sup-grid td input.sup-in.c { text-align:center; padding:0 0.6mm; }
+  .sup-grid td input.sup-in.sup-date { font-size:8.2pt; }
+  .sup-grid td input.sup-in.sup-pos { font-size:8.6pt; }
+
   /* ---------- Autocomplete Dropdown ---------- */
   #acMenu { position:fixed; z-index:999; display:none; background:#fff; border:1px solid #94a3b8; border-radius:8px;
             box-shadow:0 8px 24px rgba(15,23,42,.2); max-height:280px; overflow-y:auto; min-width:220px; max-width:340px; font-size:13.5px; }
@@ -423,7 +442,7 @@
     .workspace { display:block; padding:0; }
     .sheet-wrap { display:block; overflow:visible; }
     .paper { zoom:1 !important; box-shadow:none; }
-    .paper-wl, .paper-wl2, .paper-wlb { width:auto; height:auto; padding:0; }
+    .paper-wl, .paper-wl2, .paper-wlb, .paper-sup { width:auto; height:auto; padding:0; }
     .paper-memo { width:210mm; min-height:0; height:auto; padding:11mm 17mm 8mm 23mm; }
     .paper-memo2 { width:210mm; height:297mm; padding:0; overflow:hidden; }
     .memo-other.empty-other, .scrub.empty-scrub4, .assist-totals.all-no-assist { display:none !important; }
@@ -433,7 +452,8 @@
     .memo-other-edit:focus { background:transparent; }
     .memo-other-edit:empty::before { content:""; }
     .sheet input:focus, .sheet textarea:focus, .memo input:focus, .memo textarea:focus,
-    .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus { background-color:transparent; }
+    .memo2 input:focus, .memo2 textarea:focus, .wl2 input:focus, .wl2 textarea:focus,
+    .sup input:focus, .sup textarea:focus { background-color:transparent; }
     input::placeholder, textarea::placeholder { color:transparent !important; }
     .memo2 input.m2-sig-date::placeholder { color:#000 !important; }
     .m2-table td button.m2-full-chk { background-color:transparent !important; }
@@ -472,6 +492,7 @@
     <button class="tab" id="tabMemo2">📄 3. ขอเสริม (หอผู้ป่วย/งาน)</button>
     <button class="tab" id="tabWl2">📋 4. Work load ทีมเสริม</button>
     <button class="tab" id="tabWlb">🏥 5. ใบบันทึก Work load 2</button>
+    <button class="tab" id="tabSup">📑 6. นิเทศตรวจการ</button>
   </div>
   <select class="btn" id="recordSelect" title="เลือกบันทึกที่เคยทำไว้"></select>
   <button class="btn" id="btnNew">➕ ใบใหม่</button>
@@ -489,7 +510,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.4</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.7</span>
 </div>
 
 <div class="workspace">
@@ -810,6 +831,14 @@
       </div>
     </div>
 
+    <!-- ==================== FORM 6: รายงานการนิเทศตรวจการนอกเวลาราชการ (A4 Landscape) ==================== -->
+    <div class="paper paper-sup" id="paperSup">
+      <div class="sup" id="supSheet">
+        <div class="sup-title">รายงานการนิเทศตรวจการนอกเวลาราชการ โรงพยาบาลอำนาจเจริญ</div>
+        <div id="supTableWrap"></div>
+      </div>
+    </div>
+
   </div>
 
   <!-- ==================== SCAN PANEL (Form 1) ==================== -->
@@ -968,6 +997,7 @@ const LS = {
   memoRec: "orwl.memo.records.v1", memoCur: "orwl.memo.current.v1",
   memo2Rec: "orwl.memo2.records.v1", memo2Cur: "orwl.memo2.current.v1",
   wl2Rec: "orwl.wl2.records.v1", wl2Cur: "orwl.wl2.current.v1",
+  supRec: "orwl.sup.records.v1", supCur: "orwl.sup.current.v1",
   staff: "orwl.staff.v1", tab: "orwl.tab.v1",
   set: "orwl.settings.v1", key: "orwl.gkey", garuda: "orwl.garuda.v1"
 };
@@ -1084,6 +1114,7 @@ let wlbRecords = load(LS.wlbRec, {});
 let memoRecords = load(LS.memoRec, {});
 let memo2Records = load(LS.memo2Rec, {});
 let wl2Records = load(LS.wl2Rec, {});
+let supRecords = load(LS.supRec, {});
 let staffList = load(LS.staff, []);
 if (!Array.isArray(staffList)) staffList = [];
 let staffMigrated = false;
@@ -1125,7 +1156,7 @@ for (const s of staffList) {
 if (staffMigrated) {
   try { localStorage.setItem(LS.staff, JSON.stringify(staffList)); } catch {}
 }
-const VALID_TABS = ["wl", "memo", "memo2", "wl2", "wlb"];
+const VALID_TABS = ["wl", "memo", "memo2", "wl2", "wlb", "sup"];
 const savedTab = localStorage.getItem(LS.tab);
 let activeTab = VALID_TABS.includes(savedTab) ? savedTab : "wl";
 let current = null;
@@ -1133,6 +1164,7 @@ let currentWlb = null;
 let currentMemo = null;
 let currentMemo2 = null;
 let currentWl2 = null;
+let currentSup = null;
 let blankMode = false;
 let lastField = null;
 let imageDataUrl = null;
@@ -1144,6 +1176,7 @@ function setPath(o, p, v) { const ks = p.split("."); let a = o; for (let i = 0; 
 function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function todayThaiLong() { const d = new Date(); return `${d.getDate()} ${THAI_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`; }
 function todayThaiShort() { const d = new Date(); return `${d.getDate()}/${d.getMonth() + 1}/${String(d.getFullYear() + 543).slice(-2)}`; }
+function todayThaiShortMonth() { const d = new Date(); return `${d.getDate()} ${THAI_MONTH_SHORT[THAI_MONTHS[d.getMonth()]]} ${String(d.getFullYear() + 543).slice(-2)}`; }
 function shiftToTime(shift) {
   const s = String(shift || "").trim();
   if (!s) return "";
@@ -1298,6 +1331,15 @@ function harvestExistingStaff() {
           staffList.push({ name: v, position: "", usedAt: w.updatedAt || 0 });
           changedAny = true;
         }
+      }
+    }
+  }
+  for (const sp of Object.values(supRecords)) {
+    for (const row of (sp?.rows || [])) {
+      const v = fixLegacyName((row?.name || "").trim());
+      if (v && !staffList.some((s) => s.name === v)) {
+        staffList.push({ name: v, position: "", usedAt: sp.updatedAt || 0 });
+        changedAny = true;
       }
     }
   }
@@ -1534,11 +1576,14 @@ function openShift(el) {
   closeAc(); closeCal();
   shiftTarget = el;
   const cur = (el.value || "").trim();
-  shiftMenu.innerHTML = SHIFT_OPTIONS.map((o) =>
-    `<div class="shift-opt${cur === o.val ? " active" : ""}" data-shift-val="${o.val}">` +
-      `<b>${o.icon} ${o.val}</b><span>${o.time}</span>` +
-    `</div>`
-  ).join("");
+  const isShort = el.dataset.shiftShort === "1";
+  const shortMap = { "เช้า": "ช", "บ่าย": "บ", "ดึก": "ด" };
+  shiftMenu.innerHTML = SHIFT_OPTIONS.map((o) => {
+    const outVal = isShort ? (shortMap[o.val] || o.val) : o.val;
+    return `<div class="shift-opt${(cur === outVal || cur === o.val) ? " active" : ""}" data-shift-val="${outVal}">` +
+      `<b>${o.icon} ${isShort ? `${outVal} (${o.val})` : o.val}</b><span>${o.time}</span>` +
+    `</div>`;
+  }).join("");
   shiftMenu.classList.add("open");
   placePopup(shiftMenu, el, 185);
 }
@@ -1559,6 +1604,8 @@ function getLinkedPosInput(nameEl) {
   if (pm) return $(`#memoSheet [data-m="${pm}"]`);
   const pm2 = nameEl?.dataset?.posM2;
   if (pm2) return $(`#memo2Sheet [data-m2="${pm2}"]`);
+  const ps = nameEl?.dataset?.posS;
+  if (ps) return $(`#supSheet [data-s="${ps}"]`);
   const pf = nameEl?.dataset?.posF;
   if (pf) {
     const scope = nameEl.closest(".sheet") || $("#sheet");
@@ -1571,9 +1618,10 @@ function pickStaff(item) {
   acTarget.value = item.name;
   acTarget.dispatchEvent(new Event("input", { bubbles: true }));
   const posEl = getLinkedPosInput(acTarget);
-  const useShortPos = !!(posEl && (posEl.closest("#sheetWlb") || (posEl.closest("#memo2Sheet") && /^rows\.\d+\.pos$/.test(posEl.dataset.m2 || ""))));
+  const isSup = !!(posEl && posEl.closest("#supSheet"));
+  const useShortPos = !!(posEl && (isSup || posEl.closest("#sheetWlb") || (posEl.closest("#memo2Sheet") && /^rows\.\d+\.pos$/.test(posEl.dataset.m2 || ""))));
   if (posEl && item.position) {
-    posEl.value = useShortPos ? formatWlbPos(item.position, item.name) : item.position;
+    posEl.value = isSup ? formatSupPos(item.position, item.name) : (useShortPos ? formatWlbPos(item.position, item.name) : item.position);
     posEl.dispatchEvent(new Event("input", { bubbles: true }));
   }
   rememberStaff(item.name, item.position || ((posEl && !useShortPos) ? posEl.value : ""));
@@ -1617,7 +1665,7 @@ document.addEventListener("focusout", (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.staff === "1") {
     const posEl = getLinkedPosInput(el);
-    const useShortPos = !!(posEl && (posEl.closest("#sheetWlb") || (posEl.closest("#memo2Sheet") && /^rows\.\d+\.pos$/.test(posEl.dataset.m2 || ""))));
+    const useShortPos = !!(posEl && (posEl.closest("#supSheet") || posEl.closest("#sheetWlb") || (posEl.closest("#memo2Sheet") && /^rows\.\d+\.pos$/.test(posEl.dataset.m2 || ""))));
     const posVal = (posEl && !useShortPos) ? posEl.value : (el.dataset.staffRole || "");
     if (el.value.trim().length >= 2) rememberStaff(el.value, posVal, !posEl && !!el.dataset.staffRole);
     setTimeout(() => { if (acTarget === el && document.activeElement !== el) closeAc(); }, 120);
@@ -2501,7 +2549,8 @@ $("#btnPullWl").onclick = () => {
 };
 
 /* ==================== FORM 3: บันทึกข้อความขอเสริม (แบบหอผู้ป่วย/คลินิก/งาน) ==================== */
-const MEMO2_DEFAULT_REASON1 = "ทีมเวรบ่ายกำลังผ่าตัด ขณะเดียวกันแพทย์จำเป็นต้องผ่าตัด      จึงขอเสริมอัตรากำลังเพิ่ม 1 ทีม ดังนี้";
+const MEMO2_LEGACY_REASON1 = "ทีมเวรบ่ายกำลังผ่าตัด ขณะเดียวกันแพทย์จำเป็นต้องผ่าตัด      จึงขอเสริมอัตรากำลังเพิ่ม 1 ทีม ดังนี้";
+const MEMO2_DEFAULT_REASON1 = "ทีมที่ 1 กำลังผ่าตัด      จึงขอเสริมทีมที่ 2 เพื่อการผ่าตัด";
 const emptyMemo2Row = (shift = "") => ({ date: "", shift, bd: "", full: "", time: "", name: "", pos: "", ot: "" });
 function newMemo2Record() {
   return {
@@ -2713,6 +2762,104 @@ function fillWl2() {
   syncWl2Pairs();
 }
 
+/* ==================== FORM 6: รายงานการนิเทศตรวจการนอกเวลาราชการ (A4 Landscape) ==================== */
+const SUP_ROWS = 25;
+const SUP_DEFAULT_SHIFTS = [
+  "บ", "บ", "บ", "บ", "บ", "บ", "บ",
+  "", "",
+  "ทีม2",
+  "บ", "บ", "บ",
+  "", "", "", "", "",
+  "ด", "ด", "ด", "ด",
+  "", "", ""
+];
+const emptySupRow = (shift = "") => ({ date: "", shift, name: "", pos: "", total: "", wl: "" });
+function formatSupPos(rawPos, name = "") {
+  let p = String(rawPos || "").trim();
+  if (!p && name) {
+    const saved = staffList.find((s) => s.name === name);
+    if (saved?.position) p = saved.position.trim();
+  }
+  if (!p) return "";
+  if (/ผู้ช่วยพยาบาล|ผู้ช่วยฯ|พชพ\.?/i.test(p)) return "PN";
+  if (/พยาบาลวิชาชีพ/i.test(p) || /^rn/i.test(p)) return "RN";
+  if (/ผู้ช่วยเหลือคนไข้|ทำความสะอาด/i.test(p)) return "Aide";
+  if (/พนักงานเปล|^พกส\.?$/i.test(p)) return "คนงาน";
+  return p;
+}
+function newSupRecord(blank = false) {
+  const rows = Array.from({ length: SUP_ROWS }, (_, i) => emptySupRow(blank ? "" : (SUP_DEFAULT_SHIFTS[i] || "")));
+  if (!blank) rows[0].date = todayThaiShortMonth();
+  return { id: uid(), type: "sup", updatedAt: Date.now(), rows };
+}
+function normalizeSup(s) {
+  const def = newSupRecord(true);
+  s = { ...def, ...(s || {}), type: "sup" };
+  s.id = s.id || uid();
+  s.rows = Array.isArray(s.rows)
+    ? s.rows.map((r) => {
+        const row = { ...emptySupRow(), ...(r || {}) };
+        if (row.pos === "พกส." && (!row.name || STRETCHER_NAMES.includes(row.name))) row.pos = "คนงาน";
+        return row;
+      })
+    : [];
+  while (s.rows.length < SUP_ROWS) s.rows.push(emptySupRow());
+  if (s.rows.length > SUP_ROWS) s.rows.length = SUP_ROWS;
+  return s;
+}
+function supLabel(s) {
+  const d = (s.rows || []).find((r) => (r.date || "").trim())?.date?.trim() || "ไม่ระบุวันที่";
+  const cnt = (s.rows || []).filter((r) => (r.name || "").trim()).length;
+  return d + (cnt ? ` (${cnt} คน)` : "");
+}
+function buildSupSheet() {
+  const cols =
+    `<col style="width:5.4%"><col style="width:4.3%"><col style="width:17.2%"><col style="width:5.8%">` +
+    `<col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%"><col style="width:2.4%">` +
+    `<col style="width:3.2%"><col style="width:3.2%">` +
+    `<col style="width:15.2%"><col style="width:18.3%"><col style="width:15.4%">`;
+  let body = "";
+  for (let i = 0; i < SUP_ROWS; i++) {
+    body +=
+      `<tr>` +
+        `<td><input class="sup-in c sup-date auto-fit-in" data-s="rows.${i}.date" data-cal="memo-short" autocomplete="off" title="คลิกเพื่อเลือกวันที่จากปฏิทิน"></td>` +
+        `<td><input class="sup-in c auto-fit-in" data-s="rows.${i}.shift" data-shift-pick="1" data-shift-short="1" autocomplete="off" title="คลิกเลือก ช / บ / ด หรือพิมพ์เวลา"></td>` +
+        `<td><input class="sup-in auto-fit-in" data-s="rows.${i}.name" data-staff="1" data-pos-s="rows.${i}.pos" autocomplete="off"></td>` +
+        `<td><input class="sup-in c sup-pos auto-fit-in" data-s="rows.${i}.pos" autocomplete="off" title="ตำแหน่งเจ้าหน้าที่ (แก้ไขได้ เช่น RN(I))"></td>` +
+        `<td></td><td></td><td></td><td></td><td></td>` +
+        `<td><input class="sup-in c auto-fit-in" data-s="rows.${i}.total" autocomplete="off" title="รวม / เวร (พิมพ์ได้ หรือเว้นว่างเขียนด้วยมือ)"></td>` +
+        `<td><input class="sup-in c auto-fit-in" data-s="rows.${i}.wl" autocomplete="off" title="work load / ทีม (พิมพ์ได้ หรือเว้นว่างเขียนด้วยมือ)"></td>` +
+        `<td></td><td></td><td></td>` +
+      `</tr>`;
+  }
+  $("#supTableWrap").innerHTML =
+    `<table class="sup-grid"><colgroup>${cols}</colgroup>` +
+      `<thead>` +
+        `<tr>` +
+          `<th rowspan="2">วดป.</th>` +
+          `<th rowspan="2" class="sup-sh-hd">เวร/เวลา</th>` +
+          `<th rowspan="2">ชื่อ-สกุล</th>` +
+          `<th rowspan="2">ตำแหน่ง</th>` +
+          `<th colspan="5">ประเภทผู้ป่วย</th>` +
+          `<th rowspan="2">รวม</th>` +
+          `<th rowspan="2" class="sup-wl-hd">work<br>load</th>` +
+          `<th rowspan="2">รายละเอียดกิจกรรม</th>` +
+          `<th rowspan="2">ความต้องการของผู้ปฏิบัติการ/ปัญหา</th>` +
+          `<th rowspan="2">ข้อเสนอแนะ/หมายเหตุ</th>` +
+        `</tr>` +
+        `<tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>` +
+      `</thead>` +
+      `<tbody>${body}</tbody>` +
+    `</table>`;
+}
+function fillSup() {
+  for (const el of $$("#supSheet [data-s]")) {
+    const v = getPath(currentSup, el.dataset.s);
+    el.value = v ?? "";
+    fit(el);
+  }
+}
+
 /* ---------- Save / Records / Tabs ---------- */
 let saveTimer = null;
 function changed(skipRecalc = false) {
@@ -2731,6 +2878,8 @@ function changed(skipRecalc = false) {
     currentMemo2.updatedAt = Date.now();
   } else if (activeTab === "wl2") {
     currentWl2.updatedAt = Date.now();
+  } else if (activeTab === "sup") {
+    currentSup.updatedAt = Date.now();
   }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 300);
@@ -2758,6 +2907,10 @@ function saveNow() {
       wl2Records[currentWl2.id] = currentWl2;
       localStorage.setItem(LS.wl2Rec, JSON.stringify(wl2Records));
       localStorage.setItem(LS.wl2Cur, currentWl2.id);
+    } else if (activeTab === "sup") {
+      supRecords[currentSup.id] = currentSup;
+      localStorage.setItem(LS.supRec, JSON.stringify(supRecords));
+      localStorage.setItem(LS.supCur, currentSup.id);
     }
     setStatus("✔ บันทึกอัตโนมัติแล้ว " + new Date().toLocaleTimeString("th-TH"));
   } catch {
@@ -2787,6 +2940,10 @@ function refreshRecordList() {
     const list = Object.values(wl2Records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     sel.innerHTML = list.map((r) => `<option value="${r.id}">${escapeHtml(wl2Label(r))}</option>`).join("");
     sel.value = currentWl2.id;
+  } else if (activeTab === "sup") {
+    const list = Object.values(supRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    sel.innerHTML = list.map((r) => `<option value="${r.id}">${escapeHtml(supLabel(r))}</option>`).join("");
+    sel.value = currentSup.id;
   }
 }
 function openRecord(r) { current = normalize(r); buildSheet(false); fillSheet(false); saveNow(); fitZoom(); }
@@ -2794,10 +2951,11 @@ function openWlbRecord(r) { currentWlb = normalizeWlb(r); buildSheet(true); fill
 function openMemo(m) { currentMemo = normalizeMemo(m); fillMemo(); saveNow(); }
 function openMemo2(m) { currentMemo2 = normalizeMemo2(m); fillMemo2(); saveNow(); }
 function openWl2(w) { currentWl2 = normalizeWl2(w); fillWl2(); saveNow(); }
+function openSup(s) { currentSup = normalizeSup(s); fillSup(); saveNow(); }
 
 function refitActiveSheet() {
   if (document.body.classList.contains("locked")) return;
-  const map = { wl: "#sheet", wlb: "#sheetWlb", memo: "#memoSheet", memo2: "#memo2Sheet", wl2: "#wl2Sheet" };
+  const map = { wl: "#sheet", wlb: "#sheetWlb", memo: "#memoSheet", memo2: "#memo2Sheet", wl2: "#wl2Sheet", sup: "#supSheet" };
   const root = $(map[activeTab] || "#sheet");
   if (root) root.querySelectorAll("input, textarea").forEach(fit);
 }
@@ -2810,12 +2968,14 @@ function switchTab(tab) {
   document.body.classList.toggle("mode-memo2", activeTab === "memo2");
   document.body.classList.toggle("mode-wl2", activeTab === "wl2");
   document.body.classList.toggle("mode-wlb", activeTab === "wlb");
+  document.body.classList.toggle("mode-sup", activeTab === "sup");
   $("#tabWl").classList.toggle("active", activeTab === "wl");
   $("#tabMemo").classList.toggle("active", activeTab === "memo");
   $("#tabMemo2").classList.toggle("active", activeTab === "memo2");
   $("#tabWl2").classList.toggle("active", activeTab === "wl2");
   $("#tabWlb").classList.toggle("active", activeTab === "wlb");
-  const isLandscape = activeTab === "wl" || activeTab === "wl2" || activeTab === "wlb";
+  $("#tabSup").classList.toggle("active", activeTab === "sup");
+  const isLandscape = activeTab === "wl" || activeTab === "wl2" || activeTab === "wlb" || activeTab === "sup";
   $("#pageStyle").textContent = isLandscape
     ? "@page { size: A4 landscape; margin: 7mm; }"
     : "@page { size: A4 portrait; margin: 0; }";
@@ -2831,6 +2991,7 @@ $("#tabMemo").onclick = () => switchTab("memo");
 $("#tabMemo2").onclick = () => switchTab("memo2");
 $("#tabWl2").onclick = () => switchTab("wl2");
 $("#tabWlb").onclick = () => switchTab("wlb");
+$("#tabSup").onclick = () => switchTab("sup");
 
 /* ---------- Sheet 1 & Sheet 5 (ใบบันทึก Work load 2) Events ---------- */
 function bindWlSheetEvents(sheetEl, isB) {
@@ -3110,6 +3271,24 @@ wl2Sheet.addEventListener("keydown", (e) => {
   }
 });
 
+/* ---------- Sheet 6 (รายงานการนิเทศตรวจการนอกเวลาราชการ) Events ---------- */
+const supSheet = $("#supSheet");
+supSheet.addEventListener("input", (e) => {
+  const el = e.target; if (!el.dataset.s) return;
+  setPath(currentSup, el.dataset.s, el.value);
+  fit(el); changed();
+});
+supSheet.addEventListener("keydown", (e) => {
+  const el = e.target, f = el.dataset && el.dataset.s;
+  if (!f || !["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+  if (acMenu.classList.contains("open")) return;
+  const m = f.match(/^rows\.(\d+)\.(\w+)$/);
+  if (!m) return;
+  const idx = Number(m[1]) + (e.key === "ArrowUp" ? -1 : 1);
+  const next = $(`#supSheet [data-s="rows.${idx}.${m[2]}"]`);
+  if (next) { e.preventDefault(); next.focus(); }
+});
+
 /* ---------- Toolbar Actions ---------- */
 $("#recordSelect").addEventListener("change", (e) => {
   const id = e.target.value;
@@ -3118,6 +3297,7 @@ $("#recordSelect").addEventListener("change", (e) => {
   else if (activeTab === "memo" && memoRecords[id]) openMemo(memoRecords[id]);
   else if (activeTab === "memo2" && memo2Records[id]) openMemo2(memo2Records[id]);
   else if (activeTab === "wl2" && wl2Records[id]) openWl2(wl2Records[id]);
+  else if (activeTab === "sup" && supRecords[id]) openSup(supRecords[id]);
 });
 $("#btnNew").onclick = () => {
   if (activeTab === "wl") openRecord(newRecord());
@@ -3125,6 +3305,7 @@ $("#btnNew").onclick = () => {
   else if (activeTab === "memo") openMemo(newMemoRecord());
   else if (activeTab === "memo2") openMemo2(newMemo2Record());
   else if (activeTab === "wl2") openWl2(newWl2Record());
+  else if (activeTab === "sup") openSup(newSupRecord());
 };
 $("#btnCopy").onclick = () => {
   if (activeTab === "wl") {
@@ -3142,6 +3323,9 @@ $("#btnCopy").onclick = () => {
   } else if (activeTab === "wl2") {
     const c = JSON.parse(JSON.stringify(currentWl2)); c.id = uid(); c.updatedAt = Date.now();
     openWl2(c);
+  } else if (activeTab === "sup") {
+    const c = JSON.parse(JSON.stringify(currentSup)); c.id = uid(); c.updatedAt = Date.now();
+    openSup(c);
   }
   setStatus("📄 ทำสำเนาแล้ว — กำลังแก้ไขใบสำเนา");
 };
@@ -3188,6 +3372,11 @@ $("#btnDelete").onclick = () => {
     delete wl2Records[currentWl2.id];
     const rest = Object.values(wl2Records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     openWl2(rest[0] || newWl2Record());
+  } else if (activeTab === "sup") {
+    if (!confirm(`ลบรายงานนิเทศตรวจการ "${supLabel(currentSup)}" ใช่หรือไม่?`)) return;
+    delete supRecords[currentSup.id];
+    const rest = Object.values(supRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    openSup(rest[0] || newSupRecord());
   }
 };
 function download(name, obj) {
@@ -3209,6 +3398,9 @@ $("#btnExport").onclick = () => {
     download(`memo2_ขอเสริมหอผู้ป่วย_${safeName(currentMemo2.date)}.json`, currentMemo2);
   } else if (activeTab === "wl2") {
     download(`workload_ทีมเสริม_${safeName(currentWl2.date)}.json`, currentWl2);
+  } else if (activeTab === "sup") {
+    const d = (currentSup.rows || []).find((r) => (r.date || "").trim())?.date || todayThaiShortMonth();
+    download(`supervision_นิเทศตรวจการ_${safeName(d)}.json`, currentSup);
   }
 };
 $("#btnImport").onclick = () => $("#importInput").click();
@@ -3216,20 +3408,24 @@ $("#importInput").onchange = async (e) => {
   const file = e.target.files[0]; e.target.value = ""; if (!file) return;
   try {
     const obj = JSON.parse(await file.text());
-    if (Array.isArray(obj.records) || Array.isArray(obj.wlbRecords) || Array.isArray(obj.memoRecords) || Array.isArray(obj.memo2Records) || Array.isArray(obj.wl2Records) || Array.isArray(obj.staffList)) {
-      let cWl = 0, cWlb = 0, cMemo = 0, cMemo2 = 0, cWl2 = 0, cStaff = 0;
+    if (Array.isArray(obj.records) || Array.isArray(obj.wlbRecords) || Array.isArray(obj.memoRecords) || Array.isArray(obj.memo2Records) || Array.isArray(obj.wl2Records) || Array.isArray(obj.supRecords) || Array.isArray(obj.staffList)) {
+      let cWl = 0, cWlb = 0, cMemo = 0, cMemo2 = 0, cWl2 = 0, cSup = 0, cStaff = 0;
       (obj.records || []).forEach((r) => { const n = normalize(r); records[n.id] = n; cWl++; });
       (obj.wlbRecords || []).forEach((r) => { const n = normalizeWlb(r); wlbRecords[n.id] = n; cWlb++; });
       (obj.memoRecords || []).forEach((m) => { const n = normalizeMemo(m); memoRecords[n.id] = n; cMemo++; });
       (obj.memo2Records || []).forEach((m) => { const n = normalizeMemo2(m); memo2Records[n.id] = n; cMemo2++; });
       (obj.wl2Records || []).forEach((w) => { const n = normalizeWl2(w); wl2Records[n.id] = n; cWl2++; });
+      (obj.supRecords || []).forEach((s) => { const n = normalizeSup(s); supRecords[n.id] = n; cSup++; });
       (obj.staffList || []).forEach((s) => { if (s?.name) { rememberStaff(s.name, s.position || ""); cStaff++; } });
       if (obj.records?.length) openRecord(normalize(obj.records[0]));
       if (obj.wlbRecords?.length) openWlbRecord(normalizeWlb(obj.wlbRecords[0]));
       if (obj.memoRecords?.length) openMemo(normalizeMemo(obj.memoRecords[0]));
       if (obj.memo2Records?.length) openMemo2(normalizeMemo2(obj.memo2Records[0]));
       if (obj.wl2Records?.length) openWl2(normalizeWl2(obj.wl2Records[0]));
-      setStatus(`📂 นำเข้า Work load ${cWl + cWlb + cWl2} ใบ, ขอเสริม ${cMemo + cMemo2} ใบ, รายชื่อ ${cStaff} คน`);
+      if (obj.supRecords?.length) openSup(normalizeSup(obj.supRecords[0]));
+      setStatus(`📂 นำเข้า Work load ${cWl + cWlb + cWl2} ใบ, ขอเสริม ${cMemo + cMemo2} ใบ, นิเทศ ${cSup} ใบ, รายชื่อ ${cStaff} คน`);
+    } else if (obj.type === "sup") {
+      switchTab("sup"); openSup(normalizeSup(obj)); setStatus("📂 เปิดรายงานนิเทศตรวจการเรียบร้อย");
     } else if (obj.type === "wlb") {
       switchTab("wlb"); openWlbRecord(normalizeWlb(obj)); setStatus("📂 เปิดใบบันทึก Work load 2 เรียบร้อย");
     } else if (obj.type === "memo2") {
@@ -3245,17 +3441,13 @@ $("#importInput").onchange = async (e) => {
 };
 $("#btnPrint").onclick = () => {
   closeAllPopups();
-  if (activeTab === "wl") $$("#sheet input, #sheet textarea").forEach(fit);
-  else if (activeTab === "wlb") $$("#sheetWlb input, #sheetWlb textarea").forEach(fit);
-  else if (activeTab === "memo") $$("#memoSheet input, #memoSheet textarea").forEach(fit);
-  else if (activeTab === "memo2") $$("#memo2Sheet input, #memo2Sheet textarea").forEach(fit);
-  else if (activeTab === "wl2") $$("#wl2Sheet input, #wl2Sheet textarea").forEach(fit);
+  refitActiveSheet();
   window.print();
 };
 $("#btnPrintBlank").onclick = () => {
   closeAllPopups();
   blankMode = true;
-  const savedWl = current, savedWlb = currentWlb, savedMemo = currentMemo, savedMemo2 = currentMemo2, savedWl2 = currentWl2;
+  const savedWl = current, savedWlb = currentWlb, savedMemo = currentMemo, savedMemo2 = currentMemo2, savedWl2 = currentWl2, savedSup = currentSup;
   if (activeTab === "wl") {
     current = normalize({ hasTeam3: !!savedWl.hasTeam3, header: {}, team1: {}, team2: {}, team3: {} });
     buildSheet(false);
@@ -3273,15 +3465,19 @@ $("#btnPrintBlank").onclick = () => {
   } else if (activeTab === "wl2") {
     currentWl2 = normalizeWl2({ ...newWl2Record(), date: "" });
     fillWl2();
+  } else if (activeTab === "sup") {
+    currentSup = newSupRecord(true);
+    fillSup();
   }
   const restore = () => {
     window.removeEventListener("afterprint", restore);
-    current = savedWl; currentWlb = savedWlb; currentMemo = savedMemo; currentMemo2 = savedMemo2; currentWl2 = savedWl2; blankMode = false;
+    current = savedWl; currentWlb = savedWlb; currentMemo = savedMemo; currentMemo2 = savedMemo2; currentWl2 = savedWl2; currentSup = savedSup; blankMode = false;
     if (activeTab === "wl") { buildSheet(false); fillSheet(false); }
     else if (activeTab === "wlb") { buildSheet(true); fillSheet(true); }
     else if (activeTab === "memo") fillMemo();
     else if (activeTab === "memo2") fillMemo2();
     else if (activeTab === "wl2") fillWl2();
+    else if (activeTab === "sup") fillSup();
   };
   window.addEventListener("afterprint", restore);
   window.print();
@@ -3344,7 +3540,7 @@ $("#btnBackup").onclick = () => {
   download(`or_forms_backup_${d.getFullYear() + 543}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.json`,
     { app: "or-workload-form", version: 4, exportedAt: d.toISOString(), settings, staffList,
       records: Object.values(records), wlbRecords: Object.values(wlbRecords), memoRecords: Object.values(memoRecords),
-      memo2Records: Object.values(memo2Records), wl2Records: Object.values(wl2Records) });
+      memo2Records: Object.values(memo2Records), wl2Records: Object.values(wl2Records), supRecords: Object.values(supRecords) });
 };
 
 /* ---------- Scan Panel (Form 1) ---------- */
@@ -3629,7 +3825,7 @@ $("#btnInsertSel").onclick = () => {
 /* ---------- Zoom to fit screen ---------- */
 function fitZoom() {
   const wrap = $("#sheetWrap");
-  const paperMap = { wl: "#paperWl", wlb: "#paperWlb", memo: "#paperMemo", memo2: "#paperMemo2", wl2: "#paperWl2" };
+  const paperMap = { wl: "#paperWl", wlb: "#paperWlb", memo: "#paperMemo", memo2: "#paperMemo2", wl2: "#paperWl2", sup: "#paperSup" };
   const paper = $(paperMap[activeTab] || "#paperWl");
   if (!paper) return;
   paper.style.zoom = 1;
@@ -3692,7 +3888,7 @@ function unlockApp() {
   $("#loginErr").textContent = "";
   $("#loginPw").value = "";
   fitZoom();
-  $$("#sheet input, #sheet textarea, #sheetWlb input, #sheetWlb textarea, #memoSheet input, #memoSheet textarea, #memo2Sheet input, #memo2Sheet textarea, #wl2Sheet input, #wl2Sheet textarea").forEach(fit);
+  $$("#sheet input, #sheet textarea, #sheetWlb input, #sheetWlb textarea, #memoSheet input, #memoSheet textarea, #memo2Sheet input, #memo2Sheet textarea, #wl2Sheet input, #wl2Sheet textarea, #supSheet input, #supSheet textarea").forEach(fit);
 }
 function lockApp() {
   localStorage.removeItem(AUTH_LS);
@@ -3747,9 +3943,10 @@ fillMemo();
 const startMemo2Id = localStorage.getItem(LS.memo2Cur);
 const sortedMemo2 = Object.values(memo2Records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 currentMemo2 = normalizeMemo2(memo2Records[startMemo2Id] || sortedMemo2[0] || newMemo2Record());
-if (!localStorage.getItem("orwl.m2ReasonDef.v43")) {
-  if (!(currentMemo2.reason1 || "").trim()) currentMemo2.reason1 = MEMO2_DEFAULT_REASON1;
-  try { localStorage.setItem("orwl.m2ReasonDef.v43", "1"); } catch {}
+if (!localStorage.getItem("orwl.m2ReasonDef.v46")) {
+  const r1 = (currentMemo2.reason1 || "").trim();
+  if (!r1 || r1 === MEMO2_LEGACY_REASON1) currentMemo2.reason1 = MEMO2_DEFAULT_REASON1;
+  try { localStorage.setItem("orwl.m2ReasonDef.v46", "1"); } catch {}
 }
 memo2Records[currentMemo2.id] = currentMemo2;
 fillMemo2();
@@ -3760,6 +3957,20 @@ currentWl2 = normalizeWl2(wl2Records[startWl2Id] || sortedWl2[0] || newWl2Record
 wl2Records[currentWl2.id] = currentWl2;
 buildWl2Sheet();
 fillWl2();
+
+const startSupId = localStorage.getItem(LS.supCur);
+const sortedSup = Object.values(supRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+currentSup = normalizeSup(supRecords[startSupId] || sortedSup[0] || newSupRecord());
+if (!localStorage.getItem("orwl.supPatDef.v47")) {
+  const hasAnyShift = (currentSup.rows || []).some((r) => (r.shift || "").trim());
+  if (!hasAnyShift) {
+    currentSup.rows.forEach((r, i) => { r.shift = SUP_DEFAULT_SHIFTS[i] || ""; });
+  }
+  try { localStorage.setItem("orwl.supPatDef.v47", "1"); } catch {}
+}
+supRecords[currentSup.id] = currentSup;
+buildSupSheet();
+fillSup();
 
 switchTab(activeTab);
 syncSharedStaff(true);
