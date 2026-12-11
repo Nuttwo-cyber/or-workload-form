@@ -42,14 +42,14 @@
   select.btn { max-width:240px; }
   .status { font-size:12px; color:#64748b; margin-left:auto; }
   .ver { font-size:11px; color:#475569; background:#e2e8f0; padding:2px 7px; border-radius:99px; font-weight:600; }
-  body:not(.mode-wl) .only-wl { display:none !important; }
+  body:not(.mode-wl):not(.mode-wlb) .only-wl { display:none !important; }
   body:not(.mode-memo) .only-memo { display:none !important; }
 
   /* ---------- Layout ---------- */
   .workspace { display:flex; gap:12px; padding:14px; align-items:flex-start; }
   .sheet-wrap { flex:1; min-width:0; display:flex; justify-content:center; }
   .paper { background:#fff; box-shadow:0 4px 22px rgba(0,0,0,.16); flex:none; }
-  .paper-wl { width:297mm; height:210mm; padding:7mm; }
+  .paper-wl, .paper-wlb { width:297mm; height:210mm; padding:7mm; }
   .paper-memo { width:210mm; min-height:297mm; padding:14mm 18mm 14mm 24mm; }
   .paper-memo2 { width:210mm; height:297mm; padding:0; font-family:var(--font-gov); }
   .paper-wl2 { width:297mm; height:210mm; padding:7mm; font-family:var(--font-gov); }
@@ -57,6 +57,7 @@
   body:not(.mode-memo) .paper-memo { display:none; }
   body:not(.mode-memo2) .paper-memo2 { display:none; }
   body:not(.mode-wl2) .paper-wl2 { display:none; }
+  body:not(.mode-wlb) .paper-wlb { display:none; }
 
   /* ---------- Form 1: Work load (A4 Landscape) ---------- */
   .sheet { width:283mm; height:196mm; display:flex; flex-direction:column; font-size:10.5pt; line-height:1.25; }
@@ -368,7 +369,7 @@
     .workspace { display:block; padding:0; }
     .sheet-wrap { display:block; overflow:visible; }
     .paper { zoom:1 !important; box-shadow:none; }
-    .paper-wl, .paper-wl2 { width:auto; height:auto; padding:0; }
+    .paper-wl, .paper-wl2, .paper-wlb { width:auto; height:auto; padding:0; }
     .paper-memo { width:210mm; min-height:0; height:auto; padding:11mm 17mm 8mm 23mm; }
     .paper-memo2 { width:210mm; height:297mm; padding:0; overflow:hidden; }
     .memo-other.empty-other, .scrub.empty-scrub4, .assist-totals.all-no-assist { display:none !important; }
@@ -416,6 +417,7 @@
     <button class="tab" id="tabMemo">📝 2. ขอเสริมเจ้าหน้าที่</button>
     <button class="tab" id="tabMemo2">📄 3. ขอเสริม (หอผู้ป่วย/งาน)</button>
     <button class="tab" id="tabWl2">📋 4. Work load ทีมเสริม</button>
+    <button class="tab" id="tabWlb">🏥 5. ใบบันทึก Work load 2</button>
   </div>
   <select class="btn" id="recordSelect" title="เลือกบันทึกที่เคยทำไว้"></select>
   <button class="btn" id="btnNew">➕ ใบใหม่</button>
@@ -433,7 +435,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.8</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.9</span>
 </div>
 
 <div class="workspace">
@@ -725,6 +727,31 @@
       </div>
     </div>
 
+    <!-- ==================== FORM 5: ใบบันทึก Work load 2 (สำเนาจากใบที่ 1 พร้อมปรับแก้แยกอิสระ — A4 Landscape) ==================== -->
+    <div class="paper paper-wlb" id="paperWlb">
+      <div class="sheet sheet-wlb" id="sheetWlb">
+        <div class="title">
+          <span id="lblTitleWlb"></span>
+          <input class="dot" style="width:38mm" data-f="header.work">
+          <span>ประจำวันที่</span><input class="dot" style="width:11mm" data-f="header.day" data-cal="wlb" title="คลิกเพื่อเลือกวันที่จากปฏิทิน"><button type="button" class="cal-icon-btn no-print" id="btnWlbCal" title="เปิดปฏิทินเลือกวันที่">📅</button>
+          <span>เดือน</span><input class="dot" style="width:27mm" data-f="header.month">
+          <span>พ.ศ.</span><input class="dot" style="width:15mm" data-f="header.year">
+          <span>เวร</span><input class="dot" style="width:16mm" data-f="header.shift" data-shift-pick="1" autocomplete="off" title="คลิกเพื่อเลือก เช้า / บ่าย / ดึก">
+        </div>
+        <div class="frame">
+          <div id="halvesWlb"></div>
+          <div class="bottom">
+            <div id="totalsWrapWlb"></div>
+            <div class="sign">
+              <div>...............................................</div>
+              <div id="lblSignerWlb"></div>
+              <div id="lblSignerTitleWlb"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- ==================== SCAN PANEL (Form 1) ==================== -->
@@ -879,6 +906,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const LS = {
   rec: "orwl.records.v1", cur: "orwl.current.v1",
+  wlbRec: "orwl.wlb.records.v1", wlbCur: "orwl.wlb.current.v1",
   memoRec: "orwl.memo.records.v1", memoCur: "orwl.memo.current.v1",
   memo2Rec: "orwl.memo2.records.v1", memo2Cur: "orwl.memo2.current.v1",
   wl2Rec: "orwl.wl2.records.v1", wl2Cur: "orwl.wl2.current.v1",
@@ -942,7 +970,9 @@ const DEFAULT_STAFF = [
   { name: "นางยุวรี ขุมทอง", position: "ผู้ตรวจการพยาบาล" }
 ];
 const TEAMS = ["team1", "team2", "team3"];
-const activeTeams = () => (current && current.hasTeam3) ? ["team1", "team2", "team3"] : ["team1", "team2"];
+const isWlbTab = () => activeTab === "wlb";
+const activeWlRec = () => (isWlbTab() ? currentWlb : current);
+const activeTeams = (rec = activeWlRec()) => (rec && rec.hasTeam3) ? ["team1", "team2", "team3"] : ["team1", "team2"];
 const DEFAULT_SETTINGS = {
   rows: 16,
   titleText: "บันทึกค่าตอบแทน Work load งาน",
@@ -992,6 +1022,7 @@ if (settings.signerName === "นางสาลินี พุทธชิน")
 }
 
 let records = load(LS.rec, {});
+let wlbRecords = load(LS.wlbRec, {});
 let memoRecords = load(LS.memoRec, {});
 let memo2Records = load(LS.memo2Rec, {});
 let wl2Records = load(LS.wl2Rec, {});
@@ -1011,10 +1042,11 @@ if (staffList.some((s) => s?.name === "นางชริสรา ธุมา�
 if (staffMigrated) {
   try { localStorage.setItem(LS.staff, JSON.stringify(staffList)); } catch {}
 }
-const VALID_TABS = ["wl", "memo", "memo2", "wl2"];
+const VALID_TABS = ["wl", "memo", "memo2", "wl2", "wlb"];
 const savedTab = localStorage.getItem(LS.tab);
 let activeTab = VALID_TABS.includes(savedTab) ? savedTab : "wl";
 let current = null;
+let currentWlb = null;
 let currentMemo = null;
 let currentMemo2 = null;
 let currentWl2 = null;
@@ -1142,7 +1174,7 @@ function harvestExistingStaff() {
     try { localStorage.setItem("orwl.staffSeed.v33", "1"); } catch {}
   }
   const fixLegacyName = (v) => v === "นางชริสรา ธุมาสิงห์" ? "นางสาวชริสรา ธุมาสิงห์" : (v === "นางสาลินี พุทธชิน" ? "นางสาลินี พุทธขิน" : v);
-  for (const r of Object.values(records)) {
+  for (const r of [...Object.values(records), ...Object.values(wlbRecords)]) {
     for (const t of TEAMS) {
       if (!r || !r[t]) continue;
       for (const k of [1, 2, 3, 4]) {
@@ -1264,10 +1296,11 @@ function closeAllPopups() { closeAc(); closeCal(); closeShift(); }
 function parseInitialCalDate(el, mode) {
   const now = new Date();
   let y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
-  if (mode === "wl" && current?.header) {
-    const hd = parseInt(current.header.day, 10);
-    const hm = THAI_MONTHS.indexOf((current.header.month || "").trim());
-    const hy = parseInt(current.header.year, 10);
+  const wlSrc = mode === "wlb" ? currentWlb : (mode === "wl" ? current : null);
+  if (wlSrc?.header) {
+    const hd = parseInt(wlSrc.header.day, 10);
+    const hm = THAI_MONTHS.indexOf((wlSrc.header.month || "").trim());
+    const hy = parseInt(wlSrc.header.year, 10);
     if (hy > 2400) y = hy - 543;
     if (hm >= 0) m = hm;
     if (hd >= 1 && hd <= 31) d = hd;
@@ -1339,13 +1372,15 @@ function applyCalDate(y, m, d) {
   const be = y + 543;
   const mLong = THAI_MONTHS[m];
   const mShort = THAI_MONTH_SHORT[mLong] || mLong;
-  if (calMode === "wl") {
-    current.header.day = String(d);
-    current.header.month = mLong;
-    current.header.year = String(be);
-    fillSheet();
+  if (calMode === "wl" || calMode === "wlb") {
+    const isB = calMode === "wlb";
+    const rec = isB ? currentWlb : current;
+    rec.header.day = String(d);
+    rec.header.month = mLong;
+    rec.header.year = String(be);
+    fillSheet(isB);
     changed(true);
-    syncTeam2ToMemo(false);
+    syncTeam2ToMemo(false, rec);
   } else if (calMode === "memo-long") {
     calTarget.value = `${d} ${mLong} ${be}`;
     calTarget.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1388,6 +1423,12 @@ $("#btnWlCal").addEventListener("mousedown", (e) => {
   if (calPop.classList.contains("open") && calTarget === dayEl) closeCal();
   else openCal(dayEl);
 });
+$("#btnWlbCal").addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  const dayEl = $('#sheetWlb [data-f="header.day"]');
+  if (calPop.classList.contains("open") && calTarget === dayEl) closeCal();
+  else openCal(dayEl);
+});
 $("#btnWl2Cal").addEventListener("mousedown", (e) => {
   e.preventDefault();
   const dateEl = $('#wl2Sheet [data-w2="date"]');
@@ -1416,7 +1457,7 @@ shiftMenu.addEventListener("mousedown", (e) => {
   closeShift();
 });
 document.addEventListener("mousedown", (e) => {
-  if (calPop.classList.contains("open") && !e.target.closest("#calPop") && !e.target.closest("[data-cal]") && !e.target.closest("#btnWlCal") && !e.target.closest("#btnWl2Cal")) closeCal();
+  if (calPop.classList.contains("open") && !e.target.closest("#calPop") && !e.target.closest("[data-cal]") && !e.target.closest("#btnWlCal") && !e.target.closest("#btnWlbCal") && !e.target.closest("#btnWl2Cal")) closeCal();
   if (shiftMenu.classList.contains("open") && !e.target.closest("#shiftMenu") && !e.target.closest("[data-shift-pick]")) closeShift();
 });
 function getLinkedPosInput(nameEl) {
@@ -1425,7 +1466,10 @@ function getLinkedPosInput(nameEl) {
   const pm2 = nameEl?.dataset?.posM2;
   if (pm2) return $(`#memo2Sheet [data-m2="${pm2}"]`);
   const pf = nameEl?.dataset?.posF;
-  if (pf) return $(`#sheet [data-f="${pf}"]`);
+  if (pf) {
+    const scope = nameEl.closest(".sheet") || $("#sheet");
+    return scope ? scope.querySelector(`[data-f="${pf}"]`) : null;
+  }
   return null;
 }
 function pickStaff(item) {
@@ -1482,10 +1526,11 @@ document.addEventListener("focusout", (e) => {
     if (el.value.trim().length >= 2) rememberStaff(el.value, posVal, !posEl && !!el.dataset.staffRole);
     setTimeout(() => { if (acTarget === el && document.activeElement !== el) closeAc(); }, 120);
   }
-  // เมื่อพิมพ์ตำแหน่งในใบที่ 1 (scrub1Pos..4Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย
+  // เมื่อพิมพ์ตำแหน่งในใบที่ 1 / ใบที่ 5 (scrub1Pos..4Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย
   if (el.dataset && el.dataset.f && /^team[1-3]\.scrub[1-4]Pos$/.test(el.dataset.f)) {
     const namePath = el.dataset.f.replace(/Pos$/, "");
-    const nameEl = $(`#sheet [data-f="${namePath}"]`);
+    const scope = el.closest(".sheet") || $("#sheet");
+    const nameEl = scope ? scope.querySelector(`[data-f="${namePath}"]`) : null;
     if (nameEl && nameEl.value.trim().length >= 2 && el.value.trim()) {
       rememberStaff(nameEl.value, el.value);
     }
@@ -1682,6 +1727,17 @@ function newRecord() {
     header: { work: "", day: String(d.getDate()), month: THAI_MONTHS[d.getMonth()], year: String(d.getFullYear() + 543), shift: "" },
     team1: emptyTeam(settings.rows), team2: emptyTeam(settings.rows), team3: emptyTeam(settings.rows) };
 }
+function newWlbRecord() { return { ...newRecord(), type: "wlb" }; }
+function normalizeWlb(r) { return { ...normalize(r || {}), type: "wlb" }; }
+function wlCtx(isB = isWlbTab()) {
+  return isB
+    ? { isB: true, sheetEl: $("#sheetWlb"), halvesEl: $("#halvesWlb"), totalsEl: $("#totalsWrapWlb"),
+        titleEl: $("#lblTitleWlb"), signerEl: $("#lblSignerWlb"), signerTitleEl: $("#lblSignerTitleWlb"),
+        pfx: "wlb-", rec: currentWlb }
+    : { isB: false, sheetEl: $("#sheet"), halvesEl: $("#halves"), totalsEl: $("#totalsWrap"),
+        titleEl: $("#lblTitle"), signerEl: $("#lblSigner"), signerTitleEl: $("#lblSignerTitle"),
+        pfx: "", rec: current };
+}
 function teamHasData(tm) {
   if (!tm) return false;
   if ([1, 2, 3, 4].some((k) => (tm["scrub" + k] || "").trim())) return true;
@@ -1719,25 +1775,26 @@ function recordLabel(r) {
   return (date || "ไม่ระบุวันที่") + (h.shift ? " · เวร " + h.shift : "") + (h.work ? " · " + h.work : "") + (r.hasTeam3 ? " · 3 ทีม" : "");
 }
 
-function syncTeam3Btn() {
+function syncTeam3Btn(rec = activeWlRec()) {
   const btn = $("#btnTeam3");
   if (!btn) return;
-  const on = !!current?.hasTeam3;
+  const on = !!rec?.hasTeam3;
   btn.textContent = on ? "✔ มี 3 ทีม" : "➕ มี 3 ทีม";
   btn.classList.toggle("primary", on);
   btn.title = on ? "กำลังแสดง 3 ทีม — คลิกเพื่อกลับเป็น 2 ทีม (ข้อมูลทีม 3 ยังเก็บไว้)" : "คลิกเพื่อเพิ่มตารางทีม 3 ต่อจากทีม 2";
 }
 
-function buildSheet() {
+function buildSheet(isB = false) {
+  const { sheetEl, halvesEl, totalsEl, titleEl, signerEl, signerTitleEl, pfx, rec } = wlCtx(isB);
   const n = settings.rows;
-  const is3 = !!current?.hasTeam3;
+  const is3 = !!rec?.hasTeam3;
   const teams = is3 ? ["team1", "team2", "team3"] : ["team1", "team2"];
   const labels = { team1: "รายชื่อทีม 1", team2: "รายชื่อทีม 2", team3: "รายชื่อทีม 3" };
-  $("#sheet").classList.toggle("three-teams", is3);
+  sheetEl.classList.toggle("three-teams", is3);
   document.documentElement.style.setProperty("--rowh", (111 / n).toFixed(2) + "mm");
-  $("#lblTitle").textContent = settings.titleText;
-  $("#lblSigner").textContent = settings.signerName ? `(${settings.signerName})` : "(.............................................)";
-  $("#lblSignerTitle").textContent = settings.signerTitle;
+  titleEl.textContent = settings.titleText;
+  signerEl.textContent = settings.signerName ? `(${settings.signerName})` : "(.............................................)";
+  signerTitleEl.textContent = settings.signerTitle;
   const teamHead = (t, label) =>
     `<div class="team"><h3>${label}</h3>` +
     [1, 2, 3].map((k) =>
@@ -1745,7 +1802,7 @@ function buildSheet() {
       `<input class="dot scrub-name" data-f="${t}.scrub${k}" data-staff="1" data-pos-f="${t}.scrub${k}Pos" autocomplete="off" placeholder="ชื่อ-สกุล">` +
       `<input class="dot scrub-pos" data-f="${t}.scrub${k}Pos" placeholder="ตำแหน่ง"></div>`
     ).join("") +
-    `<div class="scrub empty-scrub4" id="scrub4-${t}">` +
+    `<div class="scrub empty-scrub4" id="${pfx}scrub4-${t}">` +
       `<input class="scrub-lbl" data-f="${t}.scrub4Label" title="คลิกแก้หัวข้อตำแหน่งคนที่ 4 ได้">` +
       `<input class="dot scrub-name" data-f="${t}.scrub4" data-staff="1" data-pos-f="${t}.scrub4Pos" autocomplete="off" placeholder="${is3 ? "ชื่อ-สกุล (คนที่ 4)" : "ชื่อ-สกุล (คนที่ 4 · ว่างจะไม่พิมพ์)"}">` +
       `<input class="dot scrub-pos" data-f="${t}.scrub4Pos" placeholder="ตำแหน่ง">` +
@@ -1764,7 +1821,7 @@ function buildSheet() {
   const colOne = is3
     ? `<col style="width:7.5%"><col style="width:4.8%"><col style="width:7.5%"><col style="width:9.533%"><col style="width:2%"><col style="width:2%">`
     : `<col style="width:11%"><col style="width:6.5%"><col style="width:11.5%"><col style="width:16%"><col style="width:2.5%"><col style="width:2.5%">`;
-  $("#halves").innerHTML =
+  halvesEl.innerHTML =
     `<table class="grid"><colgroup>${teams.map(() => colOne).join("")}</colgroup>` +
     `<thead>` +
       `<tr class="team-row">${teams.map((t, idx) => `<th colspan="6"${idx > 0 ? ' class="mid-sep"' : ""}>${teamHead(t, labels[t])}</th>`).join("")}</tr>` +
@@ -1772,20 +1829,20 @@ function buildSheet() {
         `<th${idx > 0 ? ' class="mid-sep"' : ""}>ชื่อ-สกุล</th><th>HN/AN</th><th>Diagnosis</th><th>Operation</th><th>เล็ก</th><th>ใหญ่</th>`
       ).join("")}</tr>` +
     `</thead><tbody>${rows}</tbody></table>`;
-  $("#totalsWrap").innerHTML =
+  totalsEl.innerHTML =
     `<div class="totals">` +
       teams.map((t) =>
-        `<div><span class="lblTotal"></span><input class="dot" data-f="${t}.total"><span>บาท</span><span class="calc-hint no-print" id="hint-${t}"></span></div>`
+        `<div><span class="lblTotal"></span><input class="dot" data-f="${t}.total"><span>บาท</span><span class="calc-hint no-print" id="${pfx}hint-${t}"></span></div>`
       ).join("") +
     `</div>` +
-    `<div class="totals assist-totals all-no-assist" id="assistTotalsRow">` +
+    `<div class="totals assist-totals all-no-assist" id="${pfx}assistTotalsRow">` +
       teams.map((t) =>
-        `<div class="assist-cell no-assist" id="assist-cell-${t}"><span class="lblAssistTotal"></span><input class="dot" data-f="${t}.assistTotal"><span>บาท</span><span class="calc-hint no-print" id="hint-assist-${t}"></span></div>`
+        `<div class="assist-cell no-assist" id="${pfx}assist-cell-${t}"><span class="lblAssistTotal"></span><input class="dot" data-f="${t}.assistTotal"><span>บาท</span><span class="calc-hint no-print" id="${pfx}hint-assist-${t}"></span></div>`
       ).join("") +
     `</div>`;
-  $$(".lblTotal").forEach((e) => (e.textContent = settings.totalLabel));
-  $$(".lblAssistTotal").forEach((e) => (e.textContent = settings.assistTotalLabel || DEFAULT_SETTINGS.assistTotalLabel));
-  syncTeam3Btn();
+  totalsEl.querySelectorAll(".lblTotal").forEach((e) => (e.textContent = settings.totalLabel));
+  totalsEl.querySelectorAll(".lblAssistTotal").forEach((e) => (e.textContent = settings.assistTotalLabel || DEFAULT_SETTINGS.assistTotalLabel));
+  if (isB === isWlbTab()) syncTeam3Btn(rec);
 }
 
 // คงขนาดตัวอักษรทุกช่องให้เท่ากัน ยกเว้นช่อง Diagnosis (ชื่อโรค) และ Operation (การผ่าตัด) ที่ย่ออัตโนมัติเมื่อข้อความยาว
@@ -1826,8 +1883,8 @@ function fitArea(el) {
   }
   el.style.paddingTop = Math.max(0, (box - h) / 2) + "px";
 }
-function teamHasAssistant(t) {
-  const tm = current?.[t];
+function teamHasAssistant(t, rec = activeWlRec()) {
+  const tm = rec?.[t];
   if (!tm) return false;
   const assistPosRe = /ผู้ช่วยพยาบาล|ผู้ช่วยฯ|พชพ\.?/i;
   const knownAssistNames = ["กริษฐา พวงพันธ์", "ชริสรา ธุมาสิงห์", "ทรงศักดิ์ ธรรมจักร์"];
@@ -1843,41 +1900,44 @@ function teamHasAssistant(t) {
   }
   return false;
 }
-function syncAssistVisibility() {
-  const teams = activeTeams();
+function syncAssistVisibility(isB = isWlbTab()) {
+  const { pfx, rec } = wlCtx(isB);
+  const teams = activeTeams(rec);
   let anyAssist = false;
   for (const t of teams) {
-    const hasA = teamHasAssistant(t);
+    const hasA = teamHasAssistant(t, rec);
     if (hasA) anyAssist = true;
-    const cell = $("#assist-cell-" + t);
+    const cell = $("#" + pfx + "assist-cell-" + t);
     if (cell) cell.classList.toggle("no-assist", !hasA);
   }
-  const row = $("#assistTotalsRow");
+  const row = $("#" + pfx + "assistTotalsRow");
   if (row) row.classList.toggle("all-no-assist", !anyAssist);
 }
-function syncScrub4Visibility() {
-  for (const t of activeTeams()) {
-    const row = $("#scrub4-" + t);
+function syncScrub4Visibility(isB = isWlbTab()) {
+  const { pfx, rec } = wlCtx(isB);
+  for (const t of activeTeams(rec)) {
+    const row = $("#" + pfx + "scrub4-" + t);
     if (!row) continue;
-    const has4 = !!(current[t]?.scrub4 || "").trim();
+    const has4 = !!(rec[t]?.scrub4 || "").trim();
     row.classList.toggle("empty-scrub4", !has4);
   }
 }
-function fillSheet() {
-  for (const el of $$("#sheet [data-f]")) {
-    const v = getPath(current, el.dataset.f);
+function fillSheet(isB = false) {
+  const { sheetEl, rec } = wlCtx(isB);
+  for (const el of sheetEl.querySelectorAll("[data-f]")) {
+    const v = getPath(rec, el.dataset.f);
     if (el.classList.contains("tick")) el.textContent = v ? "✓" : "";
     else { el.value = v ?? ""; fit(el); }
   }
-  syncTeam3Btn();
-  syncScrub4Visibility();
-  syncAssistVisibility();
-  updateHints();
+  if (isB === isWlbTab()) syncTeam3Btn(rec);
+  syncScrub4Visibility(isB);
+  syncAssistVisibility(isB);
+  updateHints(isB);
 }
-function teamCounts(t) {
-  const rows = current[t].rows.slice(0, settings.rows);
+function teamCounts(t, rec = activeWlRec()) {
+  const rows = rec[t].rows.slice(0, settings.rows);
   return { s: rows.filter((r) => r.small).length, b: rows.filter((r) => r.big).length,
-           scrubs: [1, 2, 3].filter((k) => (current[t]["scrub" + k] || "").trim()).length };
+           scrubs: [1, 2, 3].filter((k) => (rec[t]["scrub" + k] || "").trim()).length };
 }
 function calcPay(c, rateSmall, rateBig, minTotal) {
   if (!(c.s + c.b)) return { raw: 0, final: 0, floored: false };
@@ -1887,23 +1947,25 @@ function calcPay(c, rateSmall, rateBig, minTotal) {
   const final = minT > 0 ? Math.max(minT, raw) : raw;
   return { raw, final, floored: minT > 0 && raw < minT };
 }
-function recalc() {
+function recalc(isB = isWlbTab()) {
   if (!settings.autoCalc) return;
-  for (const t of activeTeams()) {
-    const c = teamCounts(t);
+  const { sheetEl, rec } = wlCtx(isB);
+  for (const t of activeTeams(rec)) {
+    const c = teamCounts(t, rec);
     const pNurse = calcPay(c, settings.rateSmall, settings.rateBig, settings.minTotal);
     const pAssist = calcPay(c, settings.assistRateSmall ?? 60, settings.assistRateBig ?? 125, settings.assistMinTotal ?? 400);
-    current[t].total = (c.s + c.b) ? pNurse.final.toLocaleString("th-TH", { maximumFractionDigits: 2 }) : "";
-    current[t].assistTotal = (c.s + c.b) ? pAssist.final.toLocaleString("th-TH", { maximumFractionDigits: 2 }) : "";
-    const el1 = $(`#sheet [data-f="${t}.total"]`); if (el1) { el1.value = current[t].total; fit(el1); }
-    const el2 = $(`#sheet [data-f="${t}.assistTotal"]`); if (el2) { el2.value = current[t].assistTotal; fit(el2); }
+    rec[t].total = (c.s + c.b) ? pNurse.final.toLocaleString("th-TH", { maximumFractionDigits: 2 }) : "";
+    rec[t].assistTotal = (c.s + c.b) ? pAssist.final.toLocaleString("th-TH", { maximumFractionDigits: 2 }) : "";
+    const el1 = sheetEl.querySelector(`[data-f="${t}.total"]`); if (el1) { el1.value = rec[t].total; fit(el1); }
+    const el2 = sheetEl.querySelector(`[data-f="${t}.assistTotal"]`); if (el2) { el2.value = rec[t].assistTotal; fit(el2); }
   }
 }
-function updateHints() {
-  const is3 = !!current?.hasTeam3;
-  for (const t of activeTeams()) {
-    const c = teamCounts(t);
-    const h1 = $("#hint-" + t), h2 = $("#hint-assist-" + t);
+function updateHints(isB = isWlbTab()) {
+  const { pfx, rec } = wlCtx(isB);
+  const is3 = !!rec?.hasTeam3;
+  for (const t of activeTeams(rec)) {
+    const c = teamCounts(t, rec);
+    const h1 = $("#" + pfx + "hint-" + t), h2 = $("#" + pfx + "hint-assist-" + t);
     if (!h1 || !h2) continue;
     if (!(c.s || c.b)) { h1.textContent = ""; h2.textContent = ""; continue; }
     if (settings.autoCalc) {
@@ -2026,8 +2088,8 @@ function isMemoUnused(m) {
   if (m.sourceWlId) return false;
   return !(m.rows || []).some((r) => (r.name || "").trim());
 }
-function syncTeam2ToMemo(silent = false) {
-  if (blankMode || !current || !current.team2) return false;
+function syncTeam2ToMemo(silent = false, src = activeWlRec()) {
+  if (blankMode || !src || !src.team2) return false;
   const collectTeam = (tm) => {
     if (!tm) return [];
     const base = [1, 2, 3].map((k) => ({ nm: (tm["scrub" + k] || "").trim(), pos: (tm["scrub" + k + "Pos"] || "").trim() }));
@@ -2036,29 +2098,29 @@ function syncTeam2ToMemo(silent = false) {
     if (p4.length >= 2) base.push({ nm: p4, pos: (tm.scrub4Pos || "").trim() });
     return base;
   };
-  const list2 = collectTeam(current.team2);
-  const list3 = current.hasTeam3 ? collectTeam(current.team3) : [];
+  const list2 = collectTeam(src.team2);
+  const list3 = src.hasTeam3 ? collectTeam(src.team3) : [];
   const list = [...list2, ...list3];
   if (!list.length) return false;
 
   // หาใบขอเสริมที่ผูกกับใบ Work load นี้ หรือสร้างใหม่ถ้าใบปัจจุบันเป็นของวันอื่น
   let targetMemo = null;
-  if (currentMemo && currentMemo.sourceWlId === current.id) {
+  if (currentMemo && currentMemo.sourceWlId === src.id) {
     targetMemo = currentMemo;
   } else {
-    targetMemo = Object.values(memoRecords).find((m) => m && m.sourceWlId === current.id) || null;
+    targetMemo = Object.values(memoRecords).find((m) => m && m.sourceWlId === src.id) || null;
     if (!targetMemo) {
       if (isMemoUnused(currentMemo)) {
         targetMemo = currentMemo;
       } else {
         targetMemo = newMemoRecord();
       }
-      targetMemo.sourceWlId = current.id;
+      targetMemo.sourceWlId = src.id;
     }
   }
 
-  const { longDate, shortDate } = wlDates(current.header);
-  const shift = (current.header.shift || "").trim();
+  const { longDate, shortDate } = wlDates(src.header);
+  const shift = (src.header.shift || "").trim();
   const time = shiftToTime(shift);
   if (longDate) targetMemo.date = longDate;
   while (targetMemo.rows.length < list.length) targetMemo.rows.push(emptyMemoRow());
@@ -2332,8 +2394,12 @@ function changed(skipRecalc = false) {
   if (blankMode) return;
   if (activeTab === "wl") {
     current.updatedAt = Date.now();
-    if (!skipRecalc) recalc();
-    updateHints();
+    if (!skipRecalc) recalc(false);
+    updateHints(false);
+  } else if (activeTab === "wlb") {
+    currentWlb.updatedAt = Date.now();
+    if (!skipRecalc) recalc(true);
+    updateHints(true);
   } else if (activeTab === "memo") {
     currentMemo.updatedAt = Date.now();
   } else if (activeTab === "memo2") {
@@ -2351,6 +2417,10 @@ function saveNow() {
       records[current.id] = current;
       localStorage.setItem(LS.rec, JSON.stringify(records));
       localStorage.setItem(LS.cur, current.id);
+    } else if (activeTab === "wlb") {
+      wlbRecords[currentWlb.id] = currentWlb;
+      localStorage.setItem(LS.wlbRec, JSON.stringify(wlbRecords));
+      localStorage.setItem(LS.wlbCur, currentWlb.id);
     } else if (activeTab === "memo") {
       memoRecords[currentMemo.id] = currentMemo;
       localStorage.setItem(LS.memoRec, JSON.stringify(memoRecords));
@@ -2376,6 +2446,10 @@ function refreshRecordList() {
     const list = Object.values(records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     sel.innerHTML = list.map((r) => `<option value="${r.id}">${escapeHtml(recordLabel(r))}</option>`).join("");
     sel.value = current.id;
+  } else if (activeTab === "wlb") {
+    const list = Object.values(wlbRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    sel.innerHTML = list.map((r) => `<option value="${r.id}">${escapeHtml(recordLabel(r))}</option>`).join("");
+    sel.value = currentWlb.id;
   } else if (activeTab === "memo") {
     const list = Object.values(memoRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     sel.innerHTML = list.map((r) => `<option value="${r.id}">${escapeHtml(memoLabel(r))}</option>`).join("");
@@ -2390,7 +2464,8 @@ function refreshRecordList() {
     sel.value = currentWl2.id;
   }
 }
-function openRecord(r) { current = normalize(r); buildSheet(); fillSheet(); saveNow(); fitZoom(); }
+function openRecord(r) { current = normalize(r); buildSheet(false); fillSheet(false); saveNow(); fitZoom(); }
+function openWlbRecord(r) { currentWlb = normalizeWlb(r); buildSheet(true); fillSheet(true); saveNow(); fitZoom(); }
 function openMemo(m) { currentMemo = normalizeMemo(m); fillMemo(); saveNow(); }
 function openMemo2(m) { currentMemo2 = normalizeMemo2(m); fillMemo2(); saveNow(); }
 function openWl2(w) { currentWl2 = normalizeWl2(w); fillWl2(); saveNow(); }
@@ -2403,17 +2478,22 @@ function switchTab(tab) {
   document.body.classList.toggle("mode-memo", activeTab === "memo");
   document.body.classList.toggle("mode-memo2", activeTab === "memo2");
   document.body.classList.toggle("mode-wl2", activeTab === "wl2");
+  document.body.classList.toggle("mode-wlb", activeTab === "wlb");
   $("#tabWl").classList.toggle("active", activeTab === "wl");
   $("#tabMemo").classList.toggle("active", activeTab === "memo");
   $("#tabMemo2").classList.toggle("active", activeTab === "memo2");
   $("#tabWl2").classList.toggle("active", activeTab === "wl2");
-  const isLandscape = activeTab === "wl" || activeTab === "wl2";
+  $("#tabWlb").classList.toggle("active", activeTab === "wlb");
+  const isLandscape = activeTab === "wl" || activeTab === "wl2" || activeTab === "wlb";
   $("#pageStyle").textContent = isLandscape
     ? "@page { size: A4 landscape; margin: 7mm; }"
     : "@page { size: A4 portrait; margin: 0; }";
+  if (activeTab === "wl") syncTeam3Btn(current);
+  else if (activeTab === "wlb") syncTeam3Btn(currentWlb);
   refreshRecordList();
   fitZoom();
   if (activeTab === "wl") $$("#sheet input, #sheet textarea").forEach(fit);
+  else if (activeTab === "wlb") $$("#sheetWlb input, #sheetWlb textarea").forEach(fit);
   else if (activeTab === "memo") $$("#memoSheet input, #memoSheet textarea").forEach(fit);
   else if (activeTab === "memo2") $$("#memo2Sheet input, #memo2Sheet textarea").forEach(fit);
   else if (activeTab === "wl2") $$("#wl2Sheet input, #wl2Sheet textarea").forEach(fit);
@@ -2422,68 +2502,74 @@ $("#tabWl").onclick = () => switchTab("wl");
 $("#tabMemo").onclick = () => switchTab("memo");
 $("#tabMemo2").onclick = () => switchTab("memo2");
 $("#tabWl2").onclick = () => switchTab("wl2");
+$("#tabWlb").onclick = () => switchTab("wlb");
 
-/* ---------- Sheet 1 Events ---------- */
-const sheet = $("#sheet");
-sheet.addEventListener("input", (e) => {
-  const el = e.target; if (!el.dataset.f) return;
-  if (el.tagName === "TEXTAREA" && /[\r\n]/.test(el.value)) {
-    el.value = el.value.replace(/\s*[\r\n]+\s*/g, " ");
-  }
-  // ถ้าพิมพ์หรือวาง HN/AN ที่มีเครื่องหมาย / ในช่องบรรทัดบน ให้แยก HN บน / AN ล่างให้อัตโนมัติ
-  if (/\.hn$/.test(el.dataset.f) && /[\/\r\n]/.test(el.value)) {
-    const ha = splitHnAn(el.value, "");
-    el.value = ha.hn;
-    setPath(current, el.dataset.f, ha.hn);
-    const anPath = el.dataset.f.replace(/\.hn$/, ".an");
-    if (ha.an) {
-      setPath(current, anPath, ha.an);
-      const anEl = $(`#sheet [data-f="${anPath}"]`);
-      if (anEl) { anEl.value = ha.an; anEl.focus(); }
-    } else {
-      const anEl = $(`#sheet [data-f="${anPath}"]`);
-      if (anEl) anEl.focus();
+/* ---------- Sheet 1 & Sheet 5 (ใบบันทึก Work load 2) Events ---------- */
+function bindWlSheetEvents(sheetEl, isB) {
+  const getRec = () => (isB ? currentWlb : current);
+  sheetEl.addEventListener("input", (e) => {
+    const el = e.target; if (!el.dataset.f) return;
+    const rec = getRec();
+    if (el.tagName === "TEXTAREA" && /[\r\n]/.test(el.value)) {
+      el.value = el.value.replace(/\s*[\r\n]+\s*/g, " ");
     }
-    changed(true);
-    return;
-  }
-  setPath(current, el.dataset.f, el.value); fit(el); changed(/\.(total|assistTotal)$/.test(el.dataset.f));
-  if (/\.scrub4$/.test(el.dataset.f)) syncScrub4Visibility();
-  if (/\.scrub[1-4](Pos)?$/.test(el.dataset.f)) syncAssistVisibility();
-  if (/^(team[23]\.scrub[1-4](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
-    syncTeam2ToMemo(false);
-  }
-});
-sheet.addEventListener("click", (e) => {
-  const el = e.target.closest(".tick"); if (!el) return;
-  const f = el.dataset.f, v = !getPath(current, f);
-  setPath(current, f, v);
-  if (v) {
-    const other = f.endsWith(".small") ? f.replace(/small$/, "big") : f.replace(/big$/, "small");
-    setPath(current, other, false);
-  }
-  fillSheet(); changed();
-});
-sheet.addEventListener("focusin", (e) => { if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") lastField = e.target; });
-sheet.addEventListener("keydown", (e) => {
-  const el = e.target, f = el.dataset && el.dataset.f;
-  if (!f || !/\.rows\.\d+\./.test(f)) return;
-  if (!["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
-  const m = f.match(/^(team\d)\.rows\.(\d+)\.(\w+)$/);
-  const rowIdx = Number(m[2]), field = m[3];
-  if (field === "hn" && (e.key === "Enter" || e.key === "ArrowDown")) {
-    const anEl = $(`#sheet [data-f="${m[1]}.rows.${rowIdx}.an"]`);
-    if (anEl) { e.preventDefault(); anEl.focus(); return; }
-  }
-  if (field === "an" && e.key === "ArrowUp") {
-    const hnEl = $(`#sheet [data-f="${m[1]}.rows.${rowIdx}.hn"]`);
-    if (hnEl) { e.preventDefault(); hnEl.focus(); return; }
-  }
-  const nextRow = rowIdx + (e.key === "ArrowUp" ? -1 : 1);
-  const nextField = (field === "an" && e.key !== "ArrowUp") ? "hn" : (field === "hn" && e.key === "ArrowUp" ? "an" : field);
-  const next = $(`#sheet [data-f="${m[1]}.rows.${nextRow}.${nextField}"]`);
-  if (next) { e.preventDefault(); next.focus(); }
-});
+    // ถ้าพิมพ์หรือวาง HN/AN ที่มีเครื่องหมาย / ในช่องบรรทัดบน ให้แยก HN บน / AN ล่างให้อัตโนมัติ
+    if (/\.hn$/.test(el.dataset.f) && /[\/\r\n]/.test(el.value)) {
+      const ha = splitHnAn(el.value, "");
+      el.value = ha.hn;
+      setPath(rec, el.dataset.f, ha.hn);
+      const anPath = el.dataset.f.replace(/\.hn$/, ".an");
+      const anEl = sheetEl.querySelector(`[data-f="${anPath}"]`);
+      if (ha.an) {
+        setPath(rec, anPath, ha.an);
+        if (anEl) { anEl.value = ha.an; anEl.focus(); }
+      } else {
+        if (anEl) anEl.focus();
+      }
+      changed(true);
+      return;
+    }
+    setPath(rec, el.dataset.f, el.value); fit(el); changed(/\.(total|assistTotal)$/.test(el.dataset.f));
+    if (/\.scrub4$/.test(el.dataset.f)) syncScrub4Visibility(isB);
+    if (/\.scrub[1-4](Pos)?$/.test(el.dataset.f)) syncAssistVisibility(isB);
+    if (/^(team[23]\.scrub[1-4](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
+      syncTeam2ToMemo(false, rec);
+    }
+  });
+  sheetEl.addEventListener("click", (e) => {
+    const el = e.target.closest(".tick"); if (!el) return;
+    const rec = getRec();
+    const f = el.dataset.f, v = !getPath(rec, f);
+    setPath(rec, f, v);
+    if (v) {
+      const other = f.endsWith(".small") ? f.replace(/small$/, "big") : f.replace(/big$/, "small");
+      setPath(rec, other, false);
+    }
+    fillSheet(isB); changed();
+  });
+  sheetEl.addEventListener("focusin", (e) => { if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") lastField = e.target; });
+  sheetEl.addEventListener("keydown", (e) => {
+    const el = e.target, f = el.dataset && el.dataset.f;
+    if (!f || !/\.rows\.\d+\./.test(f)) return;
+    if (!["Enter", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+    const m = f.match(/^(team\d)\.rows\.(\d+)\.(\w+)$/);
+    const rowIdx = Number(m[2]), field = m[3];
+    if (field === "hn" && (e.key === "Enter" || e.key === "ArrowDown")) {
+      const anEl = sheetEl.querySelector(`[data-f="${m[1]}.rows.${rowIdx}.an"]`);
+      if (anEl) { e.preventDefault(); anEl.focus(); return; }
+    }
+    if (field === "an" && e.key === "ArrowUp") {
+      const hnEl = sheetEl.querySelector(`[data-f="${m[1]}.rows.${rowIdx}.hn"]`);
+      if (hnEl) { e.preventDefault(); hnEl.focus(); return; }
+    }
+    const nextRow = rowIdx + (e.key === "ArrowUp" ? -1 : 1);
+    const nextField = (field === "an" && e.key !== "ArrowUp") ? "hn" : (field === "hn" && e.key === "ArrowUp" ? "an" : field);
+    const next = sheetEl.querySelector(`[data-f="${m[1]}.rows.${nextRow}.${nextField}"]`);
+    if (next) { e.preventDefault(); next.focus(); }
+  });
+}
+bindWlSheetEvents($("#sheet"), false);
+bindWlSheetEvents($("#sheetWlb"), true);
 
 /* ---------- Sheet 2 (Memo) Events ---------- */
 const memoSheet = $("#memoSheet");
@@ -2691,12 +2777,14 @@ wl2Sheet.addEventListener("keydown", (e) => {
 $("#recordSelect").addEventListener("change", (e) => {
   const id = e.target.value;
   if (activeTab === "wl" && records[id]) openRecord(records[id]);
+  else if (activeTab === "wlb" && wlbRecords[id]) openWlbRecord(wlbRecords[id]);
   else if (activeTab === "memo" && memoRecords[id]) openMemo(memoRecords[id]);
   else if (activeTab === "memo2" && memo2Records[id]) openMemo2(memo2Records[id]);
   else if (activeTab === "wl2" && wl2Records[id]) openWl2(wl2Records[id]);
 });
 $("#btnNew").onclick = () => {
   if (activeTab === "wl") openRecord(newRecord());
+  else if (activeTab === "wlb") openWlbRecord(newWlbRecord());
   else if (activeTab === "memo") openMemo(newMemoRecord());
   else if (activeTab === "memo2") openMemo2(newMemo2Record());
   else if (activeTab === "wl2") openWl2(newWl2Record());
@@ -2705,6 +2793,9 @@ $("#btnCopy").onclick = () => {
   if (activeTab === "wl") {
     const c = JSON.parse(JSON.stringify(current)); c.id = uid(); c.updatedAt = Date.now();
     openRecord(c);
+  } else if (activeTab === "wlb") {
+    const c = JSON.parse(JSON.stringify(currentWlb)); c.id = uid(); c.updatedAt = Date.now();
+    openWlbRecord(c);
   } else if (activeTab === "memo") {
     const c = JSON.parse(JSON.stringify(currentMemo)); c.id = uid(); c.updatedAt = Date.now();
     openMemo(c);
@@ -2718,15 +2809,17 @@ $("#btnCopy").onclick = () => {
   setStatus("📄 ทำสำเนาแล้ว — กำลังแก้ไขใบสำเนา");
 };
 $("#btnTeam3").onclick = () => {
-  if (activeTab !== "wl") return;
+  if (activeTab !== "wl" && activeTab !== "wlb") return;
+  const isB = activeTab === "wlb";
+  const rec = isB ? currentWlb : current;
   closeAllPopups();
-  current.hasTeam3 = !current.hasTeam3;
-  buildSheet();
-  fillSheet();
+  rec.hasTeam3 = !rec.hasTeam3;
+  buildSheet(isB);
+  fillSheet(isB);
   changed();
   fitZoom();
-  if (current.hasTeam3) {
-    syncTeam2ToMemo(true);
+  if (rec.hasTeam3) {
+    syncTeam2ToMemo(true, rec);
     setStatus("✔ เพิ่มตารางทีม 3 แล้ว (พิมพ์พอดี 1 หน้า A4 แนวนอน)");
   } else {
     setStatus("✔ กลับเป็นแบบ 2 ทีมแล้ว (ข้อมูลทีม 3 ยังเก็บไว้ กดเปิดกลับมาได้)");
@@ -2738,6 +2831,11 @@ $("#btnDelete").onclick = () => {
     delete records[current.id];
     const rest = Object.values(records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     openRecord(rest[0] || newRecord());
+  } else if (activeTab === "wlb") {
+    if (!confirm(`ลบบันทึก Work load 2 "${recordLabel(currentWlb)}" ใช่หรือไม่?`)) return;
+    delete wlbRecords[currentWlb.id];
+    const rest = Object.values(wlbRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    openWlbRecord(rest[0] || newWlbRecord());
   } else if (activeTab === "memo") {
     if (!confirm(`ลบบันทึกข้อความ "${memoLabel(currentMemo)}" ใช่หรือไม่?`)) return;
     delete memoRecords[currentMemo.id];
@@ -2765,6 +2863,9 @@ $("#btnExport").onclick = () => {
   if (activeTab === "wl") {
     const h = current.header;
     download(`workload_${safeName(h.year)}-${safeName(h.month)}-${safeName(h.day)}_เวร${safeName(h.shift)}.json`, current);
+  } else if (activeTab === "wlb") {
+    const h = currentWlb.header;
+    download(`workload2_${safeName(h.year)}-${safeName(h.month)}-${safeName(h.day)}_เวร${safeName(h.shift)}.json`, currentWlb);
   } else if (activeTab === "memo") {
     download(`memo_ขอเสริม_${safeName(currentMemo.date)}.json`, currentMemo);
   } else if (activeTab === "memo2") {
@@ -2778,18 +2879,22 @@ $("#importInput").onchange = async (e) => {
   const file = e.target.files[0]; e.target.value = ""; if (!file) return;
   try {
     const obj = JSON.parse(await file.text());
-    if (Array.isArray(obj.records) || Array.isArray(obj.memoRecords) || Array.isArray(obj.memo2Records) || Array.isArray(obj.wl2Records) || Array.isArray(obj.staffList)) {
-      let cWl = 0, cMemo = 0, cMemo2 = 0, cWl2 = 0, cStaff = 0;
+    if (Array.isArray(obj.records) || Array.isArray(obj.wlbRecords) || Array.isArray(obj.memoRecords) || Array.isArray(obj.memo2Records) || Array.isArray(obj.wl2Records) || Array.isArray(obj.staffList)) {
+      let cWl = 0, cWlb = 0, cMemo = 0, cMemo2 = 0, cWl2 = 0, cStaff = 0;
       (obj.records || []).forEach((r) => { const n = normalize(r); records[n.id] = n; cWl++; });
+      (obj.wlbRecords || []).forEach((r) => { const n = normalizeWlb(r); wlbRecords[n.id] = n; cWlb++; });
       (obj.memoRecords || []).forEach((m) => { const n = normalizeMemo(m); memoRecords[n.id] = n; cMemo++; });
       (obj.memo2Records || []).forEach((m) => { const n = normalizeMemo2(m); memo2Records[n.id] = n; cMemo2++; });
       (obj.wl2Records || []).forEach((w) => { const n = normalizeWl2(w); wl2Records[n.id] = n; cWl2++; });
       (obj.staffList || []).forEach((s) => { if (s?.name) { rememberStaff(s.name, s.position || ""); cStaff++; } });
       if (obj.records?.length) openRecord(normalize(obj.records[0]));
+      if (obj.wlbRecords?.length) openWlbRecord(normalizeWlb(obj.wlbRecords[0]));
       if (obj.memoRecords?.length) openMemo(normalizeMemo(obj.memoRecords[0]));
       if (obj.memo2Records?.length) openMemo2(normalizeMemo2(obj.memo2Records[0]));
       if (obj.wl2Records?.length) openWl2(normalizeWl2(obj.wl2Records[0]));
-      setStatus(`📂 นำเข้า Work load ${cWl + cWl2} ใบ, ขอเสริม ${cMemo + cMemo2} ใบ, รายชื่อ ${cStaff} คน`);
+      setStatus(`📂 นำเข้า Work load ${cWl + cWlb + cWl2} ใบ, ขอเสริม ${cMemo + cMemo2} ใบ, รายชื่อ ${cStaff} คน`);
+    } else if (obj.type === "wlb") {
+      switchTab("wlb"); openWlbRecord(normalizeWlb(obj)); setStatus("📂 เปิดใบบันทึก Work load 2 เรียบร้อย");
     } else if (obj.type === "memo2") {
       switchTab("memo2"); openMemo2(normalizeMemo2(obj)); setStatus("📂 เปิดใบขอเสริม (หอผู้ป่วย/งาน) เรียบร้อย");
     } else if (obj.type === "wl2") {
@@ -2804,6 +2909,7 @@ $("#importInput").onchange = async (e) => {
 $("#btnPrint").onclick = () => {
   closeAllPopups();
   if (activeTab === "wl") $$("#sheet input, #sheet textarea").forEach(fit);
+  else if (activeTab === "wlb") $$("#sheetWlb input, #sheetWlb textarea").forEach(fit);
   else if (activeTab === "memo") $$("#memoSheet input, #memoSheet textarea").forEach(fit);
   else if (activeTab === "memo2") $$("#memo2Sheet input, #memo2Sheet textarea").forEach(fit);
   else if (activeTab === "wl2") $$("#wl2Sheet input, #wl2Sheet textarea").forEach(fit);
@@ -2812,11 +2918,15 @@ $("#btnPrint").onclick = () => {
 $("#btnPrintBlank").onclick = () => {
   closeAllPopups();
   blankMode = true;
-  const savedWl = current, savedMemo = currentMemo, savedMemo2 = currentMemo2, savedWl2 = currentWl2;
+  const savedWl = current, savedWlb = currentWlb, savedMemo = currentMemo, savedMemo2 = currentMemo2, savedWl2 = currentWl2;
   if (activeTab === "wl") {
     current = normalize({ hasTeam3: !!savedWl.hasTeam3, header: {}, team1: {}, team2: {}, team3: {} });
-    buildSheet();
-    fillSheet();
+    buildSheet(false);
+    fillSheet(false);
+  } else if (activeTab === "wlb") {
+    currentWlb = normalizeWlb({ hasTeam3: !!savedWlb.hasTeam3, header: {}, team1: {}, team2: {}, team3: {} });
+    buildSheet(true);
+    fillSheet(true);
   } else if (activeTab === "memo") {
     currentMemo = normalizeMemo({ ...newMemoRecord(), date: "", rows: [emptyMemoRow(), emptyMemoRow(), emptyMemoRow()] });
     fillMemo();
@@ -2829,8 +2939,9 @@ $("#btnPrintBlank").onclick = () => {
   }
   const restore = () => {
     window.removeEventListener("afterprint", restore);
-    current = savedWl; currentMemo = savedMemo; currentMemo2 = savedMemo2; currentWl2 = savedWl2; blankMode = false;
-    if (activeTab === "wl") { buildSheet(); fillSheet(); }
+    current = savedWl; currentWlb = savedWlb; currentMemo = savedMemo; currentMemo2 = savedMemo2; currentWl2 = savedWl2; blankMode = false;
+    if (activeTab === "wl") { buildSheet(false); fillSheet(false); }
+    else if (activeTab === "wlb") { buildSheet(true); fillSheet(true); }
     else if (activeTab === "memo") fillMemo();
     else if (activeTab === "memo2") fillMemo2();
     else if (activeTab === "wl2") fillWl2();
@@ -2879,7 +2990,10 @@ $("#btnSettingsSave").onclick = () => {
     memoTo: $("#sMemoTo").value.trim() || DEFAULT_SETTINGS.memoTo,
     showGaruda: $("#sShowGaruda").checked };
   localStorage.setItem(LS.set, JSON.stringify(settings));
-  dlg.close(); buildSheet(); normalize(current); fillSheet(); fillMemo(); fillMemo2(); changed(); fitZoom();
+  dlg.close();
+  buildSheet(false); normalize(current); fillSheet(false);
+  buildSheet(true); normalizeWlb(currentWlb); fillSheet(true);
+  fillMemo(); fillMemo2(); changed(); fitZoom();
 };
 $("#garudaFile").onchange = (e) => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -2891,8 +3005,8 @@ $("#btnResetGaruda").onclick = () => { localStorage.removeItem(LS.garuda); rende
 $("#btnBackup").onclick = () => {
   const d = new Date();
   download(`or_forms_backup_${d.getFullYear() + 543}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.json`,
-    { app: "or-workload-form", version: 3, exportedAt: d.toISOString(), settings, staffList,
-      records: Object.values(records), memoRecords: Object.values(memoRecords),
+    { app: "or-workload-form", version: 4, exportedAt: d.toISOString(), settings, staffList,
+      records: Object.values(records), wlbRecords: Object.values(wlbRecords), memoRecords: Object.values(memoRecords),
       memo2Records: Object.values(memo2Records), wl2Records: Object.values(wl2Records) });
 };
 
@@ -2998,7 +3112,7 @@ dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("o
 dz.addEventListener("dragleave", () => dz.classList.remove("over"));
 dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("over"); handleFile(e.dataTransfer.files[0]); });
 document.addEventListener("paste", (e) => {
-  if (activeTab !== "wl") return;
+  if (activeTab !== "wl" && activeTab !== "wlb") return;
   const item = Array.from(e.clipboardData?.items || []).find((i) => i.type.startsWith("image/"));
   if (item) { e.preventDefault(); panel.classList.add("open"); fitZoom(); handleFile(item.getAsFile()); }
 });
@@ -3107,10 +3221,12 @@ $("#btnRunOcr").onclick = () => runOcrFlow($("#autoScan").checked);
 
 function applyExtract(obj, target, mode) {
   if (Array.isArray(obj)) obj = { rows: obj };
+  const isB = isWlbTab();
+  const rec = isB ? currentWlb : current;
   const replace = mode === "replace";
   const str = (v) => (v == null ? "" : String(v).trim());
   const bool = (v) => v === true || v === 1 || ["true", "✓", "/", "x", "1"].includes(String(v).toLowerCase().trim());
-  const put = (path, val) => { val = str(val); if (!val) return; if (replace || !str(getPath(current, path))) setPath(current, path, val); };
+  const put = (path, val) => { val = str(val); if (!val) return; if (replace || !str(getPath(rec, path))) setPath(rec, path, val); };
   if (obj.header) ["work", "day", "month", "year", "shift"].forEach((k) => put("header." + k, obj.header[k]));
   let teams = { team1: obj.team1 || null, team2: obj.team2 || null, team3: obj.team3 || null };
   if (Array.isArray(obj.rows)) {
@@ -3125,9 +3241,9 @@ function applyExtract(obj, target, mode) {
     }
     teams = { team1: null, team2: null, team3: null }; teams[target] = merged;
   }
-  if (teams.team3 && !current.hasTeam3) {
-    current.hasTeam3 = true;
-    buildSheet();
+  if (teams.team3 && !rec.hasTeam3) {
+    rec.hasTeam3 = true;
+    buildSheet(isB);
   }
   let added = 0, overflow = 0;
   for (const t of TEAMS) {
@@ -3138,7 +3254,7 @@ function applyExtract(obj, target, mode) {
     });
     if (!settings.autoCalc) put(`${t}.total`, src.total);
     const rows = (src.rows || []).filter((r) => r && Object.values(r).some((v) => v === true || (typeof v === "string" && v.trim())));
-    const dest = current[t].rows;
+    const dest = rec[t].rows;
     if (replace && rows.length) for (let i = 0; i < dest.length; i++) dest[i] = emptyRow();
     let i = 0;
     for (const r of rows) {
@@ -3150,8 +3266,8 @@ function applyExtract(obj, target, mode) {
       added++; i++;
     }
   }
-  fillSheet(); changed(); fitZoom();
-  syncTeam2ToMemo(true);
+  fillSheet(isB); changed(); fitZoom();
+  syncTeam2ToMemo(true, rec);
   return { added, overflow };
 }
 $("#btnApply").onclick = () => {
@@ -3175,7 +3291,7 @@ $("#btnInsertSel").onclick = () => {
 /* ---------- Zoom to fit screen ---------- */
 function fitZoom() {
   const wrap = $("#sheetWrap");
-  const paperMap = { wl: "#paperWl", memo: "#paperMemo", memo2: "#paperMemo2", wl2: "#paperWl2" };
+  const paperMap = { wl: "#paperWl", wlb: "#paperWlb", memo: "#paperMemo", memo2: "#paperMemo2", wl2: "#paperWl2" };
   const paper = $(paperMap[activeTab] || "#paperWl");
   if (!paper) return;
   paper.style.zoom = 1;
@@ -3238,7 +3354,7 @@ function unlockApp() {
   $("#loginErr").textContent = "";
   $("#loginPw").value = "";
   fitZoom();
-  $$("#sheet input, #sheet textarea, #memoSheet input, #memoSheet textarea, #memo2Sheet input, #memo2Sheet textarea, #wl2Sheet input, #wl2Sheet textarea").forEach(fit);
+  $$("#sheet input, #sheet textarea, #sheetWlb input, #sheetWlb textarea, #memoSheet input, #memoSheet textarea, #memo2Sheet input, #memo2Sheet textarea, #wl2Sheet input, #wl2Sheet textarea").forEach(fit);
 }
 function lockApp() {
   localStorage.removeItem(AUTH_LS);
@@ -3274,8 +3390,15 @@ const startWlId = localStorage.getItem(LS.cur);
 const sortedWl = Object.values(records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 current = normalize(records[startWlId] || sortedWl[0] || newRecord());
 records[current.id] = current;
-buildSheet();
-fillSheet();
+buildSheet(false);
+fillSheet(false);
+
+const startWlbId = localStorage.getItem(LS.wlbCur);
+const sortedWlb = Object.values(wlbRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+currentWlb = normalizeWlb(wlbRecords[startWlbId] || sortedWlb[0] || newWlbRecord());
+wlbRecords[currentWlb.id] = currentWlb;
+buildSheet(true);
+fillSheet(true);
 
 const startMemoId = localStorage.getItem(LS.memoCur);
 const sortedMemo = Object.values(memoRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
@@ -3304,7 +3427,7 @@ sessionStorage.removeItem(AUTH_LS);
 setTimeout(() => $("#loginPw")?.focus(), 50);
 if (document.fonts) document.fonts.ready.then(() => {
   if (!document.body.classList.contains("locked")) {
-    $$("#sheet input, #sheet textarea, #memoSheet input, #memoSheet textarea, #memo2Sheet input, #memo2Sheet textarea, #wl2Sheet input, #wl2Sheet textarea").forEach(fit);
+    $$("#sheet input, #sheet textarea, #sheetWlb input, #sheetWlb textarea, #memoSheet input, #memoSheet textarea, #memo2Sheet input, #memo2Sheet textarea, #wl2Sheet input, #wl2Sheet textarea").forEach(fit);
   }
 });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
