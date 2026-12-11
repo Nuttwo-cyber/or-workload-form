@@ -252,6 +252,60 @@
   .wl2-pt-ids.has-both .wl2-pt-slash, .wl2-pt-ids.has-an .wl2-pt-slash { color:#000; }
   .wl2-grid .mid-sep { border-left:1px solid #000; }
 
+  /* ---------- Form 5: ใบบันทึก Work load 2 (ตามแบบต้นฉบับภาพแนบ + คง scrub + ลายเซ็น/สรุป 4 รายด้านล่าง) ---------- */
+  .paper-wlb { font-family:var(--font-gov); }
+  .sheet-wlb { width:283mm; height:196mm; padding:1mm 2mm 0; display:flex; flex-direction:column; font-family:var(--font-gov); font-size:9.6pt; line-height:1.15; color:#000;
+               --wlb-dot-bg:repeating-linear-gradient(to right,#000 0,#000 1.2px,transparent 1.2px,transparent 4px); }
+  .sheet-wlb .wlb-head { display:flex; flex-direction:column; align-items:center; margin-bottom:1.8mm; }
+  .sheet-wlb .wlb-title-in { width:165mm; text-align:center; font-size:10.8pt; font-weight:700; height:6mm; line-height:6mm; padding:0 !important; }
+  .sheet-wlb .wlb-date-row { display:flex; align-items:baseline; justify-content:center; gap:0.8mm; font-size:10pt; font-weight:700; height:5.8mm; line-height:5.8mm; white-space:nowrap; }
+  .sheet-wlb .wlb-dot { border-bottom:0 !important; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.65mm);
+                        height:5mm; line-height:5mm; font-size:9.6pt; font-weight:400; text-align:center; padding:0 1mm !important; }
+  .sheet-wlb .wlb-dot.left { text-align:left; }
+  .sheet-wlb .wlb-tbl-wrap { width:100%; }
+  .sheet-wlb table.grid { width:100%; border-collapse:collapse; table-layout:fixed; border:1px solid #000; }
+  .sheet-wlb .grid th, .sheet-wlb .grid td { border:1px solid #000; }
+  .sheet-wlb .grid thead tr.col-head th { height:6.2mm; font-size:9.4pt; font-weight:400; text-align:center; vertical-align:middle; }
+  .sheet-wlb .team { padding:0.8mm 2.8mm 0.8mm; }
+  .sheet-wlb .team h3 { margin:0 0 0.4mm; font-size:10pt; font-weight:700; text-align:center; }
+  .sheet-wlb .scrub { display:flex; align-items:baseline; gap:4px; margin-left:2.5mm; height:5.1mm; }
+  .sheet-wlb .scrub span, .sheet-wlb .scrub input.scrub-lbl { width:14.5mm; flex:none; font-weight:400; font-size:9.2pt; text-align:left; padding:0; }
+  .sheet-wlb .scrub input.scrub-name { width:54mm; flex:none; text-align:left; font-weight:400; font-size:9.2pt; height:4.7mm; line-height:4.7mm;
+    border-bottom:0 !important; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.55mm); }
+  .sheet-wlb .scrub input.scrub-pos { flex:1; min-width:30mm; text-align:left; font-weight:400; font-size:9.2pt; height:4.7mm; line-height:4.7mm;
+    border-bottom:0 !important; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.55mm); }
+  .sheet-wlb .grid tbody td { height:var(--wlb-rowh, 7.55mm); padding:0; vertical-align:top; }
+  .sheet-wlb .grid .cell { position:relative; width:100%; height:var(--wlb-rowh, 7.55mm); overflow:hidden; }
+  .sheet-wlb .grid td textarea { font-size:9pt; line-height:1.1; }
+  .sheet-wlb .grid .cell.hn-stack > input.hn-line { font-size:7.6pt; }
+  .sheet-wlb .tick { font-size:11pt; }
+  .sheet-wlb.three-teams .team { padding:0.6mm 1.2mm 0.6mm; }
+  .sheet-wlb.three-teams .team h3 { font-size:9pt; }
+  .sheet-wlb.three-teams .scrub { margin-left:0.5mm; gap:3px; height:4.9mm; }
+  .sheet-wlb.three-teams .scrub span, .sheet-wlb.three-teams .scrub input.scrub-lbl { width:12mm; font-size:8.2pt; }
+  .sheet-wlb.three-teams .scrub input.scrub-name { width:40mm; font-size:8.2pt; }
+  .sheet-wlb.three-teams .scrub input.scrub-pos { min-width:20mm; font-size:8.2pt; }
+  .sheet-wlb.three-teams .grid thead tr.col-head th { font-size:8.4pt; }
+  .sheet-wlb.three-teams .grid td textarea { font-size:7.8pt; }
+  .sheet-wlb.three-teams .grid .cell.hn-stack > input.hn-line { font-size:6.8pt; }
+  .sheet-wlb .wlb-footer { display:grid; grid-template-columns:28% 28% 44%; align-items:start; margin-top:var(--wlb-foot-mt, 2.5mm); padding:0 1mm; }
+  .sheet-wlb .wlb-sig-left, .sheet-wlb .wlb-sig-mid { display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:5.5mm; font-size:9.8pt; font-weight:700; line-height:1.45; }
+  .sheet-wlb .wlb-sig-dots { display:inline-block; height:4.8mm; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 bottom; margin-bottom:1.2mm; }
+  .sheet-wlb .wlb-sig-mid .wlb-sig-dots, .sheet-wlb .wlb-ver-lbl { margin-left:10mm; }
+  .sheet-wlb .wlb-ver-row { display:flex; align-items:baseline; justify-content:center; gap:1mm; width:100%; }
+  .sheet-wlb .wlb-ver-pos { width:42mm; flex:none; font-size:9.4pt; font-weight:400; text-align:center; }
+  .sheet-wlb .wlb-sum-col { display:flex; flex-direction:column; gap:var(--wlb-sum-gap, 0.8mm); padding-left:2mm; }
+  .sheet-wlb .wlb-sum-row { display:flex; align-items:baseline; gap:0.8mm; height:var(--wlb-sum-h, 5.8mm); line-height:var(--wlb-sum-h, 5.8mm); font-size:var(--wlb-sum-fs, 9.6pt); font-weight:700; white-space:nowrap; }
+  .sheet-wlb .wlb-sum-person { flex:1; min-width:0; display:inline-flex; align-items:baseline; gap:1.5mm; height:calc(var(--wlb-sum-h, 5.8mm) - 0.8mm);
+                               background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.55mm); }
+  .sheet-wlb .wlb-sum-name { flex:1; min-width:0; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-nfs, 9pt) !important; font-weight:400; padding:0 0.5mm 0 1mm !important; }
+  .sheet-wlb .wlb-sum-pos { width:26mm; flex:none; height:100%; line-height:inherit; text-align:left !important; font-size:var(--wlb-sum-pfs, 8.6pt) !important; font-weight:400; padding:0 0.8mm 0 0 !important; }
+  .sheet-wlb .wlb-sum-pos::placeholder { color:#94a3b8; font-size:7.6pt; }
+  .sheet-wlb .wlb-sum-amt { width:20mm; flex:none; height:calc(var(--wlb-sum-h, 5.8mm) - 0.8mm) !important; line-height:inherit !important; text-align:center !important; font-size:var(--wlb-sum-afs, 9.4pt) !important; }
+  .sheet-wlb.sum-md { --wlb-rowh:7.05mm; --wlb-foot-mt:2mm; --wlb-sum-h:5.3mm; --wlb-sum-gap:0.45mm; --wlb-sum-fs:9.1pt; --wlb-sum-nfs:8.7pt; --wlb-sum-pfs:8.3pt; --wlb-sum-afs:8.9pt; }
+  .sheet-wlb.sum-lg { --wlb-rowh:6.55mm; --wlb-foot-mt:1.6mm; --wlb-sum-h:4.9mm; --wlb-sum-gap:0.35mm; --wlb-sum-fs:8.7pt; --wlb-sum-nfs:8.3pt; --wlb-sum-pfs:7.9pt; --wlb-sum-afs:8.5pt; }
+  .sheet-wlb.sum-xl { --wlb-rowh:5.95mm; --wlb-foot-mt:1.2mm; --wlb-sum-h:4.4mm; --wlb-sum-gap:0.25mm; --wlb-sum-fs:8.1pt; --wlb-sum-nfs:7.8pt; --wlb-sum-pfs:7.5pt; --wlb-sum-afs:8pt; }
+
   /* ---------- Autocomplete Dropdown ---------- */
   #acMenu { position:fixed; z-index:999; display:none; background:#fff; border:1px solid #94a3b8; border-radius:8px;
             box-shadow:0 8px 24px rgba(15,23,42,.2); max-height:280px; overflow-y:auto; min-width:220px; max-width:340px; font-size:13.5px; }
@@ -384,7 +438,7 @@
     .memo2 input.m2-sig-date::placeholder { color:#000 !important; }
     .m2-table td button.m2-full-chk { background-color:transparent !important; }
     .m2-table td button.m2-full-chk:not(.checked) svg { opacity:0 !important; }
-    .wl2-staff-pair .wl2-staff-in::placeholder, .wl2-pt-hn::placeholder, .wl2-pt-an::placeholder { color:transparent !important; }
+    .wl2-staff-pair .wl2-staff-in::placeholder, .wl2-pt-hn::placeholder, .wl2-pt-an::placeholder, .sheet-wlb .wlb-sum-pos::placeholder { color:transparent !important; }
     .wl2-staff-pair:not(.has-both) .wl2-pair-sep { display:none !important; }
     .wl2-staff-pair.one-only input:last-of-type { display:none !important; }
     .wl2-pt-ids:not(.has-id) { opacity:0 !important; }
@@ -435,7 +489,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v3.9</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.2</span>
 </div>
 
 <div class="workspace">
@@ -727,27 +781,31 @@
       </div>
     </div>
 
-    <!-- ==================== FORM 5: ใบบันทึก Work load 2 (สำเนาจากใบที่ 1 พร้อมปรับแก้แยกอิสระ — A4 Landscape) ==================== -->
+    <!-- ==================== FORM 5: ใบบันทึก Work load 2 (ตามแบบต้นฉบับภาพแนบ + คง scrub + ลายเซ็น/สรุป 4 รายด้านล่าง — A4 Landscape) ==================== -->
     <div class="paper paper-wlb" id="paperWlb">
       <div class="sheet sheet-wlb" id="sheetWlb">
-        <div class="title">
-          <span id="lblTitleWlb"></span>
-          <input class="dot" style="width:38mm" data-f="header.work">
-          <span>ประจำวันที่</span><input class="dot" style="width:11mm" data-f="header.day" data-cal="wlb" title="คลิกเพื่อเลือกวันที่จากปฏิทิน"><button type="button" class="cal-icon-btn no-print" id="btnWlbCal" title="เปิดปฏิทินเลือกวันที่">📅</button>
-          <span>เดือน</span><input class="dot" style="width:27mm" data-f="header.month">
-          <span>พ.ศ.</span><input class="dot" style="width:15mm" data-f="header.year">
-          <span>เวร</span><input class="dot" style="width:16mm" data-f="header.shift" data-shift-pick="1" autocomplete="off" title="คลิกเพื่อเลือก เช้า / บ่าย / ดึก">
-        </div>
-        <div class="frame">
-          <div id="halvesWlb"></div>
-          <div class="bottom">
-            <div id="totalsWrapWlb"></div>
-            <div class="sign">
-              <div>...............................................</div>
-              <div id="lblSignerWlb"></div>
-              <div id="lblSignerTitleWlb"></div>
-            </div>
+        <div class="wlb-head">
+          <input class="wlb-title-in" data-f="title" title="คลิกเพื่อแก้ไขชื่อหัวแบบฟอร์มได้">
+          <div class="wlb-date-row">
+            <span>วันที่</span><input class="wlb-dot" style="width:15mm" data-f="header.day" data-cal="wlb" title="คลิกเพื่อเลือกวันที่จากปฏิทิน"><button type="button" class="cal-icon-btn no-print" id="btnWlbCal" title="เปิดปฏิทินเลือกวันที่">📅</button>
+            <span>เดือน</span><input class="wlb-dot" style="width:28mm" data-f="header.month">
+            <span>ปี</span><input class="wlb-dot" style="width:15mm" data-f="header.year">
+            <span>เวร</span><input class="wlb-dot" style="width:18mm" data-f="header.shift" data-shift-pick="1" autocomplete="off" title="คลิกเพื่อเลือก เช้า / บ่าย / ดึก">
           </div>
+        </div>
+        <div class="wlb-tbl-wrap" id="halvesWlb"></div>
+        <div class="wlb-footer">
+          <div class="wlb-sig-left">
+            <span class="wlb-sig-dots" style="width:42mm"></span>
+            <div id="lblSignerWlb"></div>
+            <div id="lblSignerTitleWlb"></div>
+          </div>
+          <div class="wlb-sig-mid">
+            <span class="wlb-sig-dots" style="width:44mm"></span>
+            <div class="wlb-ver-row"><span>ตำแหน่ง</span><input class="wlb-dot wlb-ver-pos" data-f="verifierPos"></div>
+            <div class="wlb-ver-lbl">ผู้ตรวจสอบ</div>
+          </div>
+          <div class="wlb-sum-col" id="totalsWrapWlb"></div>
         </div>
       </div>
     </div>
@@ -1477,11 +1535,12 @@ function pickStaff(item) {
   acTarget.value = item.name;
   acTarget.dispatchEvent(new Event("input", { bubbles: true }));
   const posEl = getLinkedPosInput(acTarget);
+  const inWlb = !!(posEl && posEl.closest("#sheetWlb"));
   if (posEl && item.position) {
-    posEl.value = item.position;
+    posEl.value = inWlb ? formatWlbPos(item.position, item.name) : item.position;
     posEl.dispatchEvent(new Event("input", { bubbles: true }));
   }
-  rememberStaff(item.name, item.position || (posEl ? posEl.value : ""));
+  rememberStaff(item.name, item.position || ((posEl && !inWlb) ? posEl.value : ""));
   closeAc();
 }
 function updateAcActive() {
@@ -1522,12 +1581,13 @@ document.addEventListener("focusout", (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.staff === "1") {
     const posEl = getLinkedPosInput(el);
-    const posVal = posEl ? posEl.value : (el.dataset.staffRole || "");
+    const inWlb = !!(posEl && posEl.closest("#sheetWlb"));
+    const posVal = (posEl && !inWlb) ? posEl.value : (el.dataset.staffRole || "");
     if (el.value.trim().length >= 2) rememberStaff(el.value, posVal, !posEl && !!el.dataset.staffRole);
     setTimeout(() => { if (acTarget === el && document.activeElement !== el) closeAc(); }, 120);
   }
-  // เมื่อพิมพ์ตำแหน่งในใบที่ 1 / ใบที่ 5 (scrub1Pos..4Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย
-  if (el.dataset && el.dataset.f && /^team[1-3]\.scrub[1-4]Pos$/.test(el.dataset.f)) {
+  // เมื่อพิมพ์ตำแหน่งในใบที่ 1 (scrub1Pos..4Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย (ไม่ทับตำแหน่งเต็มของฐานกลางจากใบที่ 5 ที่ใช้ RN)
+  if (el.dataset && el.dataset.f && /^team[1-3]\.scrub[1-4]Pos$/.test(el.dataset.f) && !el.closest("#sheetWlb")) {
     const namePath = el.dataset.f.replace(/Pos$/, "");
     const scope = el.closest(".sheet") || $("#sheet");
     const nameEl = scope ? scope.querySelector(`[data-f="${namePath}"]`) : null;
@@ -1727,12 +1787,44 @@ function newRecord() {
     header: { work: "", day: String(d.getDate()), month: THAI_MONTHS[d.getMonth()], year: String(d.getFullYear() + 543), shift: "" },
     team1: emptyTeam(settings.rows), team2: emptyTeam(settings.rows), team3: emptyTeam(settings.rows) };
 }
-function newWlbRecord() { return { ...newRecord(), type: "wlb" }; }
-function normalizeWlb(r) { return { ...normalize(r || {}), type: "wlb" }; }
+const WLB_ROWS = 14;
+const WLB_LEGACY_TITLE = "ใบรวบรวมภาระงานการให้บริการการระงับความรู้สึก";
+const WLB_DEFAULT_TITLE = "บันทึกค่าตอบแทน Work load งาน ห้องผ่าตัด";
+const emptyWlbSummary = () => ({ name: "", pos: "", amount: "", manualName: false, manualPos: false, manualAmt: false });
+function newWlbRecord() {
+  return {
+    ...newRecord(), type: "wlb",
+    title: WLB_DEFAULT_TITLE,
+    verifierPos: "",
+    summary: Array.from({ length: 4 }, emptyWlbSummary)
+  };
+}
+function normalizeWlb(r) {
+  const n = normalize(r ? { ...r } : {});
+  n.type = "wlb";
+  const rawTitle = typeof n.title === "string" ? n.title.trim() : "";
+  n.title = (!rawTitle || rawTitle === WLB_LEGACY_TITLE) ? WLB_DEFAULT_TITLE : rawTitle;
+  n.verifierPos = typeof n.verifierPos === "string" ? n.verifierPos : "";
+  for (const t of TEAMS) {
+    for (const k of [1, 2, 3, 4]) {
+      const nm = (n[t]["scrub" + k] || "").trim();
+      const rawP = (n[t]["scrub" + k + "Pos"] || "").trim();
+      if (rawP || nm) n[t]["scrub" + k + "Pos"] = formatWlbPos(rawP, nm);
+    }
+  }
+  const rawSum = Array.isArray(n.summary) ? n.summary : [];
+  const cnt = Math.max(4, rawSum.length);
+  n.summary = Array.from({ length: cnt }, (_, i) => {
+    const s = { ...emptyWlbSummary(), ...(rawSum[i] || {}) };
+    if (s.name && !s.manualPos) s.pos = formatWlbPos(s.pos, s.name);
+    return s;
+  });
+  return n;
+}
 function wlCtx(isB = isWlbTab()) {
   return isB
     ? { isB: true, sheetEl: $("#sheetWlb"), halvesEl: $("#halvesWlb"), totalsEl: $("#totalsWrapWlb"),
-        titleEl: $("#lblTitleWlb"), signerEl: $("#lblSignerWlb"), signerTitleEl: $("#lblSignerTitleWlb"),
+        titleEl: null, signerEl: $("#lblSignerWlb"), signerTitleEl: $("#lblSignerTitleWlb"),
         pfx: "wlb-", rec: currentWlb }
     : { isB: false, sheetEl: $("#sheet"), halvesEl: $("#halves"), totalsEl: $("#totalsWrap"),
         titleEl: $("#lblTitle"), signerEl: $("#lblSigner"), signerTitleEl: $("#lblSignerTitle"),
@@ -1784,8 +1876,170 @@ function syncTeam3Btn(rec = activeWlRec()) {
   btn.title = on ? "กำลังแสดง 3 ทีม — คลิกเพื่อกลับเป็น 2 ทีม (ข้อมูลทีม 3 ยังเก็บไว้)" : "คลิกเพื่อเพิ่มตารางทีม 3 ต่อจากทีม 2";
 }
 
+function buildWlbSheet() {
+  const { sheetEl, halvesEl, totalsEl, signerEl, signerTitleEl, pfx, rec } = wlCtx(true);
+  const n = WLB_ROWS;
+  const is3 = !!rec?.hasTeam3;
+  const teams = is3 ? ["team1", "team2", "team3"] : ["team1", "team2"];
+  const labels = { team1: "รายชื่อทีม 1", team2: "รายชื่อทีม 2", team3: "รายชื่อทีม 3" };
+  sheetEl.classList.toggle("three-teams", is3);
+  signerEl.textContent = settings.signerName ? `(${settings.signerName})` : "(นางสาลินี พุทธขิน)";
+  signerTitleEl.textContent = settings.signerTitle || "หัวหน้ากลุ่มงานการพยาบาลผู้ป่วยห้องผ่าตัด";
+  const teamHead = (t, label) =>
+    `<div class="team"><h3>${label}</h3>` +
+    [1, 2, 3].map((k) =>
+      `<div class="scrub"><span>scrub ${k}</span>` +
+      `<input class="scrub-name" data-f="${t}.scrub${k}" data-staff="1" data-pos-f="${t}.scrub${k}Pos" autocomplete="off" placeholder="ชื่อ-สกุล">` +
+      `<input class="scrub-pos" data-f="${t}.scrub${k}Pos" placeholder="ตำแหน่ง"></div>`
+    ).join("") +
+    `<div class="scrub empty-scrub4" id="${pfx}scrub4-${t}">` +
+      `<input class="scrub-lbl" data-f="${t}.scrub4Label" title="คลิกแก้หัวข้อตำแหน่งคนที่ 4 ได้">` +
+      `<input class="scrub-name" data-f="${t}.scrub4" data-staff="1" data-pos-f="${t}.scrub4Pos" autocomplete="off" placeholder="${is3 ? "ชื่อ-สกุล (คนที่ 4)" : "ชื่อ-สกุล (คนที่ 4 · ว่างจะไม่พิมพ์)"}">` +
+      `<input class="scrub-pos" data-f="${t}.scrub4Pos" placeholder="ตำแหน่ง">` +
+    `</div></div>`;
+  const rowCells = (t, i, mid) => {
+    const p = `${t}.rows.${i}`, sep = mid ? ' class="mid-sep"' : "";
+    return `<td${sep}><div class="cell"><textarea rows="1" data-f="${p}.name"></textarea></div></td>` +
+           `<td><div class="cell hn-stack"><input class="hn-line" data-f="${p}.hn" title="HN (บรรทัดบน)"><input class="hn-line" data-f="${p}.an" title="AN (บรรทัดล่าง)"></div></td>` +
+           `<td><div class="cell"><textarea rows="1" class="auto-fit" data-f="${p}.diagnosis"></textarea></div></td>` +
+           `<td><div class="cell"><textarea rows="1" class="auto-fit" data-f="${p}.operation"></textarea></div></td>` +
+           `<td class="c"><div class="cell"><button type="button" class="tick" data-f="${p}.small"></button></div></td>` +
+           `<td class="c"><div class="cell"><button type="button" class="tick" data-f="${p}.big"></button></div></td>`;
+  };
+  let rows = "";
+  for (let i = 0; i < n; i++) rows += `<tr>${teams.map((t, idx) => rowCells(t, i, idx > 0)).join("")}</tr>`;
+  const colOne = is3
+    ? `<col style="width:7.5%"><col style="width:4.8%"><col style="width:7.5%"><col style="width:9.533%"><col style="width:2%"><col style="width:2%">`
+    : `<col style="width:11.5%"><col style="width:6.2%"><col style="width:11.5%"><col style="width:15.8%"><col style="width:2.5%"><col style="width:2.5%">`;
+  halvesEl.innerHTML =
+    `<table class="grid"><colgroup>${teams.map(() => colOne).join("")}</colgroup>` +
+    `<thead>` +
+      `<tr class="team-row">${teams.map((t, idx) => `<th colspan="6"${idx > 0 ? ' class="mid-sep"' : ""}>${teamHead(t, labels[t])}</th>`).join("")}</tr>` +
+      `<tr class="col-head">${teams.map((_, idx) =>
+        `<th${idx > 0 ? ' class="mid-sep"' : ""}>ชื่อ-สกุล</th><th>HN/AN</th><th>Diag</th><th>Operation</th><th>เล็ก</th><th>ใหญ่</th>`
+      ).join("")}</tr>` +
+    `</thead><tbody>${rows}</tbody></table>`;
+  renderWlbSummaryDom();
+  if (isWlbTab()) syncTeam3Btn(rec);
+}
+function wlbDesiredSummaryCount(rec, collectedLen = 0) {
+  const arr = Array.isArray(rec?.summary) ? rec.summary : [];
+  let maxManual = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const s = arr[i];
+    if (s && ((s.manualName && (s.name || "").trim()) || (s.manualPos && (s.pos || "").trim()) || (s.manualAmt && (s.amount || "").trim()))) {
+      maxManual = i + 1;
+    }
+  }
+  return Math.max(4, collectedLen, maxManual);
+}
+function renderWlbSummaryDom(count = Math.max(4, currentWlb?.summary?.length || 4)) {
+  const sheetEl = $("#sheetWlb");
+  const totalsEl = $("#totalsWrapWlb");
+  if (!sheetEl || !totalsEl) return;
+  sheetEl.classList.toggle("sum-md", count >= 5 && count <= 6);
+  sheetEl.classList.toggle("sum-lg", count >= 7 && count <= 8);
+  sheetEl.classList.toggle("sum-xl", count >= 9);
+  if (totalsEl.childElementCount === count) return;
+  totalsEl.innerHTML = Array.from({ length: count }, (_, i) =>
+    `<div class="wlb-sum-row">` +
+      `<span>${i + 1}.ชื่อ</span>` +
+      `<span class="wlb-sum-person">` +
+        `<input class="wlb-sum-name auto-fit-in" data-f="summary.${i}.name" data-staff="1" data-pos-f="summary.${i}.pos" autocomplete="off">` +
+        `<input class="wlb-sum-pos auto-fit-in" data-f="summary.${i}.pos" placeholder="ตำแหน่ง" title="ตำแหน่งเจ้าหน้าที่ (แก้ไขได้)">` +
+      `</span>` +
+      `<span>รวมเงิน</span>` +
+      `<input class="wlb-dot wlb-sum-amt" data-f="summary.${i}.amount" id="wlb-sum-amt-${i}">` +
+      `<span>บาท</span>` +
+    `</div>`
+  ).join("");
+}
+function formatWlbPos(rawPos, name = "") {
+  let p = String(rawPos || "").trim();
+  if (!p && name) {
+    const saved = staffList.find((s) => s.name === name);
+    if (saved?.position) p = saved.position.trim();
+  }
+  if (!p) return "";
+  if (/ผู้ช่วยพยาบาล|ผู้ช่วยฯ|พชพ\.?/i.test(p)) {
+    return /พกส\.?/.test(p) ? p : "ผู้ช่วยพยาบาล พกส.";
+  }
+  if (/พยาบาลวิชาชีพ/i.test(p) || /^rn$/i.test(p)) return "RN";
+  return p;
+}
+function isAssistantPerson(nm, pos = "") {
+  const assistPosRe = /ผู้ช่วยพยาบาล|ผู้ช่วยฯ|พชพ\.?/i;
+  const knownAssistNames = ["กริษฐา พวงพันธ์", "ชริสรา ธุมาสิงห์", "ทรงศักดิ์ ธรรมจักร์"];
+  if (assistPosRe.test(pos || "")) return true;
+  if (nm) {
+    if (knownAssistNames.some((kn) => nm.includes(kn))) return true;
+    const saved = staffList.find((s) => s.name === nm);
+    if (saved && assistPosRe.test(saved.position || "")) return true;
+  }
+  return false;
+}
+function recalcWlb() {
+  const rec = currentWlb;
+  if (!rec) return;
+  if (!Array.isArray(rec.summary)) rec.summary = [];
+  const teams = activeTeams(rec);
+  const collected = [];
+  for (const t of teams) {
+    for (const k of [1, 2, 3, 4]) {
+      const nm = (rec[t]?.["scrub" + k] || "").trim();
+      const pos = (rec[t]?.["scrub" + k + "Pos"] || "").trim();
+      if (nm) collected.push({ t, nm, pos });
+    }
+  }
+  const desired = wlbDesiredSummaryCount(rec, collected.length);
+  while (rec.summary.length < desired) rec.summary.push(emptyWlbSummary());
+  if (rec.summary.length > desired) rec.summary.length = desired;
+  renderWlbSummaryDom(desired);
+
+  const sheetEl = $("#sheetWlb");
+  for (let i = 0; i < desired; i++) {
+    const slot = rec.summary[i] || (rec.summary[i] = emptyWlbSummary());
+    if (!slot.manualName) slot.name = collected[i]?.nm || "";
+    const curName = (slot.name || "").trim();
+    const matched = collected.find((x) => x.nm === curName);
+    const teamKey = matched ? matched.t : (curName ? "team1" : null);
+    const rawPos = matched ? matched.pos : "";
+    if (!slot.manualPos) {
+      slot.pos = curName ? formatWlbPos(rawPos, curName) : "";
+    }
+    const effPos = (slot.pos || rawPos || "").trim();
+    let hintTitle = "";
+    if (settings.autoCalc && !slot.manualAmt) {
+      if (curName && teamKey) {
+        const rows = (rec[teamKey]?.rows || []).slice(0, WLB_ROWS);
+        const c = { s: rows.filter((r) => r.small).length, b: rows.filter((r) => r.big).length,
+                    scrubs: [1, 2, 3].filter((k) => (rec[teamKey]?.["scrub" + k] || "").trim()).length };
+        const isAssist = isAssistantPerson(curName, effPos);
+        const pay = isAssist
+          ? calcPay(c, settings.assistRateSmall ?? 60, settings.assistRateBig ?? 125, settings.assistMinTotal ?? 400)
+          : calcPay(c, settings.rateSmall, settings.rateBig, settings.minTotal);
+        slot.amount = (c.s + c.b) ? pay.final.toLocaleString("th-TH", { maximumFractionDigits: 2 }) : "";
+        if (c.s + c.b) {
+          hintTitle = `ทีม ${teamKey.slice(-1)} · ${isAssist ? "ผู้ช่วยพยาบาล พกส." : "RN"} (เล็ก ${c.s} ใหญ่ ${c.b} = ${pay.raw}${pay.floored ? "→ขั้นต่ำ " + pay.final : ""})`;
+        }
+      } else {
+        slot.amount = "";
+      }
+    }
+    const nEl = sheetEl?.querySelector(`[data-f="summary.${i}.name"]`);
+    if (nEl && nEl !== document.activeElement) { nEl.value = slot.name; fit(nEl); }
+    const pEl = sheetEl?.querySelector(`[data-f="summary.${i}.pos"]`);
+    if (pEl && pEl !== document.activeElement) { pEl.value = slot.pos; fit(pEl); }
+    const aEl = sheetEl?.querySelector(`[data-f="summary.${i}.amount"]`);
+    if (aEl) {
+      if (aEl !== document.activeElement) { aEl.value = slot.amount; fit(aEl); }
+      aEl.title = hintTitle;
+    }
+  }
+}
 function buildSheet(isB = false) {
-  const { sheetEl, halvesEl, totalsEl, titleEl, signerEl, signerTitleEl, pfx, rec } = wlCtx(isB);
+  if (isB) return buildWlbSheet();
+  const { sheetEl, halvesEl, totalsEl, titleEl, signerEl, signerTitleEl, pfx, rec } = wlCtx(false);
   const n = settings.rows;
   const is3 = !!rec?.hasTeam3;
   const teams = is3 ? ["team1", "team2", "team3"] : ["team1", "team2"];
@@ -1948,8 +2202,9 @@ function calcPay(c, rateSmall, rateBig, minTotal) {
   return { raw, final, floored: minT > 0 && raw < minT };
 }
 function recalc(isB = isWlbTab()) {
+  if (isB) return recalcWlb();
   if (!settings.autoCalc) return;
-  const { sheetEl, rec } = wlCtx(isB);
+  const { sheetEl, rec } = wlCtx(false);
   for (const t of activeTeams(rec)) {
     const c = teamCounts(t, rec);
     const pNurse = calcPay(c, settings.rateSmall, settings.rateBig, settings.minTotal);
@@ -1961,7 +2216,8 @@ function recalc(isB = isWlbTab()) {
   }
 }
 function updateHints(isB = isWlbTab()) {
-  const { pfx, rec } = wlCtx(isB);
+  if (isB) return;
+  const { pfx, rec } = wlCtx(false);
   const is3 = !!rec?.hasTeam3;
   for (const t of activeTeams(rec)) {
     const c = teamCounts(t, rec);
@@ -2134,7 +2390,7 @@ function syncTeam2ToMemo(silent = false, src = activeWlRec()) {
       shift: shift,
       time: time || prev.time || "",
       name: nm,
-      pos: wlPos || ((nameChanged || !prev.pos) ? (saved?.position || "พยาบาลวิชาชีพ") : prev.pos),
+      pos: (wlPos && wlPos !== "RN" ? wlPos : "") || ((nameChanged || !prev.pos) ? (saved?.position || "พยาบาลวิชาชีพ") : prev.pos),
       ot: prev.ot || "1 เวร"
     };
   });
@@ -2529,9 +2785,18 @@ function bindWlSheetEvents(sheetEl, isB) {
       changed(true);
       return;
     }
-    setPath(rec, el.dataset.f, el.value); fit(el); changed(/\.(total|assistTotal)$/.test(el.dataset.f));
+    setPath(rec, el.dataset.f, el.value); fit(el);
+    if (isB) {
+      const smN = el.dataset.f.match(/^summary\.(\d+)\.name$/);
+      if (smN) rec.summary[Number(smN[1])].manualName = !!el.value.trim();
+      const smP = el.dataset.f.match(/^summary\.(\d+)\.pos$/);
+      if (smP) rec.summary[Number(smP[1])].manualPos = !!el.value.trim();
+      const smA = el.dataset.f.match(/^summary\.(\d+)\.amount$/);
+      if (smA) rec.summary[Number(smA[1])].manualAmt = !!el.value.trim();
+    }
+    changed(/\.(total|assistTotal)$/.test(el.dataset.f) || /^summary\.\d+\.amount$/.test(el.dataset.f));
     if (/\.scrub4$/.test(el.dataset.f)) syncScrub4Visibility(isB);
-    if (/\.scrub[1-4](Pos)?$/.test(el.dataset.f)) syncAssistVisibility(isB);
+    if (!isB && /\.scrub[1-4](Pos)?$/.test(el.dataset.f)) syncAssistVisibility(false);
     if (/^(team[23]\.scrub[1-4](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
       syncTeam2ToMemo(false, rec);
     }
@@ -2924,7 +3189,7 @@ $("#btnPrintBlank").onclick = () => {
     buildSheet(false);
     fillSheet(false);
   } else if (activeTab === "wlb") {
-    currentWlb = normalizeWlb({ hasTeam3: !!savedWlb.hasTeam3, header: {}, team1: {}, team2: {}, team3: {} });
+    currentWlb = normalizeWlb({ hasTeam3: !!savedWlb.hasTeam3, title: savedWlb.title || WLB_DEFAULT_TITLE, header: {}, team1: {}, team2: {}, team3: {}, verifierPos: "", summary: [] });
     buildSheet(true);
     fillSheet(true);
   } else if (activeTab === "memo") {
@@ -3246,6 +3511,7 @@ function applyExtract(obj, target, mode) {
     buildSheet(isB);
   }
   let added = 0, overflow = 0;
+  const maxRows = isB ? WLB_ROWS : settings.rows;
   for (const t of TEAMS) {
     const src = teams[t]; if (!src) continue;
     ["scrub1", "scrub2", "scrub3"].forEach((k) => {
@@ -3258,8 +3524,8 @@ function applyExtract(obj, target, mode) {
     if (replace && rows.length) for (let i = 0; i < dest.length; i++) dest[i] = emptyRow();
     let i = 0;
     for (const r of rows) {
-      while (i < settings.rows && !isRowEmpty(dest[i])) i++;
-      if (i >= settings.rows) { overflow++; continue; }
+      while (i < maxRows && !isRowEmpty(dest[i])) i++;
+      if (i >= maxRows) { overflow++; continue; }
       const ha = splitHnAn(r.hn, r.an);
       dest[i] = { name: str(r.name), hn: ha.hn, an: ha.an, diagnosis: str(r.diagnosis), operation: str(r.operation),
                   small: bool(r.small), big: bool(r.big) && !bool(r.small) };
