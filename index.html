@@ -697,9 +697,9 @@
             <col style="width:10mm">
             <col style="width:11mm">
             <col style="width:22.5mm">
-            <col style="width:43.5mm">
-            <col style="width:22mm">
-            <col style="width:18mm">
+            <col style="width:41mm">
+            <col style="width:25.5mm">
+            <col style="width:17mm">
           </colgroup>
           <thead>
             <tr>
@@ -2108,14 +2108,32 @@ function buildSheet(isB = false) {
 }
 
 // คงขนาดตัวอักษรทุกช่องให้เท่ากัน ยกเว้นช่อง Diagnosis (ชื่อโรค) และ Operation (การผ่าตัด) ที่ย่ออัตโนมัติเมื่อข้อความยาว
+let _fitMeasureCtx = null;
+function measureInputTextPx(text, cs, fontSizePx) {
+  if (!_fitMeasureCtx) _fitMeasureCtx = document.createElement("canvas").getContext("2d");
+  if (!_fitMeasureCtx) return 0;
+  _fitMeasureCtx.font = `${cs.fontStyle || "normal"} ${cs.fontWeight || "400"} ${fontSizePx}px ${cs.fontFamily || "sans-serif"}`;
+  return _fitMeasureCtx.measureText(text).width;
+}
 function fitInput(el) {
   el.style.fontSize = "";
   if (!el.value || !el.clientWidth) return;
-  let s = parseFloat(getComputedStyle(el).fontSize);
-  const minS = s * 0.65;
-  while (el.scrollWidth > el.clientWidth + 1 && s > minS) {
-    s -= 0.3;
+  const cs = getComputedStyle(el);
+  const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const avail = el.clientWidth - padX - 2;
+  if (avail <= 4) return;
+  const base = parseFloat(cs.fontSize);
+  let s = base;
+  const minS = base * 0.62;
+  const overflows = () => (el.scrollWidth > el.clientWidth + 1) || (measureInputTextPx(el.value, cs, s) > avail);
+  if (overflows()) {
+    const measured = measureInputTextPx(el.value, cs, base);
+    if (measured > avail) s = Math.max(minS, Math.floor((base * (avail / measured)) * 10) / 10);
     el.style.fontSize = s + "px";
+    while (overflows() && s > minS) {
+      s = Math.round((s - 0.3) * 10) / 10;
+      el.style.fontSize = s + "px";
+    }
   }
 }
 function fit(el) {
