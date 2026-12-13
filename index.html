@@ -510,7 +510,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v4.9</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v5.0</span>
 </div>
 
 <div class="workspace">
@@ -1983,18 +1983,18 @@ function buildWlbSheet() {
     `<div class="team"><h3>${label}</h3>` +
     [1, 2, 3].map((k) =>
       `<div class="scrub"><span>scrub ${k}</span>` +
-      `<input class="scrub-name" data-f="${t}.scrub${k}" data-staff="1" data-pos-f="${t}.scrub${k}Pos" autocomplete="off" placeholder="ชื่อ-สกุล">` +
-      `<input class="scrub-pos" data-f="${t}.scrub${k}Pos" placeholder="ตำแหน่ง"></div>`
+      `<input class="scrub-name auto-fit-in" data-f="${t}.scrub${k}" data-staff="1" data-pos-f="${t}.scrub${k}Pos" autocomplete="off" placeholder="ชื่อ-สกุล">` +
+      `<input class="scrub-pos auto-fit-in" data-f="${t}.scrub${k}Pos" placeholder="ตำแหน่ง"></div>`
     ).join("") +
     `<div class="scrub empty-scrub4" id="${pfx}scrub4-${t}">` +
       `<input class="scrub-lbl" data-f="${t}.scrub4Label" title="คลิกแก้หัวข้อตำแหน่งคนที่ 4 ได้">` +
-      `<input class="scrub-name" data-f="${t}.scrub4" data-staff="1" data-pos-f="${t}.scrub4Pos" autocomplete="off" placeholder="${is3 ? "ชื่อ-สกุล (คนที่ 4)" : "ชื่อ-สกุล (คนที่ 4 · ว่างจะไม่พิมพ์)"}">` +
-      `<input class="scrub-pos" data-f="${t}.scrub4Pos" placeholder="ตำแหน่ง">` +
+      `<input class="scrub-name auto-fit-in" data-f="${t}.scrub4" data-staff="1" data-pos-f="${t}.scrub4Pos" autocomplete="off" placeholder="${is3 ? "ชื่อ-สกุล (คนที่ 4)" : "ชื่อ-สกุล (คนที่ 4 · ว่างจะไม่พิมพ์)"}">` +
+      `<input class="scrub-pos auto-fit-in" data-f="${t}.scrub4Pos" placeholder="ตำแหน่ง">` +
     `</div></div>`;
   const rowCells = (t, i, mid) => {
     const p = `${t}.rows.${i}`, sep = mid ? ' class="mid-sep"' : "";
-    return `<td${sep}><div class="cell"><textarea rows="1" data-f="${p}.name"></textarea></div></td>` +
-           `<td><div class="cell hn-stack"><input class="hn-line" data-f="${p}.hn" title="HN (บรรทัดบน)"><input class="hn-line" data-f="${p}.an" title="AN (บรรทัดล่าง)"></div></td>` +
+    return `<td${sep}><div class="cell"><textarea rows="1" class="auto-fit auto-fit-name" data-f="${p}.name"></textarea></div></td>` +
+           `<td><div class="cell hn-stack"><input class="hn-line auto-fit-in" data-f="${p}.hn" title="HN (บรรทัดบน)"><input class="hn-line auto-fit-in" data-f="${p}.an" title="AN (บรรทัดล่าง)"></div></td>` +
            `<td><div class="cell"><textarea rows="1" class="auto-fit" data-f="${p}.diagnosis"></textarea></div></td>` +
            `<td><div class="cell"><textarea rows="1" class="auto-fit" data-f="${p}.operation"></textarea></div></td>` +
            `<td class="c"><div class="cell"><button type="button" class="tick" data-f="${p}.small"></button></div></td>` +
@@ -2031,9 +2031,12 @@ function renderWlbSummaryDom(count = Math.max(WLB_MIN_SUMMARY, currentWlb?.summa
   const sheetEl = $("#sheetWlb");
   const totalsEl = $("#totalsWrapWlb");
   if (!sheetEl || !totalsEl) return;
+  const prevCls = `${sheetEl.classList.contains("sum-md")}${sheetEl.classList.contains("sum-lg")}${sheetEl.classList.contains("sum-xl")}`;
   sheetEl.classList.toggle("sum-md", count >= 5 && count <= 6);
   sheetEl.classList.toggle("sum-lg", count >= 7 && count <= 8);
   sheetEl.classList.toggle("sum-xl", count >= 9);
+  const nextCls = `${sheetEl.classList.contains("sum-md")}${sheetEl.classList.contains("sum-lg")}${sheetEl.classList.contains("sum-xl")}`;
+  if (prevCls !== nextCls) sheetEl.querySelectorAll(".grid textarea").forEach(fitArea);
   if (totalsEl.childElementCount === count) return;
   totalsEl.innerHTML = Array.from({ length: count }, (_, i) =>
     `<div class="wlb-sum-row">` +
@@ -2274,21 +2277,44 @@ function fit(el) {
   }
 }
 function fitArea(el) {
-  el.style.fontSize = ""; el.style.paddingTop = "0px";
+  el.style.fontSize = ""; el.style.lineHeight = ""; el.style.paddingTop = "0px";
   if (!el.value) return;
   const box = el.parentElement.clientHeight || el.clientHeight;
+  const cs = getComputedStyle(el);
+  const base = parseFloat(cs.fontSize);
   const contentH = () => {
     el.style.height = "0px"; el.style.bottom = "auto";
     const h = el.scrollHeight;
     el.style.height = ""; el.style.bottom = "";
     return h;
   };
-  const base = parseFloat(getComputedStyle(el).fontSize);
-  let s = base, h = contentH();
+  let s = base;
+  if (el.classList.contains("auto-fit-name")) {
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const availW = (el.clientWidth || el.parentElement.clientWidth) - padX - 2;
+    if (availW > 10) {
+      const w1 = measureInputTextPx(el.value, cs, base);
+      if (w1 > availW) {
+        const targetSingle = Math.floor((base * (availW / w1)) * 10) / 10;
+        if (targetSingle >= base * 0.7) {
+          s = targetSingle;
+          el.style.fontSize = s + "px";
+          while (measureInputTextPx(el.value, cs, s) > availW && s > base * 0.68) {
+            s = Math.round((s - 0.3) * 10) / 10;
+            el.style.fontSize = s + "px";
+          }
+        }
+      }
+    }
+  }
+  let h = contentH();
   if (el.classList.contains("auto-fit")) {
-    const minSize = base * 0.55;
-    while (h > box && s > minSize) {
-      s -= 0.5; el.style.fontSize = s + "px"; h = contentH();
+    const minSize = Math.max(5.5, base * 0.45);
+    while ((h > box || el.scrollWidth > el.clientWidth + 1) && s > minSize) {
+      s = Math.round((s - 0.4) * 10) / 10;
+      el.style.fontSize = s + "px";
+      if (s < base * 0.78) el.style.lineHeight = "1.03";
+      h = contentH();
     }
   }
   el.style.paddingTop = Math.max(0, (box - h) / 2) + "px";
