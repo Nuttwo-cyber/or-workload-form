@@ -267,15 +267,16 @@
   .sheet-wlb .wlb-tbl-wrap { width:100%; }
   .sheet-wlb table.grid { width:100%; border-collapse:collapse; table-layout:fixed; border:1px solid #000; }
   .sheet-wlb .grid th, .sheet-wlb .grid td { border:1px solid #000; }
-  .sheet-wlb .grid thead tr.col-head th { height:6.2mm; font-size:9.4pt; font-weight:400; text-align:center; vertical-align:middle; }
-  .sheet-wlb .team { padding:0.8mm 2.8mm 0.8mm; }
-  .sheet-wlb .team h3 { margin:0 0 0.4mm; font-size:10pt; font-weight:700; text-align:center; }
-  .sheet-wlb .scrub { display:flex; align-items:baseline; gap:4px; margin-left:2.5mm; height:5.1mm; }
-  .sheet-wlb .scrub span, .sheet-wlb .scrub input.scrub-lbl { width:14.5mm; flex:none; font-weight:400; font-size:9.2pt; text-align:left; padding:0; }
-  .sheet-wlb .scrub input.scrub-name { width:54mm; flex:none; text-align:left; font-weight:400; font-size:9.2pt; height:4.7mm; line-height:4.7mm;
-    border-bottom:0 !important; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.55mm); }
-  .sheet-wlb .scrub input.scrub-pos { flex:1; min-width:30mm; text-align:left; font-weight:400; font-size:9.2pt; height:4.7mm; line-height:4.7mm;
-    border-bottom:0 !important; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.55mm); }
+  .sheet-wlb .grid thead tr.team-row th { height:auto; }
+  .sheet-wlb .grid thead tr.col-head th { height:6mm; font-size:9.4pt; font-weight:400; text-align:center; vertical-align:middle; }
+  .sheet-wlb .team { padding:0.7mm 2.8mm 0.7mm; }
+  .sheet-wlb .team h3 { margin:0 0 0.35mm; font-size:10pt; font-weight:700; text-align:center; }
+  .sheet-wlb .scrub { display:flex; align-items:baseline; gap:4px; margin-left:2.5mm; height:4.55mm; }
+  .sheet-wlb .scrub span, .sheet-wlb .scrub input.scrub-lbl { width:14.5mm; flex:none; font-weight:400; font-size:9pt; text-align:left; padding:0; }
+  .sheet-wlb .scrub input.scrub-name { width:54mm; flex:none; text-align:left; font-weight:400; font-size:9pt; height:4.25mm; line-height:4.25mm;
+    border-bottom:0 !important; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.5mm); }
+  .sheet-wlb .scrub input.scrub-pos { flex:1; min-width:30mm; text-align:left; font-weight:400; font-size:9pt; height:4.25mm; line-height:4.25mm;
+    border-bottom:0 !important; background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.5mm); }
   .sheet-wlb .grid tbody td { height:var(--wlb-rowh, 7.55mm); padding:0; vertical-align:top; }
   .sheet-wlb .grid .cell { position:relative; width:100%; height:var(--wlb-rowh, 7.55mm); overflow:hidden; }
   .sheet-wlb .grid td textarea { font-size:9pt; line-height:1.1; }
@@ -305,9 +306,9 @@
                             background-image:var(--wlb-dot-bg); background-repeat:no-repeat; background-size:100% 1.2px; background-position:0 calc(100% - 0.55mm); }
   .sheet-wlb .wlb-sum-amt, .sheet-wlb .wlb-sum-over { flex:1; min-width:0; height:100%; line-height:inherit; text-align:center !important; font-size:var(--wlb-sum-afs, 9.2pt); font-weight:400; padding:0 0.3mm !important; }
   .sheet-wlb .wlb-sum-slash { flex:none; font-size:var(--wlb-sum-afs, 9.2pt); font-weight:700; line-height:inherit; padding:0 0.3mm; user-select:none; }
-  .sheet-wlb.sum-md { --wlb-rowh:7.05mm; --wlb-foot-mt:2mm; --wlb-sum-h:5.3mm; --wlb-sum-gap:0.45mm; --wlb-sum-fs:9.1pt; --wlb-sum-nfs:8.7pt; --wlb-sum-pfs:8.3pt; --wlb-sum-afs:8.9pt; }
-  .sheet-wlb.sum-lg { --wlb-rowh:6.55mm; --wlb-foot-mt:1.6mm; --wlb-sum-h:4.9mm; --wlb-sum-gap:0.35mm; --wlb-sum-fs:8.7pt; --wlb-sum-nfs:8.3pt; --wlb-sum-pfs:7.9pt; --wlb-sum-afs:8.5pt; }
-  .sheet-wlb.sum-xl { --wlb-rowh:5.95mm; --wlb-foot-mt:1.2mm; --wlb-sum-h:4.4mm; --wlb-sum-gap:0.25mm; --wlb-sum-fs:8.1pt; --wlb-sum-nfs:7.8pt; --wlb-sum-pfs:7.5pt; --wlb-sum-afs:8pt; }
+  .sheet-wlb.sum-md { --wlb-rowh:6.8mm; --wlb-foot-mt:2mm; --wlb-sum-h:5.25mm; --wlb-sum-gap:0.45mm; --wlb-sum-fs:9.1pt; --wlb-sum-nfs:8.7pt; --wlb-sum-pfs:8.3pt; --wlb-sum-afs:8.9pt; }
+  .sheet-wlb.sum-lg { --wlb-rowh:6.3mm; --wlb-foot-mt:1.6mm; --wlb-sum-h:4.85mm; --wlb-sum-gap:0.35mm; --wlb-sum-fs:8.7pt; --wlb-sum-nfs:8.3pt; --wlb-sum-pfs:7.9pt; --wlb-sum-afs:8.5pt; }
+  .sheet-wlb.sum-xl { --wlb-rowh:5.6mm; --wlb-foot-mt:1.2mm; --wlb-sum-h:4.3mm; --wlb-sum-gap:0.22mm; --wlb-sum-fs:8.1pt; --wlb-sum-nfs:7.8pt; --wlb-sum-pfs:7.5pt; --wlb-sum-afs:8pt; }
 
   /* ---------- Form 6: รายงานการนิเทศตรวจการนอกเวลาราชการ (A4 Landscape — 25 แถว ตรงต้นฉบับ) ---------- */
   .sup { width:283mm; height:196mm; padding:0.5mm 1mm 0; display:flex; flex-direction:column; font-family:var(--font-gov); font-size:9pt; line-height:1.1; color:#000; }
@@ -510,7 +511,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v5.0</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v5.1</span>
 </div>
 
 <div class="workspace">
@@ -1304,7 +1305,7 @@ function harvestExistingStaff() {
   for (const r of [...Object.values(records), ...Object.values(wlbRecords)]) {
     for (const t of TEAMS) {
       if (!r || !r[t]) continue;
-      for (const k of [1, 2, 3, 4]) {
+      for (const k of [1, 2, 3, 4, 5, 6]) {
         const v = fixLegacyName((r[t]["scrub" + k] || "").trim());
         if (v && !staffList.some((s) => s.name === v)) {
           staffList.push({ name: v, position: "", usedAt: r.updatedAt || 0 });
@@ -1671,7 +1672,7 @@ document.addEventListener("focusout", (e) => {
     setTimeout(() => { if (acTarget === el && document.activeElement !== el) closeAc(); }, 120);
   }
   // เมื่อพิมพ์ตำแหน่งในใบที่ 1 (scrub1Pos..4Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย (ไม่ทับตำแหน่งเต็มของฐานกลางจากใบที่ใช้ RN)
-  if (el.dataset && el.dataset.f && /^team[1-3]\.scrub[1-4]Pos$/.test(el.dataset.f) && !el.closest("#sheetWlb")) {
+  if (el.dataset && el.dataset.f && /^team[1-3]\.scrub[1-6]Pos$/.test(el.dataset.f) && !el.closest("#sheetWlb")) {
     const namePath = el.dataset.f.replace(/Pos$/, "");
     const scope = el.closest(".sheet") || $("#sheet");
     const nameEl = scope ? scope.querySelector(`[data-f="${namePath}"]`) : null;
@@ -1845,6 +1846,8 @@ const emptyRow = () => ({ name: "", hn: "", an: "", diagnosis: "", operation: ""
 const emptyTeam = (n) => ({
   scrub1: "", scrub1Pos: "", scrub2: "", scrub2Pos: "", scrub3: "", scrub3Pos: "",
   scrub4Label: "เจ้าหน้าที่", scrub4: "", scrub4Pos: "",
+  scrub5Label: "เจ้าหน้าที่", scrub5: "", scrub5Pos: "",
+  scrub6Label: "เจ้าหน้าที่", scrub6: "", scrub6Pos: "",
   total: "", assistTotal: "", rows: Array.from({ length: n }, emptyRow)
 });
 const isRowEmpty = (r) => !r || (!r.name && !r.hn && !r.an && !r.diagnosis && !r.operation && !r.small && !r.big);
@@ -1895,7 +1898,7 @@ function normalizeWlb(r) {
   n.verifierName = (typeof n.verifierName === "string" && n.verifierName.trim()) ? n.verifierName : WLB_DEFAULT_VERIFIER_NAME;
   n.verifierTitle = (typeof n.verifierTitle === "string" && n.verifierTitle.trim()) ? n.verifierTitle : WLB_DEFAULT_VERIFIER_TITLE;
   for (const t of TEAMS) {
-    for (const k of [1, 2, 3, 4]) {
+    for (const k of [1, 2, 3, 4, 5, 6]) {
       const nm = (n[t]["scrub" + k] || "").trim();
       const rawP = (n[t]["scrub" + k + "Pos"] || "").trim();
       if (rawP || nm) n[t]["scrub" + k + "Pos"] = formatWlbPos(rawP, nm);
@@ -1926,7 +1929,7 @@ function wlCtx(isB = isWlbTab()) {
 }
 function teamHasData(tm) {
   if (!tm) return false;
-  if ([1, 2, 3, 4].some((k) => (tm["scrub" + k] || "").trim())) return true;
+  if ([1, 2, 3, 4, 5, 6].some((k) => (tm["scrub" + k] || "").trim())) return true;
   if ((tm.total || "").trim() || (tm.assistTotal || "").trim()) return true;
   return (tm.rows || []).some((row) => !isRowEmpty(row));
 }
@@ -1936,8 +1939,11 @@ function normalize(r) {
   for (const t of TEAMS) {
     const rawTeam = r[t] || {};
     r[t] = { ...emptyTeam(0), ...rawTeam };
-    if (!r[t].scrub4Label || r[t].scrub4Label === "จนท.") r[t].scrub4Label = "เจ้าหน้าที่";
-    for (const k of [1, 2, 3, 4]) {
+    for (const ek of [4, 5, 6]) {
+      const lk = "scrub" + ek + "Label";
+      if (!r[t][lk] || r[t][lk] === "จนท.") r[t][lk] = "เจ้าหน้าที่";
+    }
+    for (const k of [1, 2, 3, 4, 5, 6]) {
       const nm = (r[t]["scrub" + k] || "").trim();
       if (nm && rawTeam["scrub" + k + "Pos"] === undefined) {
         const saved = staffList.find((s) => s.name === nm);
@@ -1986,11 +1992,13 @@ function buildWlbSheet() {
       `<input class="scrub-name auto-fit-in" data-f="${t}.scrub${k}" data-staff="1" data-pos-f="${t}.scrub${k}Pos" autocomplete="off" placeholder="ชื่อ-สกุล">` +
       `<input class="scrub-pos auto-fit-in" data-f="${t}.scrub${k}Pos" placeholder="ตำแหน่ง"></div>`
     ).join("") +
-    `<div class="scrub empty-scrub4" id="${pfx}scrub4-${t}">` +
-      `<input class="scrub-lbl" data-f="${t}.scrub4Label" title="คลิกแก้หัวข้อตำแหน่งคนที่ 4 ได้">` +
-      `<input class="scrub-name auto-fit-in" data-f="${t}.scrub4" data-staff="1" data-pos-f="${t}.scrub4Pos" autocomplete="off" placeholder="${is3 ? "ชื่อ-สกุล (คนที่ 4)" : "ชื่อ-สกุล (คนที่ 4 · ว่างจะไม่พิมพ์)"}">` +
-      `<input class="scrub-pos auto-fit-in" data-f="${t}.scrub4Pos" placeholder="ตำแหน่ง">` +
-    `</div></div>`;
+    [4, 5, 6].map((k) =>
+      `<div class="scrub empty-scrub4" id="${pfx}scrub${k}-${t}">` +
+        `<input class="scrub-lbl" data-f="${t}.scrub${k}Label" title="คลิกแก้หัวข้อตำแหน่งคนที่ ${k} ได้">` +
+        `<input class="scrub-name auto-fit-in" data-f="${t}.scrub${k}" data-staff="1" data-pos-f="${t}.scrub${k}Pos" autocomplete="off" placeholder="${is3 ? `ชื่อ-สกุล (คนที่ ${k})` : `ชื่อ-สกุล (คนที่ ${k} · ว่างจะไม่พิมพ์)`}">` +
+        `<input class="scrub-pos auto-fit-in" data-f="${t}.scrub${k}Pos" placeholder="ตำแหน่ง">` +
+      `</div>`
+    ).join("") + `</div>`;
   const rowCells = (t, i, mid) => {
     const p = `${t}.rows.${i}`, sep = mid ? ' class="mid-sep"' : "";
     return `<td${sep}><div class="cell"><textarea rows="1" class="auto-fit auto-fit-name" data-f="${p}.name"></textarea></div></td>` +
@@ -2101,7 +2109,7 @@ function recalcWlb() {
   const teams = activeTeams(rec);
   const collected = [];
   for (const t of teams) {
-    for (const k of [1, 2, 3, 4]) {
+    for (const k of [1, 2, 3, 4, 5, 6]) {
       const nm = (rec[t]?.["scrub" + k] || "").trim();
       const pos = (rec[t]?.["scrub" + k + "Pos"] || "").trim();
       if (nm) collected.push({ t, nm, pos });
@@ -2324,7 +2332,7 @@ function teamHasAssistant(t, rec = activeWlRec()) {
   if (!tm) return false;
   const assistPosRe = /ผู้ช่วยพยาบาล|ผู้ช่วยฯ|พชพ\.?/i;
   const knownAssistNames = ["กริษฐา พวงพันธ์", "ชริสรา ธุมาสิงห์", "ทรงศักดิ์ ธรรมจักร์"];
-  for (const k of [1, 2, 3, 4]) {
+  for (const k of [1, 2, 3, 4, 5, 6]) {
     const nm = (tm["scrub" + k] || "").trim();
     const pos = (tm["scrub" + k + "Pos"] || "").trim();
     if (assistPosRe.test(pos)) return true;
@@ -2352,10 +2360,12 @@ function syncAssistVisibility(isB = isWlbTab()) {
 function syncScrub4Visibility(isB = isWlbTab()) {
   const { pfx, rec } = wlCtx(isB);
   for (const t of activeTeams(rec)) {
-    const row = $("#" + pfx + "scrub4-" + t);
-    if (!row) continue;
-    const has4 = !!(rec[t]?.scrub4 || "").trim();
-    row.classList.toggle("empty-scrub4", !has4);
+    for (const k of [4, 5, 6]) {
+      const row = $("#" + pfx + "scrub" + k + "-" + t);
+      if (!row) continue;
+      const hasK = !!(rec[t]?.["scrub" + k] || "").trim();
+      row.classList.toggle("empty-scrub4", !hasK);
+    }
   }
 }
 function fillSheet(isB = false) {
@@ -2533,8 +2543,10 @@ function syncTeam2ToMemo(silent = false, src = activeWlRec()) {
     if (!tm) return [];
     const base = [1, 2, 3].map((k) => ({ nm: (tm["scrub" + k] || "").trim(), pos: (tm["scrub" + k + "Pos"] || "").trim() }));
     if (!(base[0].nm.length >= 2 && base[1].nm.length >= 2 && base[2].nm.length >= 2)) return [];
-    const p4 = (tm.scrub4 || "").trim();
-    if (p4.length >= 2) base.push({ nm: p4, pos: (tm.scrub4Pos || "").trim() });
+    for (const k of [4, 5, 6]) {
+      const pk = (tm["scrub" + k] || "").trim();
+      if (pk.length >= 2) base.push({ nm: pk, pos: (tm["scrub" + k + "Pos"] || "").trim() });
+    }
     return base;
   };
   const list2 = collectTeam(src.team2);
@@ -3117,9 +3129,9 @@ function bindWlSheetEvents(sheetEl, isB) {
       if (smO) rec.summary[Number(smO[1])].manualOver = !!el.value.trim();
     }
     changed(/\.(total|assistTotal)$/.test(el.dataset.f) || /^summary\.\d+\.(amount|over)$/.test(el.dataset.f));
-    if (/\.scrub4$/.test(el.dataset.f)) syncScrub4Visibility(isB);
-    if (!isB && /\.scrub[1-4](Pos)?$/.test(el.dataset.f)) syncAssistVisibility(false);
-    if (/^(team[23]\.scrub[1-4](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
+    if (/\.scrub[4-6]$/.test(el.dataset.f)) syncScrub4Visibility(isB);
+    if (!isB && /\.scrub[1-6](Pos)?$/.test(el.dataset.f)) syncAssistVisibility(false);
+    if (/^(team[23]\.scrub[1-6](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
       syncTeam2ToMemo(false, rec);
     }
   });
