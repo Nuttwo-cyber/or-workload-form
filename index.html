@@ -283,10 +283,10 @@
   .sheet-wlb .grid .cell.hn-stack > input.hn-line { font-size:7.6pt; }
   .sheet-wlb .grid .cell.op-flow-cell { display:flex; align-items:center; cursor:text; }
   .sheet-wlb .grid .cell.op-flow-cell .op-flow { width:100%; font-size:9pt; line-height:1.1; padding:0 2px; word-break:break-word; overflow-wrap:anywhere; text-align:left; }
-  .sheet-wlb .grid .cell.op-flow-cell.op-empty:not(.editing-op) .op-flow { text-align:right; }
+  .sheet-wlb .grid .cell.op-flow-cell.op-empty .op-time { display:none; }
   .sheet-wlb .grid .cell.op-flow-cell .op-edit { display:inline; outline:none; }
   .sheet-wlb .grid .cell.op-flow-cell .op-edit:focus { background-color:#fef9c3; }
-  .sheet-wlb .grid .cell.op-flow-cell .op-edit:empty:focus { display:inline-block; min-width:0.6em; }
+  .sheet-wlb .grid .cell.op-flow-cell.op-empty .op-edit:focus { display:inline-block; width:100%; min-height:1.1em; }
   .sheet-wlb .grid .cell.op-flow-cell .op-time { display:inline-flex; align-items:baseline; white-space:nowrap; font-size:0.96em; line-height:1; color:#000; }
   .sheet-wlb .grid .cell.op-flow-cell .op-time .op-t-sep { padding:0 0.14em 0 0.12em; }
   .sheet-wlb .grid .cell.op-flow-cell .op-time .op-t-end { padding-left:0.12em; }
@@ -525,7 +525,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v5.3</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v5.4</span>
 </div>
 
 <div class="workspace">
