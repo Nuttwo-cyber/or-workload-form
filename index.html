@@ -42,14 +42,15 @@
   select.btn { max-width:240px; }
   .status { font-size:12px; color:#64748b; margin-left:auto; }
   .ver { font-size:11px; color:#475569; background:#e2e8f0; padding:2px 7px; border-radius:99px; font-weight:600; }
-  body:not(.mode-wl):not(.mode-wlb) .only-wl { display:none !important; }
+  body:not(.mode-wl):not(.mode-wlb):not(.mode-wlb34) .only-wl { display:none !important; }
+  body.mode-wlb34 #btnTeam3 { display:none !important; }
   body:not(.mode-memo) .only-memo { display:none !important; }
 
   /* ---------- Layout ---------- */
   .workspace { display:flex; gap:12px; padding:14px; align-items:flex-start; }
   .sheet-wrap { flex:1; min-width:0; display:flex; justify-content:center; }
   .paper { background:#fff; box-shadow:0 4px 22px rgba(0,0,0,.16); flex:none; }
-  .paper-wl, .paper-wlb { width:297mm; height:210mm; padding:7mm; font-family:var(--font-gov); }
+  .paper-wl, .paper-wlb, .paper-wlb34 { width:297mm; height:210mm; padding:7mm; font-family:var(--font-gov); }
   .paper-memo { width:210mm; min-height:297mm; padding:14mm 18mm 14mm 24mm; font-family:var(--font-gov); }
   .paper-memo2 { width:210mm; height:297mm; padding:0; font-family:var(--font-gov); }
   .paper-wl2 { width:297mm; height:210mm; padding:7mm; font-family:var(--font-gov); }
@@ -59,6 +60,7 @@
   body:not(.mode-memo2) .paper-memo2 { display:none; }
   body:not(.mode-wl2) .paper-wl2 { display:none; }
   body:not(.mode-wlb) .paper-wlb { display:none; }
+  body:not(.mode-wlb34) .paper-wlb34 { display:none; }
   body:not(.mode-sup) .paper-sup { display:none; }
 
   /* ---------- Form 1: Work load (A4 Landscape) ---------- */
@@ -256,7 +258,7 @@
   .wl2-grid .mid-sep { border-left:1px solid #000; }
 
   /* ---------- Form 5: ใบบันทึก Work load 2 (ตามแบบต้นฉบับภาพแนบ + คง scrub + ลายเซ็น/สรุป 4 รายด้านล่าง) ---------- */
-  .paper-wlb { font-family:var(--font-gov); }
+  .paper-wlb, .paper-wlb34 { font-family:var(--font-gov); }
   .sheet-wlb { width:283mm; height:196mm; padding:1mm 2mm 0; display:flex; flex-direction:column; font-family:var(--font-gov); font-size:9.6pt; line-height:1.15; color:#000;
                --wlb-dot-bg:repeating-linear-gradient(to right,#000 0,#000 1.2px,transparent 1.2px,transparent 4px); }
   .sheet-wlb .wlb-head { display:flex; align-items:baseline; justify-content:center; gap:1mm; font-size:10.2pt; font-weight:700; height:6.6mm; line-height:6.6mm; margin-bottom:1.8mm; white-space:nowrap; }
@@ -457,7 +459,7 @@
     .workspace { display:block; padding:0; }
     .sheet-wrap { display:block; overflow:visible; }
     .paper { zoom:1 !important; box-shadow:none; }
-    .paper-wl, .paper-wl2, .paper-wlb, .paper-sup { width:auto; height:auto; padding:0; }
+    .paper-wl, .paper-wl2, .paper-wlb, .paper-wlb34, .paper-sup { width:auto; height:auto; padding:0; }
     .paper-memo { width:210mm; min-height:0; height:auto; padding:11mm 17mm 8mm 23mm; }
     .paper-memo2 { width:210mm; height:297mm; padding:0; overflow:hidden; }
     .memo-other.empty-other, .scrub.empty-scrub4, .assist-totals.all-no-assist { display:none !important; }
@@ -507,6 +509,7 @@
     <button class="tab" id="tabMemo2">📄 3. ขอเสริม (หอผู้ป่วย/งาน)</button>
     <button class="tab" id="tabWl2">📋 4. Work load ทีมเสริม</button>
     <button class="tab" id="tabWlb">🏥 5. ใบบันทึก Work load 2</button>
+    <button class="tab" id="tabWlb34">🏥 5.2 Work load 2 (ทีม 3-4)</button>
     <button class="tab" id="tabSup">📑 6. นิเทศตรวจการ</button>
   </div>
   <select class="btn" id="recordSelect" title="เลือกบันทึกที่เคยทำไว้"></select>
@@ -525,7 +528,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v5.4</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v5.5</span>
 </div>
 
 <div class="workspace">
@@ -846,6 +849,35 @@
       </div>
     </div>
 
+    <!-- ==================== FORM 5.2: ใบบันทึก Work load 2 (ทีม 3-4 — A4 Landscape) ==================== -->
+    <div class="paper paper-wlb34" id="paperWlb34">
+      <div class="sheet sheet-wlb" id="sheetWlb34">
+        <div class="wlb-head">
+          <input class="wlb-title-in auto-fit-in" data-f="title" title="คลิกเพื่อแก้ไขชื่อหัวแบบฟอร์มได้">
+          <span>ประจำวันที่</span><input class="wlb-dot" style="width:12mm" data-f="header.day" data-cal="wlb34" title="คลิกเพื่อเลือกวันที่จากปฏิทิน"><button type="button" class="cal-icon-btn no-print" id="btnWlb34Cal" title="เปิดปฏิทินเลือกวันที่">📅</button>
+          <span>เดือน</span><input class="wlb-dot" style="width:27mm" data-f="header.month">
+          <span>พ.ศ.</span><input class="wlb-dot" style="width:15mm" data-f="header.year">
+          <span>เวร</span><input class="wlb-dot" style="width:17mm" data-f="header.shift" data-shift-pick="1" autocomplete="off" title="คลิกเพื่อเลือก เช้า / บ่าย / ดึก">
+        </div>
+        <div class="wlb-tbl-wrap" id="halvesWlb34"></div>
+        <div class="wlb-footer">
+          <div class="wlb-sig-left">
+            <span class="wlb-sig-dots" style="width:44mm"></span>
+            <input class="wlb-sig-in" data-f="verifierName" title="ชื่อผู้ตรวจสอบ (แก้ไขได้)">
+            <input class="wlb-sig-in" data-f="verifierTitle" title="ตำแหน่งผู้ตรวจสอบ (แก้ไขได้)">
+            <div>ผู้ตรวจสอบ</div>
+          </div>
+          <div class="wlb-sig-mid">
+            <span class="wlb-sig-dots" style="width:44mm"></span>
+            <div id="lblSignerWlb34"></div>
+            <div id="lblSignerTitleWlb34"></div>
+            <div>ผู้รับรอง</div>
+          </div>
+          <div class="wlb-sum-col" id="totalsWrapWlb34"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- ==================== FORM 6: รายงานการนิเทศตรวจการนอกเวลาราชการ (A4 Landscape) ==================== -->
     <div class="paper paper-sup" id="paperSup">
       <div class="sup" id="supSheet">
@@ -1009,6 +1041,7 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 const LS = {
   rec: "orwl.records.v1", cur: "orwl.current.v1",
   wlbRec: "orwl.wlb.records.v1", wlbCur: "orwl.wlb.current.v1",
+  wlb34Rec: "orwl.wlb34.records.v1", wlb34Cur: "orwl.wlb34.current.v1",
   memoRec: "orwl.memo.records.v1", memoCur: "orwl.memo.current.v1",
   memo2Rec: "orwl.memo2.records.v1", memo2Cur: "orwl.memo2.current.v1",
   wl2Rec: "orwl.wl2.records.v1", wl2Cur: "orwl.wl2.current.v1",
@@ -1073,9 +1106,16 @@ const DEFAULT_STAFF = [
   { name: "นางยุวรี ขุมทอง", position: "ผู้ตรวจการพยาบาล" }
 ];
 const TEAMS = ["team1", "team2", "team3"];
-const isWlbTab = () => activeTab === "wlb";
-const activeWlRec = () => (isWlbTab() ? currentWlb : current);
-const activeTeams = (rec = activeWlRec()) => (rec && rec.hasTeam3) ? ["team1", "team2", "team3"] : ["team1", "team2"];
+const resolveWlKind = (k) => {
+  if (k === "wlb34" || k === "wlb" || k === "wl") return k;
+  if (k === true) return "wlb";
+  if (k === false) return "wl";
+  return (activeTab === "wlb" || activeTab === "wlb34") ? activeTab : "wl";
+};
+const isWlbKind = (k) => { const rk = resolveWlKind(k); return rk === "wlb" || rk === "wlb34"; };
+const isWlbTab = () => activeTab === "wlb" || activeTab === "wlb34";
+const activeWlRec = () => (activeTab === "wlb34" ? currentWlb34 : (activeTab === "wlb" ? currentWlb : current));
+const activeTeams = (rec = activeWlRec()) => (rec && rec.type !== "wlb34" && rec.hasTeam3) ? ["team1", "team2", "team3"] : ["team1", "team2"];
 const DEFAULT_SETTINGS = {
   rows: 16,
   titleText: "บันทึกค่าตอบแทน Work load งาน",
@@ -1126,6 +1166,7 @@ if (settings.signerName === "นางสาลินี พุทธชิน")
 
 let records = load(LS.rec, {});
 let wlbRecords = load(LS.wlbRec, {});
+let wlb34Records = load(LS.wlb34Rec, {});
 let memoRecords = load(LS.memoRec, {});
 let memo2Records = load(LS.memo2Rec, {});
 let wl2Records = load(LS.wl2Rec, {});
@@ -1171,11 +1212,12 @@ for (const s of staffList) {
 if (staffMigrated) {
   try { localStorage.setItem(LS.staff, JSON.stringify(staffList)); } catch {}
 }
-const VALID_TABS = ["wl", "memo", "memo2", "wl2", "wlb", "sup"];
+const VALID_TABS = ["wl", "memo", "memo2", "wl2", "wlb", "wlb34", "sup"];
 const savedTab = localStorage.getItem(LS.tab);
 let activeTab = VALID_TABS.includes(savedTab) ? savedTab : "wl";
 let current = null;
 let currentWlb = null;
+let currentWlb34 = null;
 let currentMemo = null;
 let currentMemo2 = null;
 let currentWl2 = null;
@@ -1316,7 +1358,7 @@ function harvestExistingStaff() {
   const fixLegacyName = (v) => v === "นางชริสรา ธุมาสิงห์" ? "นางสาวชริสรา ธุมาสิงห์"
     : (v === "นางกัลยกร นิยมศรี" ? "นางสาวกัลยกร นิยมศรี"
     : (v === "นางสาลินี พุทธชิน" ? "นางสาลินี พุทธขิน" : v));
-  for (const r of [...Object.values(records), ...Object.values(wlbRecords)]) {
+  for (const r of [...Object.values(records), ...Object.values(wlbRecords), ...Object.values(wlb34Records)]) {
     for (const t of TEAMS) {
       if (!r || !r[t]) continue;
       for (const k of [1, 2, 3, 4, 5, 6]) {
@@ -1447,7 +1489,7 @@ function closeAllPopups() { closeAc(); closeCal(); closeShift(); }
 function parseInitialCalDate(el, mode) {
   const now = new Date();
   let y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
-  const wlSrc = mode === "wlb" ? currentWlb : (mode === "wl" ? current : null);
+  const wlSrc = mode === "wlb34" ? currentWlb34 : (mode === "wlb" ? currentWlb : (mode === "wl" ? current : null));
   if (wlSrc?.header) {
     const hd = parseInt(wlSrc.header.day, 10);
     const hm = THAI_MONTHS.indexOf((wlSrc.header.month || "").trim());
@@ -1523,15 +1565,14 @@ function applyCalDate(y, m, d) {
   const be = y + 543;
   const mLong = THAI_MONTHS[m];
   const mShort = THAI_MONTH_SHORT[mLong] || mLong;
-  if (calMode === "wl" || calMode === "wlb") {
-    const isB = calMode === "wlb";
-    const rec = isB ? currentWlb : current;
+  if (calMode === "wl" || calMode === "wlb" || calMode === "wlb34") {
+    const rec = wlCtx(calMode).rec;
     rec.header.day = String(d);
     rec.header.month = mLong;
     rec.header.year = String(be);
-    fillSheet(isB);
+    fillSheet(calMode);
     changed(true);
-    syncTeam2ToMemo(false, rec);
+    if (calMode !== "wlb34") syncTeam2ToMemo(false, rec);
   } else if (calMode === "memo-long") {
     calTarget.value = `${d} ${mLong} ${be}`;
     calTarget.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1580,6 +1621,12 @@ $("#btnWlbCal").addEventListener("mousedown", (e) => {
   if (calPop.classList.contains("open") && calTarget === dayEl) closeCal();
   else openCal(dayEl);
 });
+$("#btnWlb34Cal").addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  const dayEl = $('#sheetWlb34 [data-f="header.day"]');
+  if (calPop.classList.contains("open") && calTarget === dayEl) closeCal();
+  else openCal(dayEl);
+});
 $("#btnWl2Cal").addEventListener("mousedown", (e) => {
   e.preventDefault();
   const dateEl = $('#wl2Sheet [data-w2="date"]');
@@ -1611,7 +1658,7 @@ shiftMenu.addEventListener("mousedown", (e) => {
   closeShift();
 });
 document.addEventListener("mousedown", (e) => {
-  if (calPop.classList.contains("open") && !e.target.closest("#calPop") && !e.target.closest("[data-cal]") && !e.target.closest("#btnWlCal") && !e.target.closest("#btnWlbCal") && !e.target.closest("#btnWl2Cal")) closeCal();
+  if (calPop.classList.contains("open") && !e.target.closest("#calPop") && !e.target.closest("[data-cal]") && !e.target.closest("#btnWlCal") && !e.target.closest("#btnWlbCal") && !e.target.closest("#btnWlb34Cal") && !e.target.closest("#btnWl2Cal")) closeCal();
   if (shiftMenu.classList.contains("open") && !e.target.closest("#shiftMenu") && !e.target.closest("[data-shift-pick]")) closeShift();
 });
 function getLinkedPosInput(nameEl) {
@@ -1634,7 +1681,7 @@ function pickStaff(item) {
   acTarget.dispatchEvent(new Event("input", { bubbles: true }));
   const posEl = getLinkedPosInput(acTarget);
   const isSup = !!(posEl && posEl.closest("#supSheet"));
-  const useShortPos = !!(posEl && (isSup || posEl.closest("#sheetWlb") || (posEl.closest("#memo2Sheet") && /^rows\.\d+\.pos$/.test(posEl.dataset.m2 || ""))));
+  const useShortPos = !!(posEl && (isSup || posEl.closest(".sheet-wlb") || (posEl.closest("#memo2Sheet") && /^rows\.\d+\.pos$/.test(posEl.dataset.m2 || ""))));
   if (posEl && item.position) {
     posEl.value = isSup ? formatSupPos(item.position, item.name) : (useShortPos ? formatWlbPos(item.position, item.name) : item.position);
     posEl.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1680,13 +1727,13 @@ document.addEventListener("focusout", (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.staff === "1") {
     const posEl = getLinkedPosInput(el);
-    const useShortPos = !!(posEl && (posEl.closest("#supSheet") || posEl.closest("#sheetWlb") || (posEl.closest("#memo2Sheet") && /^rows\.\d+\.pos$/.test(posEl.dataset.m2 || ""))));
+    const useShortPos = !!(posEl && (posEl.closest("#supSheet") || posEl.closest(".sheet-wlb") || (posEl.closest("#memo2Sheet") && /^rows\.\d+\.pos$/.test(posEl.dataset.m2 || ""))));
     const posVal = (posEl && !useShortPos) ? posEl.value : (el.dataset.staffRole || "");
     if (el.value.trim().length >= 2) rememberStaff(el.value, posVal, !posEl && !!el.dataset.staffRole);
     setTimeout(() => { if (acTarget === el && document.activeElement !== el) closeAc(); }, 120);
   }
   // เมื่อพิมพ์ตำแหน่งในใบที่ 1 (scrub1Pos..4Pos) หรือใบที่ 2 ให้จำคู่กับชื่อในแถวเดียวกันด้วย (ไม่ทับตำแหน่งเต็มของฐานกลางจากใบที่ใช้ RN)
-  if (el.dataset && el.dataset.f && /^team[1-3]\.scrub[1-6]Pos$/.test(el.dataset.f) && !el.closest("#sheetWlb")) {
+  if (el.dataset && el.dataset.f && /^team[1-3]\.scrub[1-6]Pos$/.test(el.dataset.f) && !el.closest(".sheet-wlb")) {
     const namePath = el.dataset.f.replace(/Pos$/, "");
     const scope = el.closest(".sheet") || $("#sheet");
     const nameEl = scope ? scope.querySelector(`[data-f="${namePath}"]`) : null;
@@ -1908,18 +1955,21 @@ const WLB_DEFAULT_TITLE = "บันทึกค่าตอบแทน Work lo
 const WLB_DEFAULT_VERIFIER_NAME = "(นางประไพ ใจเติบ)";
 const WLB_DEFAULT_VERIFIER_TITLE = "หัวหน้างานห้องผ่าตัด";
 const emptyWlbSummary = () => ({ name: "", pos: "", amount: "", over: "", manualName: false, manualPos: false, manualAmt: false, manualOver: false });
-function newWlbRecord() {
+function newWlbRecord(type = "wlb") {
   return {
-    ...newRecord(), type: "wlb",
+    ...newRecord(), type,
+    hasTeam3: false,
     title: WLB_DEFAULT_TITLE,
     verifierName: WLB_DEFAULT_VERIFIER_NAME,
     verifierTitle: WLB_DEFAULT_VERIFIER_TITLE,
     summary: Array.from({ length: WLB_MIN_SUMMARY }, emptyWlbSummary)
   };
 }
-function normalizeWlb(r) {
+const newWlb34Record = () => newWlbRecord("wlb34");
+function normalizeWlb(r, type = (r?.type === "wlb34" ? "wlb34" : "wlb")) {
   const n = normalize(r ? { ...r } : {});
-  n.type = "wlb";
+  n.type = type;
+  if (type === "wlb34") n.hasTeam3 = false;
   const rawTitle = typeof n.title === "string" ? n.title.trim() : "";
   n.title = (!rawTitle || rawTitle === WLB_LEGACY_TITLE) ? WLB_DEFAULT_TITLE : rawTitle;
   n.verifierName = (typeof n.verifierName === "string" && n.verifierName.trim()) ? n.verifierName : WLB_DEFAULT_VERIFIER_NAME;
@@ -1945,14 +1995,24 @@ function normalizeWlb(r) {
   });
   return n;
 }
-function wlCtx(isB = isWlbTab()) {
-  return isB
-    ? { isB: true, sheetEl: $("#sheetWlb"), halvesEl: $("#halvesWlb"), totalsEl: $("#totalsWrapWlb"),
-        titleEl: null, signerEl: $("#lblSignerWlb"), signerTitleEl: $("#lblSignerTitleWlb"),
-        pfx: "wlb-", rec: currentWlb }
-    : { isB: false, sheetEl: $("#sheet"), halvesEl: $("#halves"), totalsEl: $("#totalsWrap"),
-        titleEl: $("#lblTitle"), signerEl: $("#lblSigner"), signerTitleEl: $("#lblSignerTitle"),
-        pfx: "", rec: current };
+function wlCtx(kind) {
+  const rk = resolveWlKind(kind);
+  if (rk === "wlb34") {
+    return { kind: "wlb34", isB: true, sheetEl: $("#sheetWlb34"), halvesEl: $("#halvesWlb34"), totalsEl: $("#totalsWrapWlb34"),
+      titleEl: null, signerEl: $("#lblSignerWlb34"), signerTitleEl: $("#lblSignerTitleWlb34"),
+      pfx: "wlb34-", rec: currentWlb34,
+      labels: { team1: "รายชื่อทีม 3", team2: "รายชื่อทีม 4" }, teamNums: { team1: "3", team2: "4" } };
+  }
+  if (rk === "wlb") {
+    return { kind: "wlb", isB: true, sheetEl: $("#sheetWlb"), halvesEl: $("#halvesWlb"), totalsEl: $("#totalsWrapWlb"),
+      titleEl: null, signerEl: $("#lblSignerWlb"), signerTitleEl: $("#lblSignerTitleWlb"),
+      pfx: "wlb-", rec: currentWlb,
+      labels: { team1: "รายชื่อทีม 1", team2: "รายชื่อทีม 2", team3: "รายชื่อทีม 3" }, teamNums: { team1: "1", team2: "2", team3: "3" } };
+  }
+  return { kind: "wl", isB: false, sheetEl: $("#sheet"), halvesEl: $("#halves"), totalsEl: $("#totalsWrap"),
+    titleEl: $("#lblTitle"), signerEl: $("#lblSigner"), signerTitleEl: $("#lblSignerTitle"),
+    pfx: "", rec: current,
+    labels: { team1: "รายชื่อทีม 1", team2: "รายชื่อทีม 2", team3: "รายชื่อทีม 3" }, teamNums: { team1: "1", team2: "2", team3: "3" } };
 }
 function teamHasData(tm) {
   if (!tm) return false;
@@ -2003,12 +2063,11 @@ function syncTeam3Btn(rec = activeWlRec()) {
   btn.title = on ? "กำลังแสดง 3 ทีม — คลิกเพื่อกลับเป็น 2 ทีม (ข้อมูลทีม 3 ยังเก็บไว้)" : "คลิกเพื่อเพิ่มตารางทีม 3 ต่อจากทีม 2";
 }
 
-function buildWlbSheet() {
-  const { sheetEl, halvesEl, totalsEl, signerEl, signerTitleEl, pfx, rec } = wlCtx(true);
+function buildWlbSheet(kind = "wlb") {
+  const { kind: rk, sheetEl, halvesEl, totalsEl, signerEl, signerTitleEl, pfx, rec, labels } = wlCtx(kind);
   const n = WLB_ROWS;
-  const is3 = !!rec?.hasTeam3;
+  const is3 = rk === "wlb" && !!rec?.hasTeam3;
   const teams = is3 ? ["team1", "team2", "team3"] : ["team1", "team2"];
-  const labels = { team1: "รายชื่อทีม 1", team2: "รายชื่อทีม 2", team3: "รายชื่อทีม 3" };
   sheetEl.classList.toggle("three-teams", is3);
   signerEl.textContent = settings.signerName ? `(${settings.signerName})` : "(นางสาลินี พุทธขิน)";
   signerTitleEl.textContent = settings.signerTitle || "หัวหน้ากลุ่มงานการพยาบาลผู้ป่วยห้องผ่าตัด";
@@ -2050,8 +2109,8 @@ function buildWlbSheet() {
         `<th${idx > 0 ? ' class="mid-sep"' : ""}>ชื่อ-สกุล</th><th>HN/AN</th><th>Diag</th><th>Operation</th><th>เล็ก</th><th>ใหญ่</th>`
       ).join("")}</tr>` +
     `</thead><tbody>${rows}</tbody></table>`;
-  renderWlbSummaryDom();
-  if (isWlbTab()) syncTeam3Btn(rec);
+  renderWlbSummaryDom(rk);
+  if (rk === activeTab) syncTeam3Btn(rec);
 }
 function wlbDesiredSummaryCount(rec, collectedLen = 0) {
   const arr = Array.isArray(rec?.summary) ? rec.summary : [];
@@ -2064,10 +2123,10 @@ function wlbDesiredSummaryCount(rec, collectedLen = 0) {
   }
   return Math.max(WLB_MIN_SUMMARY, collectedLen, maxManual);
 }
-function renderWlbSummaryDom(count = Math.max(WLB_MIN_SUMMARY, currentWlb?.summary?.length || WLB_MIN_SUMMARY)) {
-  const sheetEl = $("#sheetWlb");
-  const totalsEl = $("#totalsWrapWlb");
+function renderWlbSummaryDom(kind = "wlb", count) {
+  const { sheetEl, totalsEl, pfx, rec } = wlCtx(kind);
   if (!sheetEl || !totalsEl) return;
+  if (count === undefined) count = Math.max(WLB_MIN_SUMMARY, rec?.summary?.length || WLB_MIN_SUMMARY);
   const prevCls = `${sheetEl.classList.contains("sum-md")}${sheetEl.classList.contains("sum-lg")}${sheetEl.classList.contains("sum-xl")}`;
   sheetEl.classList.toggle("sum-md", count >= 5 && count <= 6);
   sheetEl.classList.toggle("sum-lg", count >= 7 && count <= 8);
@@ -2087,9 +2146,9 @@ function renderWlbSummaryDom(count = Math.max(WLB_MIN_SUMMARY, currentWlb?.summa
       `</span>` +
       `<span>รวมเงิน</span>` +
       `<span class="wlb-sum-pay">` +
-        `<input class="wlb-sum-amt auto-fit-in" data-f="summary.${i}.amount" id="wlb-sum-amt-${i}" title="ยอดรวมค่าตอบแทน">` +
+        `<input class="wlb-sum-amt auto-fit-in" data-f="summary.${i}.amount" id="${pfx}sum-amt-${i}" title="ยอดรวมค่าตอบแทน">` +
         `<span class="wlb-sum-slash" aria-hidden="true">/</span>` +
-        `<input class="wlb-sum-over auto-fit-in" data-f="summary.${i}.over" id="wlb-sum-over-${i}" title="ยอดเบิกส่วนเกินจากค่าเริ่มต้น (หัก 770 / 400 / คงที่ 350)">` +
+        `<input class="wlb-sum-over auto-fit-in" data-f="summary.${i}.over" id="${pfx}sum-over-${i}" title="ยอดเบิกส่วนเกินจากค่าเริ่มต้น (หัก 770 / 400 / คงที่ 350)">` +
       `</span>` +
       `<span>บาท</span>` +
     `</div>`
@@ -2134,8 +2193,8 @@ function isFixedSupportPerson(nm, pos = "") {
   }
   return false;
 }
-function recalcWlb() {
-  const rec = currentWlb;
+function recalcWlb(kind = (activeTab === "wlb34" ? "wlb34" : "wlb")) {
+  const { kind: rk, sheetEl, rec, teamNums } = wlCtx(kind);
   if (!rec) return;
   if (!Array.isArray(rec.summary)) rec.summary = [];
   const teams = activeTeams(rec);
@@ -2150,10 +2209,9 @@ function recalcWlb() {
   const desired = wlbDesiredSummaryCount(rec, collected.length);
   while (rec.summary.length < desired) rec.summary.push(emptyWlbSummary());
   if (rec.summary.length > desired) rec.summary.length = desired;
-  renderWlbSummaryDom(desired);
+  renderWlbSummaryDom(rk, desired);
 
   const fmtNum = (v) => Number(v || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 });
-  const sheetEl = $("#sheetWlb");
   for (let i = 0; i < desired; i++) {
     const slot = rec.summary[i] || (rec.summary[i] = emptyWlbSummary());
     if (!slot.manualName) slot.name = collected[i]?.nm || "";
@@ -2173,11 +2231,12 @@ function recalcWlb() {
                     scrubs: [1, 2, 3].filter((k) => (rec[teamKey]?.["scrub" + k] || "").trim()).length };
         const isAssist = isAssistantPerson(curName, effPos);
         const isFixed = !isAssist && isFixedSupportPerson(curName, effPos);
+        const tNum = teamNums[teamKey] || teamKey.slice(-1);
         if (c.s + c.b) {
           if (isFixed) {
             if (!slot.manualAmt) slot.amount = "350";
             if (!slot.manualOver) slot.over = "0";
-            hintTitle = `ทีม ${teamKey.slice(-1)} · ${effPos || "ผู้ช่วยเหลือคนไข้/พนักงานเปล"} (คงที่ 350 บาท · หักฐาน = 0)`;
+            hintTitle = `ทีม ${tNum} · ${effPos || "ผู้ช่วยเหลือคนไข้/พนักงานเปล"} (คงที่ 350 บาท · หักฐาน = 0)`;
           } else {
             const baseMin = isAssist ? Number(settings.assistMinTotal ?? 400) : Number(settings.minTotal ?? 770);
             const pay = isAssist
@@ -2186,7 +2245,7 @@ function recalcWlb() {
             const excess = Math.max(0, Math.round((pay.final - baseMin) * 100) / 100);
             if (!slot.manualAmt) slot.amount = fmtNum(pay.final);
             if (!slot.manualOver) slot.over = fmtNum(excess);
-            hintTitle = `ทีม ${teamKey.slice(-1)} · ${isAssist ? "ผู้ช่วยพยาบาล พกส." : "RN"} (เล็ก ${c.s} ใหญ่ ${c.b} = ${fmtNum(pay.raw)}${pay.floored ? "→ขั้นต่ำ " + fmtNum(pay.final) : ""} · หัก ${baseMin} = ${fmtNum(excess)})`;
+            hintTitle = `ทีม ${tNum} · ${isAssist ? "ผู้ช่วยพยาบาล พกส." : "RN"} (เล็ก ${c.s} ใหญ่ ${c.b} = ${fmtNum(pay.raw)}${pay.floored ? "→ขั้นต่ำ " + fmtNum(pay.final) : ""} · หัก ${baseMin} = ${fmtNum(excess)})`;
           }
         } else {
           if (!slot.manualAmt) slot.amount = "";
@@ -2213,9 +2272,10 @@ function recalcWlb() {
     }
   }
 }
-function buildSheet(isB = false) {
-  if (isB) return buildWlbSheet();
-  const { sheetEl, halvesEl, totalsEl, titleEl, signerEl, signerTitleEl, pfx, rec } = wlCtx(false);
+function buildSheet(kind = false) {
+  const rk = resolveWlKind(kind);
+  if (isWlbKind(rk)) return buildWlbSheet(rk);
+  const { sheetEl, halvesEl, totalsEl, titleEl, signerEl, signerTitleEl, pfx, rec } = wlCtx("wl");
   const n = settings.rows;
   const is3 = !!rec?.hasTeam3;
   const teams = is3 ? ["team1", "team2", "team3"] : ["team1", "team2"];
@@ -2272,7 +2332,7 @@ function buildSheet(isB = false) {
     `</div>`;
   totalsEl.querySelectorAll(".lblTotal").forEach((e) => (e.textContent = settings.totalLabel));
   totalsEl.querySelectorAll(".lblAssistTotal").forEach((e) => (e.textContent = settings.assistTotalLabel || DEFAULT_SETTINGS.assistTotalLabel));
-  if (isB === isWlbTab()) syncTeam3Btn(rec);
+  if (activeTab === "wl") syncTeam3Btn(rec);
 }
 
 // คงขนาดตัวอักษรทุกช่องให้เท่ากัน ยกเว้นช่อง Diagnosis (ชื่อโรค) และ Operation (การผ่าตัด) ที่ย่ออัตโนมัติเมื่อข้อความยาว
@@ -2411,8 +2471,8 @@ function teamHasAssistant(t, rec = activeWlRec()) {
   }
   return false;
 }
-function syncAssistVisibility(isB = isWlbTab()) {
-  const { pfx, rec } = wlCtx(isB);
+function syncAssistVisibility(kind) {
+  const { pfx, rec } = wlCtx(kind);
   const teams = activeTeams(rec);
   let anyAssist = false;
   for (const t of teams) {
@@ -2424,8 +2484,8 @@ function syncAssistVisibility(isB = isWlbTab()) {
   const row = $("#" + pfx + "assistTotalsRow");
   if (row) row.classList.toggle("all-no-assist", !anyAssist);
 }
-function syncScrub4Visibility(isB = isWlbTab()) {
-  const { pfx, rec } = wlCtx(isB);
+function syncScrub4Visibility(kind) {
+  const { pfx, rec } = wlCtx(kind);
   for (const t of activeTeams(rec)) {
     for (const k of [4, 5, 6]) {
       const row = $("#" + pfx + "scrub" + k + "-" + t);
@@ -2435,8 +2495,8 @@ function syncScrub4Visibility(isB = isWlbTab()) {
     }
   }
 }
-function fillSheet(isB = false) {
-  const { sheetEl, rec } = wlCtx(isB);
+function fillSheet(kind = false) {
+  const { kind: rk, isB, sheetEl, rec } = wlCtx(kind);
   for (const el of sheetEl.querySelectorAll("[data-f]")) {
     const v = getPath(rec, el.dataset.f);
     if (el.classList.contains("tick")) el.textContent = v ? "✓" : "";
@@ -2448,11 +2508,11 @@ function fillSheet(isB = false) {
     }
   }
   if (isB) sheetEl.querySelectorAll(".op-flow").forEach(fitOpFlow);
-  if (isB && !blankMode) recalcWlb();
-  if (isB === isWlbTab()) syncTeam3Btn(rec);
-  syncScrub4Visibility(isB);
-  syncAssistVisibility(isB);
-  updateHints(isB);
+  if (isB && !blankMode) recalcWlb(rk);
+  if (rk === activeTab) syncTeam3Btn(rec);
+  syncScrub4Visibility(rk);
+  syncAssistVisibility(rk);
+  updateHints(rk);
 }
 function teamCounts(t, rec = activeWlRec()) {
   const rows = rec[t].rows.slice(0, settings.rows);
@@ -2467,10 +2527,11 @@ function calcPay(c, rateSmall, rateBig, minTotal) {
   const final = minT > 0 ? Math.max(minT, raw) : raw;
   return { raw, final, floored: minT > 0 && raw < minT };
 }
-function recalc(isB = isWlbTab()) {
-  if (isB) return recalcWlb();
+function recalc(kind) {
+  const rk = resolveWlKind(kind);
+  if (isWlbKind(rk)) return recalcWlb(rk);
   if (!settings.autoCalc) return;
-  const { sheetEl, rec } = wlCtx(false);
+  const { sheetEl, rec } = wlCtx("wl");
   for (const t of activeTeams(rec)) {
     const c = teamCounts(t, rec);
     const pNurse = calcPay(c, settings.rateSmall, settings.rateBig, settings.minTotal);
@@ -2481,8 +2542,8 @@ function recalc(isB = isWlbTab()) {
     const el2 = sheetEl.querySelector(`[data-f="${t}.assistTotal"]`); if (el2) { el2.value = rec[t].assistTotal; fit(el2); }
   }
 }
-function updateHints(isB = isWlbTab()) {
-  if (isB) return;
+function updateHints(kind) {
+  if (isWlbKind(kind)) return;
   const { pfx, rec } = wlCtx(false);
   const is3 = !!rec?.hasTeam3;
   for (const t of activeTeams(rec)) {
@@ -3024,12 +3085,16 @@ function changed(skipRecalc = false) {
   if (blankMode) return;
   if (activeTab === "wl") {
     current.updatedAt = Date.now();
-    if (!skipRecalc) recalc(false);
-    updateHints(false);
+    if (!skipRecalc) recalc("wl");
+    updateHints("wl");
   } else if (activeTab === "wlb") {
     currentWlb.updatedAt = Date.now();
-    if (!skipRecalc) recalc(true);
-    updateHints(true);
+    if (!skipRecalc) recalc("wlb");
+    updateHints("wlb");
+  } else if (activeTab === "wlb34") {
+    currentWlb34.updatedAt = Date.now();
+    if (!skipRecalc) recalc("wlb34");
+    updateHints("wlb34");
   } else if (activeTab === "memo") {
     currentMemo.updatedAt = Date.now();
   } else if (activeTab === "memo2") {
@@ -3053,6 +3118,10 @@ function saveNow() {
       wlbRecords[currentWlb.id] = currentWlb;
       localStorage.setItem(LS.wlbRec, JSON.stringify(wlbRecords));
       localStorage.setItem(LS.wlbCur, currentWlb.id);
+    } else if (activeTab === "wlb34") {
+      wlb34Records[currentWlb34.id] = currentWlb34;
+      localStorage.setItem(LS.wlb34Rec, JSON.stringify(wlb34Records));
+      localStorage.setItem(LS.wlb34Cur, currentWlb34.id);
     } else if (activeTab === "memo") {
       memoRecords[currentMemo.id] = currentMemo;
       localStorage.setItem(LS.memoRec, JSON.stringify(memoRecords));
@@ -3086,6 +3155,10 @@ function refreshRecordList() {
     const list = Object.values(wlbRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     sel.innerHTML = list.map((r) => `<option value="${r.id}">${escapeHtml(recordLabel(r))}</option>`).join("");
     sel.value = currentWlb.id;
+  } else if (activeTab === "wlb34") {
+    const list = Object.values(wlb34Records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    sel.innerHTML = list.map((r) => `<option value="${r.id}">${escapeHtml(recordLabel(r))}</option>`).join("");
+    sel.value = currentWlb34.id;
   } else if (activeTab === "memo") {
     const list = Object.values(memoRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     sel.innerHTML = list.map((r) => `<option value="${r.id}">${escapeHtml(memoLabel(r))}</option>`).join("");
@@ -3104,8 +3177,9 @@ function refreshRecordList() {
     sel.value = currentSup.id;
   }
 }
-function openRecord(r) { current = normalize(r); buildSheet(false); fillSheet(false); saveNow(); fitZoom(); }
-function openWlbRecord(r) { currentWlb = normalizeWlb(r); buildSheet(true); fillSheet(true); saveNow(); fitZoom(); }
+function openRecord(r) { current = normalize(r); buildSheet("wl"); fillSheet("wl"); saveNow(); fitZoom(); }
+function openWlbRecord(r) { currentWlb = normalizeWlb(r, "wlb"); buildSheet("wlb"); fillSheet("wlb"); saveNow(); fitZoom(); }
+function openWlb34Record(r) { currentWlb34 = normalizeWlb(r, "wlb34"); buildSheet("wlb34"); fillSheet("wlb34"); saveNow(); fitZoom(); }
 function openMemo(m) { currentMemo = normalizeMemo(m); fillMemo(); saveNow(); }
 function openMemo2(m) { currentMemo2 = normalizeMemo2(m); fillMemo2(); saveNow(); }
 function openWl2(w) { currentWl2 = normalizeWl2(w); fillWl2(); saveNow(); }
@@ -3113,7 +3187,7 @@ function openSup(s) { currentSup = normalizeSup(s); fillSup(); saveNow(); }
 
 function refitActiveSheet() {
   if (document.body.classList.contains("locked")) return;
-  const map = { wl: "#sheet", wlb: "#sheetWlb", memo: "#memoSheet", memo2: "#memo2Sheet", wl2: "#wl2Sheet", sup: "#supSheet" };
+  const map = { wl: "#sheet", wlb: "#sheetWlb", wlb34: "#sheetWlb34", memo: "#memoSheet", memo2: "#memo2Sheet", wl2: "#wl2Sheet", sup: "#supSheet" };
   const root = $(map[activeTab] || "#sheet");
   if (root) {
     root.querySelectorAll("input:not(.op-t), textarea").forEach(fit);
@@ -3129,14 +3203,16 @@ function switchTab(tab) {
   document.body.classList.toggle("mode-memo2", activeTab === "memo2");
   document.body.classList.toggle("mode-wl2", activeTab === "wl2");
   document.body.classList.toggle("mode-wlb", activeTab === "wlb");
+  document.body.classList.toggle("mode-wlb34", activeTab === "wlb34");
   document.body.classList.toggle("mode-sup", activeTab === "sup");
   $("#tabWl").classList.toggle("active", activeTab === "wl");
   $("#tabMemo").classList.toggle("active", activeTab === "memo");
   $("#tabMemo2").classList.toggle("active", activeTab === "memo2");
   $("#tabWl2").classList.toggle("active", activeTab === "wl2");
   $("#tabWlb").classList.toggle("active", activeTab === "wlb");
+  $("#tabWlb34").classList.toggle("active", activeTab === "wlb34");
   $("#tabSup").classList.toggle("active", activeTab === "sup");
-  const isLandscape = activeTab === "wl" || activeTab === "wl2" || activeTab === "wlb" || activeTab === "sup";
+  const isLandscape = activeTab === "wl" || activeTab === "wl2" || activeTab === "wlb" || activeTab === "wlb34" || activeTab === "sup";
   $("#pageStyle").textContent = isLandscape
     ? "@page { size: A4 landscape; margin: 7mm; }"
     : "@page { size: A4 portrait; margin: 0; }";
@@ -3152,11 +3228,13 @@ $("#tabMemo").onclick = () => switchTab("memo");
 $("#tabMemo2").onclick = () => switchTab("memo2");
 $("#tabWl2").onclick = () => switchTab("wl2");
 $("#tabWlb").onclick = () => switchTab("wlb");
+$("#tabWlb34").onclick = () => switchTab("wlb34");
 $("#tabSup").onclick = () => switchTab("sup");
 
-/* ---------- Sheet 1 & Sheet 5 (ใบบันทึก Work load 2) Events ---------- */
-function bindWlSheetEvents(sheetEl, isB) {
-  const getRec = () => (isB ? currentWlb : current);
+/* ---------- Sheet 1 & Sheet 5 / 5.2 (ใบบันทึก Work load 2) Events ---------- */
+function bindWlSheetEvents(sheetEl, kind) {
+  const rk = resolveWlKind(kind), isB = isWlbKind(rk);
+  const getRec = () => wlCtx(rk).rec;
   sheetEl.addEventListener("input", (e) => {
     const el = e.target; if (!el.dataset.f) return;
     const rec = getRec();
@@ -3236,9 +3314,9 @@ function bindWlSheetEvents(sheetEl, isB) {
       if (smO) rec.summary[Number(smO[1])].manualOver = !!el.value.trim();
     }
     changed(/\.(total|assistTotal)$/.test(el.dataset.f) || /^summary\.\d+\.(amount|over)$/.test(el.dataset.f));
-    if (/\.scrub[4-6]$/.test(el.dataset.f)) syncScrub4Visibility(isB);
-    if (!isB && /\.scrub[1-6](Pos)?$/.test(el.dataset.f)) syncAssistVisibility(false);
-    if (/^(team[23]\.scrub[1-6](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
+    if (/\.scrub[4-6]$/.test(el.dataset.f)) syncScrub4Visibility(rk);
+    if (!isB && /\.scrub[1-6](Pos)?$/.test(el.dataset.f)) syncAssistVisibility("wl");
+    if (rk !== "wlb34" && /^(team[23]\.scrub[1-6](Pos)?|header\.(day|month|year|shift))$/.test(el.dataset.f)) {
       syncTeam2ToMemo(false, rec);
     }
   });
@@ -3252,7 +3330,7 @@ function bindWlSheetEvents(sheetEl, isB) {
         const other = f.endsWith(".small") ? f.replace(/small$/, "big") : f.replace(/big$/, "small");
         setPath(rec, other, false);
       }
-      fillSheet(isB); changed();
+      fillSheet(rk); changed();
       return;
     }
     const opCell = e.target.closest(".op-flow-cell");
@@ -3320,8 +3398,9 @@ function bindWlSheetEvents(sheetEl, isB) {
     if (next) { e.preventDefault(); next.focus(); }
   });
 }
-bindWlSheetEvents($("#sheet"), false);
-bindWlSheetEvents($("#sheetWlb"), true);
+bindWlSheetEvents($("#sheet"), "wl");
+bindWlSheetEvents($("#sheetWlb"), "wlb");
+bindWlSheetEvents($("#sheetWlb34"), "wlb34");
 
 /* ---------- Sheet 2 (Memo) Events ---------- */
 const memoSheet = $("#memoSheet");
@@ -3548,6 +3627,7 @@ $("#recordSelect").addEventListener("change", (e) => {
   const id = e.target.value;
   if (activeTab === "wl" && records[id]) openRecord(records[id]);
   else if (activeTab === "wlb" && wlbRecords[id]) openWlbRecord(wlbRecords[id]);
+  else if (activeTab === "wlb34" && wlb34Records[id]) openWlb34Record(wlb34Records[id]);
   else if (activeTab === "memo" && memoRecords[id]) openMemo(memoRecords[id]);
   else if (activeTab === "memo2" && memo2Records[id]) openMemo2(memo2Records[id]);
   else if (activeTab === "wl2" && wl2Records[id]) openWl2(wl2Records[id]);
@@ -3556,6 +3636,7 @@ $("#recordSelect").addEventListener("change", (e) => {
 $("#btnNew").onclick = () => {
   if (activeTab === "wl") openRecord(newRecord());
   else if (activeTab === "wlb") openWlbRecord(newWlbRecord());
+  else if (activeTab === "wlb34") openWlb34Record(newWlb34Record());
   else if (activeTab === "memo") openMemo(newMemoRecord());
   else if (activeTab === "memo2") openMemo2(newMemo2Record());
   else if (activeTab === "wl2") openWl2(newWl2Record());
@@ -3568,6 +3649,9 @@ $("#btnCopy").onclick = () => {
   } else if (activeTab === "wlb") {
     const c = JSON.parse(JSON.stringify(currentWlb)); c.id = uid(); c.updatedAt = Date.now();
     openWlbRecord(c);
+  } else if (activeTab === "wlb34") {
+    const c = JSON.parse(JSON.stringify(currentWlb34)); c.id = uid(); c.updatedAt = Date.now();
+    openWlb34Record(c);
   } else if (activeTab === "memo") {
     const c = JSON.parse(JSON.stringify(currentMemo)); c.id = uid(); c.updatedAt = Date.now();
     openMemo(c);
@@ -3611,6 +3695,11 @@ $("#btnDelete").onclick = () => {
     delete wlbRecords[currentWlb.id];
     const rest = Object.values(wlbRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     openWlbRecord(rest[0] || newWlbRecord());
+  } else if (activeTab === "wlb34") {
+    if (!confirm(`ลบบันทึก Work load 2 (ทีม 3-4) "${recordLabel(currentWlb34)}" ใช่หรือไม่?`)) return;
+    delete wlb34Records[currentWlb34.id];
+    const rest = Object.values(wlb34Records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    openWlb34Record(rest[0] || newWlb34Record());
   } else if (activeTab === "memo") {
     if (!confirm(`ลบบันทึกข้อความ "${memoLabel(currentMemo)}" ใช่หรือไม่?`)) return;
     delete memoRecords[currentMemo.id];
@@ -3646,6 +3735,9 @@ $("#btnExport").onclick = () => {
   } else if (activeTab === "wlb") {
     const h = currentWlb.header;
     download(`workload2_${safeName(h.year)}-${safeName(h.month)}-${safeName(h.day)}_เวร${safeName(h.shift)}.json`, currentWlb);
+  } else if (activeTab === "wlb34") {
+    const h = currentWlb34.header;
+    download(`workload2_team3-4_${safeName(h.year)}-${safeName(h.month)}-${safeName(h.day)}_เวร${safeName(h.shift)}.json`, currentWlb34);
   } else if (activeTab === "memo") {
     download(`memo_ขอเสริม_${safeName(currentMemo.date)}.json`, currentMemo);
   } else if (activeTab === "memo2") {
@@ -3662,26 +3754,30 @@ $("#importInput").onchange = async (e) => {
   const file = e.target.files[0]; e.target.value = ""; if (!file) return;
   try {
     const obj = JSON.parse(await file.text());
-    if (Array.isArray(obj.records) || Array.isArray(obj.wlbRecords) || Array.isArray(obj.memoRecords) || Array.isArray(obj.memo2Records) || Array.isArray(obj.wl2Records) || Array.isArray(obj.supRecords) || Array.isArray(obj.staffList)) {
-      let cWl = 0, cWlb = 0, cMemo = 0, cMemo2 = 0, cWl2 = 0, cSup = 0, cStaff = 0;
+    if (Array.isArray(obj.records) || Array.isArray(obj.wlbRecords) || Array.isArray(obj.wlb34Records) || Array.isArray(obj.memoRecords) || Array.isArray(obj.memo2Records) || Array.isArray(obj.wl2Records) || Array.isArray(obj.supRecords) || Array.isArray(obj.staffList)) {
+      let cWl = 0, cWlb = 0, cWlb34 = 0, cMemo = 0, cMemo2 = 0, cWl2 = 0, cSup = 0, cStaff = 0;
       (obj.records || []).forEach((r) => { const n = normalize(r); records[n.id] = n; cWl++; });
-      (obj.wlbRecords || []).forEach((r) => { const n = normalizeWlb(r); wlbRecords[n.id] = n; cWlb++; });
+      (obj.wlbRecords || []).forEach((r) => { const n = normalizeWlb(r, "wlb"); wlbRecords[n.id] = n; cWlb++; });
+      (obj.wlb34Records || []).forEach((r) => { const n = normalizeWlb(r, "wlb34"); wlb34Records[n.id] = n; cWlb34++; });
       (obj.memoRecords || []).forEach((m) => { const n = normalizeMemo(m); memoRecords[n.id] = n; cMemo++; });
       (obj.memo2Records || []).forEach((m) => { const n = normalizeMemo2(m); memo2Records[n.id] = n; cMemo2++; });
       (obj.wl2Records || []).forEach((w) => { const n = normalizeWl2(w); wl2Records[n.id] = n; cWl2++; });
       (obj.supRecords || []).forEach((s) => { const n = normalizeSup(s); supRecords[n.id] = n; cSup++; });
       (obj.staffList || []).forEach((s) => { if (s?.name) { rememberStaff(s.name, s.position || ""); cStaff++; } });
       if (obj.records?.length) openRecord(normalize(obj.records[0]));
-      if (obj.wlbRecords?.length) openWlbRecord(normalizeWlb(obj.wlbRecords[0]));
+      if (obj.wlbRecords?.length) openWlbRecord(normalizeWlb(obj.wlbRecords[0], "wlb"));
+      if (obj.wlb34Records?.length) openWlb34Record(normalizeWlb(obj.wlb34Records[0], "wlb34"));
       if (obj.memoRecords?.length) openMemo(normalizeMemo(obj.memoRecords[0]));
       if (obj.memo2Records?.length) openMemo2(normalizeMemo2(obj.memo2Records[0]));
       if (obj.wl2Records?.length) openWl2(normalizeWl2(obj.wl2Records[0]));
       if (obj.supRecords?.length) openSup(normalizeSup(obj.supRecords[0]));
-      setStatus(`📂 นำเข้า Work load ${cWl + cWlb + cWl2} ใบ, ขอเสริม ${cMemo + cMemo2} ใบ, นิเทศ ${cSup} ใบ, รายชื่อ ${cStaff} คน`);
+      setStatus(`📂 นำเข้า Work load ${cWl + cWlb + cWlb34 + cWl2} ใบ, ขอเสริม ${cMemo + cMemo2} ใบ, นิเทศ ${cSup} ใบ, รายชื่อ ${cStaff} คน`);
     } else if (obj.type === "sup") {
       switchTab("sup"); openSup(normalizeSup(obj)); setStatus("📂 เปิดรายงานนิเทศตรวจการเรียบร้อย");
+    } else if (obj.type === "wlb34") {
+      switchTab("wlb34"); openWlb34Record(normalizeWlb(obj, "wlb34")); setStatus("📂 เปิดใบบันทึก Work load 2 (ทีม 3-4) เรียบร้อย");
     } else if (obj.type === "wlb") {
-      switchTab("wlb"); openWlbRecord(normalizeWlb(obj)); setStatus("📂 เปิดใบบันทึก Work load 2 เรียบร้อย");
+      switchTab("wlb"); openWlbRecord(normalizeWlb(obj, "wlb")); setStatus("📂 เปิดใบบันทึก Work load 2 เรียบร้อย");
     } else if (obj.type === "memo2") {
       switchTab("memo2"); openMemo2(normalizeMemo2(obj)); setStatus("📂 เปิดใบขอเสริม (หอผู้ป่วย/งาน) เรียบร้อย");
     } else if (obj.type === "wl2") {
@@ -3701,15 +3797,19 @@ $("#btnPrint").onclick = () => {
 $("#btnPrintBlank").onclick = () => {
   closeAllPopups();
   blankMode = true;
-  const savedWl = current, savedWlb = currentWlb, savedMemo = currentMemo, savedMemo2 = currentMemo2, savedWl2 = currentWl2, savedSup = currentSup;
+  const savedWl = current, savedWlb = currentWlb, savedWlb34 = currentWlb34, savedMemo = currentMemo, savedMemo2 = currentMemo2, savedWl2 = currentWl2, savedSup = currentSup;
   if (activeTab === "wl") {
     current = normalize({ hasTeam3: !!savedWl.hasTeam3, header: {}, team1: {}, team2: {}, team3: {} });
-    buildSheet(false);
-    fillSheet(false);
+    buildSheet("wl");
+    fillSheet("wl");
   } else if (activeTab === "wlb") {
-    currentWlb = normalizeWlb({ hasTeam3: !!savedWlb.hasTeam3, title: savedWlb.title || WLB_DEFAULT_TITLE, header: {}, team1: {}, team2: {}, team3: {}, verifierName: savedWlb.verifierName || WLB_DEFAULT_VERIFIER_NAME, verifierTitle: savedWlb.verifierTitle || WLB_DEFAULT_VERIFIER_TITLE, summary: [] });
-    buildSheet(true);
-    fillSheet(true);
+    currentWlb = normalizeWlb({ hasTeam3: !!savedWlb.hasTeam3, title: savedWlb.title || WLB_DEFAULT_TITLE, header: {}, team1: {}, team2: {}, team3: {}, verifierName: savedWlb.verifierName || WLB_DEFAULT_VERIFIER_NAME, verifierTitle: savedWlb.verifierTitle || WLB_DEFAULT_VERIFIER_TITLE, summary: [] }, "wlb");
+    buildSheet("wlb");
+    fillSheet("wlb");
+  } else if (activeTab === "wlb34") {
+    currentWlb34 = normalizeWlb({ hasTeam3: false, title: savedWlb34.title || WLB_DEFAULT_TITLE, header: {}, team1: {}, team2: {}, team3: {}, verifierName: savedWlb34.verifierName || WLB_DEFAULT_VERIFIER_NAME, verifierTitle: savedWlb34.verifierTitle || WLB_DEFAULT_VERIFIER_TITLE, summary: [] }, "wlb34");
+    buildSheet("wlb34");
+    fillSheet("wlb34");
   } else if (activeTab === "memo") {
     currentMemo = normalizeMemo({ ...newMemoRecord(), date: "", rows: [emptyMemoRow(), emptyMemoRow(), emptyMemoRow()] });
     fillMemo();
@@ -3725,9 +3825,10 @@ $("#btnPrintBlank").onclick = () => {
   }
   const restore = () => {
     window.removeEventListener("afterprint", restore);
-    current = savedWl; currentWlb = savedWlb; currentMemo = savedMemo; currentMemo2 = savedMemo2; currentWl2 = savedWl2; currentSup = savedSup; blankMode = false;
-    if (activeTab === "wl") { buildSheet(false); fillSheet(false); }
-    else if (activeTab === "wlb") { buildSheet(true); fillSheet(true); }
+    current = savedWl; currentWlb = savedWlb; currentWlb34 = savedWlb34; currentMemo = savedMemo; currentMemo2 = savedMemo2; currentWl2 = savedWl2; currentSup = savedSup; blankMode = false;
+    if (activeTab === "wl") { buildSheet("wl"); fillSheet("wl"); }
+    else if (activeTab === "wlb") { buildSheet("wlb"); fillSheet("wlb"); }
+    else if (activeTab === "wlb34") { buildSheet("wlb34"); fillSheet("wlb34"); }
     else if (activeTab === "memo") fillMemo();
     else if (activeTab === "memo2") fillMemo2();
     else if (activeTab === "wl2") fillWl2();
@@ -3778,8 +3879,9 @@ $("#btnSettingsSave").onclick = () => {
     showGaruda: $("#sShowGaruda").checked };
   localStorage.setItem(LS.set, JSON.stringify(settings));
   dlg.close();
-  buildSheet(false); normalize(current); fillSheet(false);
-  buildSheet(true); normalizeWlb(currentWlb); fillSheet(true);
+  buildSheet("wl"); normalize(current); fillSheet("wl");
+  buildSheet("wlb"); normalizeWlb(currentWlb, "wlb"); fillSheet("wlb");
+  buildSheet("wlb34"); normalizeWlb(currentWlb34, "wlb34"); fillSheet("wlb34");
   fillMemo(); fillMemo2(); changed(); fitZoom();
 };
 $("#garudaFile").onchange = (e) => {
@@ -3792,8 +3894,8 @@ $("#btnResetGaruda").onclick = () => { localStorage.removeItem(LS.garuda); rende
 $("#btnBackup").onclick = () => {
   const d = new Date();
   download(`or_forms_backup_${d.getFullYear() + 543}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.json`,
-    { app: "or-workload-form", version: 4, exportedAt: d.toISOString(), settings, staffList,
-      records: Object.values(records), wlbRecords: Object.values(wlbRecords), memoRecords: Object.values(memoRecords),
+    { app: "or-workload-form", version: 5, exportedAt: d.toISOString(), settings, staffList,
+      records: Object.values(records), wlbRecords: Object.values(wlbRecords), wlb34Records: Object.values(wlb34Records), memoRecords: Object.values(memoRecords),
       memo2Records: Object.values(memo2Records), wl2Records: Object.values(wl2Records), supRecords: Object.values(supRecords) });
 };
 
@@ -3899,7 +4001,7 @@ dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("o
 dz.addEventListener("dragleave", () => dz.classList.remove("over"));
 dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("over"); handleFile(e.dataTransfer.files[0]); });
 document.addEventListener("paste", (e) => {
-  if (activeTab !== "wl" && activeTab !== "wlb") return;
+  if (activeTab !== "wl" && activeTab !== "wlb" && activeTab !== "wlb34") return;
   const item = Array.from(e.clipboardData?.items || []).find((i) => i.type.startsWith("image/"));
   if (item) { e.preventDefault(); panel.classList.add("open"); fitZoom(); handleFile(item.getAsFile()); }
 });
@@ -4008,8 +4110,9 @@ $("#btnRunOcr").onclick = () => runOcrFlow($("#autoScan").checked);
 
 function applyExtract(obj, target, mode) {
   if (Array.isArray(obj)) obj = { rows: obj };
-  const isB = isWlbTab();
-  const rec = isB ? currentWlb : current;
+  const rk = resolveWlKind(activeTab);
+  const isB = isWlbKind(rk);
+  const rec = wlCtx(rk).rec;
   const replace = mode === "replace";
   const str = (v) => (v == null ? "" : String(v).trim());
   const bool = (v) => v === true || v === 1 || ["true", "✓", "/", "x", "1"].includes(String(v).toLowerCase().trim());
@@ -4017,24 +4120,25 @@ function applyExtract(obj, target, mode) {
   if (obj.header) ["work", "day", "month", "year", "shift"].forEach((k) => put("header." + k, obj.header[k]));
   let teams = { team1: obj.team1 || null, team2: obj.team2 || null, team3: obj.team3 || null };
   if (Array.isArray(obj.rows)) {
-    const t = target === "team3" ? "team3" : (target === "team2" ? "team2" : "team1");
+    const t = (target === "team3" && rk !== "wlb34") ? "team3" : (target === "team2" ? "team2" : "team1");
     teams[t] = { ...(teams[t] || {}), rows: [...((teams[t] && teams[t].rows) || []), ...obj.rows] };
   }
   if (target !== "auto") {
+    const destT = (target === "team3" && rk === "wlb34") ? "team2" : target;
     const merged = { rows: [] };
     for (const t of TEAMS) if (teams[t]) {
       ["scrub1", "scrub2", "scrub3", "total"].forEach((k) => { merged[k] = merged[k] || teams[t][k]; });
       merged.rows.push(...(teams[t].rows || []));
     }
-    teams = { team1: null, team2: null, team3: null }; teams[target] = merged;
+    teams = { team1: null, team2: null, team3: null }; teams[destT] = merged;
   }
-  if (teams.team3 && !rec.hasTeam3) {
+  if (teams.team3 && !rec.hasTeam3 && rk !== "wlb34") {
     rec.hasTeam3 = true;
-    buildSheet(isB);
+    buildSheet(rk);
   }
   let added = 0, overflow = 0;
   const maxRows = isB ? WLB_ROWS : settings.rows;
-  for (const t of TEAMS) {
+  for (const t of (rk === "wlb34" ? ["team1", "team2"] : TEAMS)) {
     const src = teams[t]; if (!src) continue;
     ["scrub1", "scrub2", "scrub3"].forEach((k) => {
       put(`${t}.${k}`, src[k]);
@@ -4059,8 +4163,8 @@ function applyExtract(obj, target, mode) {
       added++; i++;
     }
   }
-  fillSheet(isB); changed(); fitZoom();
-  syncTeam2ToMemo(true, rec);
+  fillSheet(rk); changed(); fitZoom();
+  if (rk !== "wlb34") syncTeam2ToMemo(true, rec);
   return { added, overflow };
 }
 $("#btnApply").onclick = () => {
@@ -4086,7 +4190,7 @@ $("#btnInsertSel").onclick = () => {
 /* ---------- Zoom to fit screen ---------- */
 function fitZoom() {
   const wrap = $("#sheetWrap");
-  const paperMap = { wl: "#paperWl", wlb: "#paperWlb", memo: "#paperMemo", memo2: "#paperMemo2", wl2: "#paperWl2", sup: "#paperSup" };
+  const paperMap = { wl: "#paperWl", wlb: "#paperWlb", wlb34: "#paperWlb34", memo: "#paperMemo", memo2: "#paperMemo2", wl2: "#paperWl2", sup: "#paperSup" };
   const paper = $(paperMap[activeTab] || "#paperWl");
   if (!paper) return;
   paper.style.zoom = 1;
@@ -4149,7 +4253,8 @@ function unlockApp() {
   $("#loginErr").textContent = "";
   $("#loginPw").value = "";
   fitZoom();
-  $$("#sheet input, #sheet textarea, #sheetWlb input, #sheetWlb textarea, #memoSheet input, #memoSheet textarea, #memo2Sheet input, #memo2Sheet textarea, #wl2Sheet input, #wl2Sheet textarea, #supSheet input, #supSheet textarea").forEach(fit);
+  $$("#sheet input, #sheet textarea, #sheetWlb input:not(.op-t), #sheetWlb textarea, #sheetWlb34 input:not(.op-t), #sheetWlb34 textarea, #memoSheet input, #memoSheet textarea, #memo2Sheet input, #memo2Sheet textarea, #wl2Sheet input, #wl2Sheet textarea, #supSheet input, #supSheet textarea").forEach(fit);
+  $$("#sheetWlb .op-flow, #sheetWlb34 .op-flow").forEach(fitOpFlow);
 }
 function lockApp() {
   localStorage.removeItem(AUTH_LS);
@@ -4190,10 +4295,17 @@ fillSheet(false);
 
 const startWlbId = localStorage.getItem(LS.wlbCur);
 const sortedWlb = Object.values(wlbRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-currentWlb = normalizeWlb(wlbRecords[startWlbId] || sortedWlb[0] || newWlbRecord());
+currentWlb = normalizeWlb(wlbRecords[startWlbId] || sortedWlb[0] || newWlbRecord(), "wlb");
 wlbRecords[currentWlb.id] = currentWlb;
-buildSheet(true);
-fillSheet(true);
+buildSheet("wlb");
+fillSheet("wlb");
+
+const startWlb34Id = localStorage.getItem(LS.wlb34Cur);
+const sortedWlb34 = Object.values(wlb34Records).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+currentWlb34 = normalizeWlb(wlb34Records[startWlb34Id] || sortedWlb34[0] || newWlb34Record(), "wlb34");
+wlb34Records[currentWlb34.id] = currentWlb34;
+buildSheet("wlb34");
+fillSheet("wlb34");
 
 const startMemoId = localStorage.getItem(LS.memoCur);
 const sortedMemo = Object.values(memoRecords).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
