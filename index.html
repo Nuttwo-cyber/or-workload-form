@@ -398,7 +398,7 @@
   #preview { display:none; width:100%; margin-top:8px; border-radius:8px; border:1px solid #e2e8f0; }
   .panel label.opt { display:flex; gap:6px; align-items:flex-start; margin:4px 0; cursor:pointer; }
   .panel input[type=password], .panel input[type=text], .panel select, .panel textarea,
-  dialog input[type=text], dialog input[type=number], dialog select, dialog textarea {
+  dialog input[type=text], dialog input[type=number], dialog input[type=password], dialog input[type=url], dialog select, dialog textarea {
     font:inherit; font-size:14px; width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; }
   .panel textarea { height:200px; font-family:Consolas, "Sarabun", monospace; font-size:12px; }
   .hint { font-size:12px; color:#64748b; margin:6px 0; }
@@ -421,6 +421,53 @@
   .staff-row:last-child { border-bottom:0; }
   .staff-row.head { background:#f8fafc; font-weight:700; font-size:12.5px; color:#475569; position:sticky; top:0; }
   .staff-empty { padding:18px; text-align:center; color:#64748b; }
+
+  /* ---------- Cloud Sync (Google Sheets) Dialog ---------- */
+  .cloud-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#94a3b8; margin-left:5px; vertical-align:middle; }
+  .cloud-dot.on { background:#16a34a; box-shadow:0 0 0 2px #dcfce7; }
+  #cloudDlg { width:min(920px, 96vw); }
+  .cloud-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .cloud-head h3 { margin:0; }
+  .cloud-tabs { display:inline-flex; gap:4px; background:#e2e8f0; padding:3px; border-radius:9px; }
+  .cloud-tab { border:0; background:transparent; padding:5px 12px; border-radius:7px; cursor:pointer; font:inherit; font-size:13px; color:#334155; }
+  .cloud-tab.active { background:#1e3a8a; color:#fff; font-weight:700; }
+  .cloud-bar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+  .cloud-bar select { width:auto; min-width:165px; }
+  .cloud-bar input[type=text] { flex:1; min-width:210px; }
+  .cloud-msg { font-size:13px; padding:7px 10px; border-radius:8px; margin:6px 0; display:none; }
+  .cloud-msg.show { display:block; }
+  .cloud-msg.ok { background:#dcfce7; color:#166534; }
+  .cloud-msg.err { background:#fee2e2; color:#991b1b; }
+  .cloud-msg.info { background:#e0f2fe; color:#075985; }
+  .cloud-stats { display:flex; gap:10px; flex-wrap:wrap; align-items:center; background:#f8fafc; border:1px solid #e2e8f0;
+                 border-radius:8px; padding:6px 10px; font-size:13px; color:#334155; margin-bottom:8px; }
+  .cloud-stats b { color:#1e3a8a; }
+  .cloud-list { max-height:46vh; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px; }
+  .cloud-item { display:grid; grid-template-columns:128px 158px 1fr 92px 128px; gap:8px; align-items:center;
+                padding:8px 10px; border-bottom:1px solid #f1f5f9; font-size:13px; }
+  .cloud-item:last-child { border-bottom:0; }
+  .cloud-item.head { background:#f8fafc; font-weight:700; font-size:12px; color:#475569; position:sticky; top:0; z-index:1; }
+  .cloud-item:not(.head):hover { background:#f0f9ff; }
+  .cloud-badge { display:inline-block; padding:2px 7px; border-radius:99px; font-size:11.5px; font-weight:600; background:#e0e7ff; color:#1e3a8a; white-space:nowrap; }
+  .cloud-badge.wl { background:#dbeafe; color:#1e40af; }
+  .cloud-badge.wlb { background:#ccfbf1; color:#115e59; }
+  .cloud-badge.wlb34 { background:#cffafe; color:#155e75; }
+  .cloud-badge.memo { background:#fef3c7; color:#92400e; }
+  .cloud-badge.sup { background:#ede9fe; color:#5b21b6; }
+  .cloud-staff { font-size:12.5px; color:#334155; line-height:1.3; word-break:break-word; }
+  .cloud-sub { font-size:11.5px; color:#64748b; }
+  .cloud-cases { font-size:12.5px; text-align:center; white-space:nowrap; }
+  .cloud-acts { display:flex; gap:4px; justify-content:flex-end; }
+  .cloud-steps { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 14px; font-size:13px; line-height:1.55; margin-top:10px; }
+  .cloud-steps ol { margin:6px 0 4px 18px; padding:0; }
+  .cloud-steps li { margin-bottom:4px; }
+  .cloud-pdpa { background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:8px; padding:8px 10px; font-size:12.5px; margin-top:8px; }
+  @media (max-width: 760px) {
+    .cloud-item { grid-template-columns:1fr; gap:4px; }
+    .cloud-item.head { display:none; }
+    .cloud-cases { text-align:left; }
+    .cloud-acts { justify-content:flex-start; }
+  }
 
   @media (max-width: 1100px) {
     .workspace { flex-direction:column; }
@@ -520,6 +567,8 @@
   <button class="btn" id="btnStaff">👥 รายชื่อ (<span id="staffCount">0</span>)</button>
   <button class="btn blue only-wl" id="btnScan">📷 อ่านจากรูปถ่าย</button>
   <button class="btn blue only-memo" id="btnPullWl" title="ดึงวันที่ เวร และรายชื่อ scrub จากใบ Work load ปัจจุบัน">📋 ดึงชื่อจาก Work load</button>
+  <button class="btn blue" id="btnCloudSave" title="บันทึกใบปัจจุบันขึ้น Google Sheets (ใช้ได้ทุกเครื่อง)">☁ บันทึกคลาวด์</button>
+  <button class="btn" id="btnCloud" title="ดูประวัติย้อนหลังบน Google Sheets และตั้งค่าเชื่อมต่อ">☁ ประวัติ/คลาวด์<span class="cloud-dot" id="cloudDot"></span></button>
   <button class="btn" id="btnExport">💾 บันทึกไฟล์</button>
   <button class="btn" id="btnImport">📂 เปิดไฟล์</button>
   <input type="file" id="importInput" accept=".json,application/json" hidden>
@@ -528,7 +577,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v5.5</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v6.0</span>
 </div>
 
 <div class="workspace">
@@ -1034,6 +1083,91 @@
   </div>
 </dialog>
 
+<!-- ==================== CLOUD SYNC (GOOGLE SHEETS) DIALOG ==================== -->
+<dialog id="cloudDlg">
+  <div class="cloud-head">
+    <h3>☁ คลังข้อมูลคลาวด์ (Google Sheets — ฟรี ใช้ได้ทุกเครื่อง)</h3>
+    <div class="cloud-tabs">
+      <button type="button" class="cloud-tab active" id="cTabHistory">📚 ประวัติย้อนหลัง</button>
+      <button type="button" class="cloud-tab" id="cTabSetup">⚙ ตั้งค่า &amp; คู่มือเชื่อมต่อ</button>
+    </div>
+  </div>
+
+  <!-- Pane 1: History & Search -->
+  <div id="cloudPaneHistory">
+    <div class="cloud-bar">
+      <button type="button" class="btn primary sm" id="btnCloudSaveInDlg">☁ บันทึกใบปัจจุบันขึ้นคลาวด์</button>
+      <button type="button" class="btn sm" id="btnCloudRefresh">🔄 โหลดรายการล่าสุด</button>
+      <select id="cloudFilterType" title="กรองตามประเภทแบบฟอร์ม">
+        <option value="all">ทุกแบบฟอร์ม</option>
+        <option value="wlb">5. Work load 2 (ทีม 1-2)</option>
+        <option value="wlb34">5.2 Work load 2 (ทีม 3-4)</option>
+        <option value="wl">1. บันทึก Work load</option>
+        <option value="wl2">4. Work load ทีมเสริม</option>
+        <option value="memo">2. ขอเสริมเจ้าหน้าที่</option>
+        <option value="memo2">3. ขอเสริม (หอผู้ป่วย/งาน)</option>
+        <option value="sup">6. นิเทศตรวจการ</option>
+      </select>
+      <input type="text" id="cloudSearch" placeholder="🔍 ค้นหา: วันที่, เดือน, เวร, ชื่อผู้ป่วย, HN, ชื่อทีม, การผ่าตัด...">
+    </div>
+    <div id="cloudMsg" class="cloud-msg"></div>
+    <div id="cloudStats" class="cloud-stats" style="display:none"></div>
+    <div class="cloud-list" id="cloudList">
+      <div class="staff-empty">ยังไม่ได้เชื่อมต่อ Google Sheets — กดแท็บ <b>⚙ ตั้งค่า &amp; คู่มือเชื่อมต่อ</b> เพื่อตั้งค่าครั้งเดียว</div>
+    </div>
+  </div>
+
+  <!-- Pane 2: Setup & Guide -->
+  <div id="cloudPaneSetup" style="display:none">
+    <div class="grid2">
+      <label class="full">
+        <span>URL ของ Google Apps Script Web App (ลงท้ายด้วย /exec)</span>
+        <input type="url" id="cloudUrl" placeholder="https://script.google.com/macros/s/......................../exec" autocomplete="off">
+      </label>
+      <label class="full">
+        <span>รหัสลับเชื่อมต่อ (API_KEY ที่ตั้งไว้ใน Apps Script)</span>
+        <div class="row" style="flex-wrap:nowrap">
+          <input type="password" id="cloudKey" placeholder="ใส่รหัสลับ API_KEY ของหน่วยงาน" autocomplete="off">
+          <button type="button" class="btn sm" id="btnToggleCloudKey" title="แสดง/ซ่อนรหัสลับ">👁</button>
+        </div>
+      </label>
+      <label class="full opt" style="display:flex;gap:6px;align-items:center">
+        <input type="checkbox" id="cloudRemember" checked style="width:auto">
+        <span>จำ URL และรหัสลับไว้ในเบราว์เซอร์เครื่องนี้ (หากใช้คอมส่วนกลาง แนะนำให้เอาเครื่องหมายถูกออก)</span>
+      </label>
+      <label class="full opt" style="display:flex;gap:6px;align-items:center">
+        <input type="checkbox" id="cloudPdpa" style="width:auto">
+        <span>🔒 โหมด PDPA: ซ่อนชื่อ–สกุล และ HN/AN ผู้ป่วยในชีตตารางสรุป Google Sheets (เก็บเฉพาะจำนวนเคส การผ่าตัด และรายชื่อทีมในตารางสรุป)</span>
+      </label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn primary sm" id="btnCloudCfgSave">💾 บันทึกการตั้งค่า</button>
+      <button type="button" class="btn blue sm" id="btnCloudTest">✔ ทดสอบการเชื่อมต่อ</button>
+      <button type="button" class="btn sm" id="btnCopyGas">📋 คัดลอกโค้ด Apps Script</button>
+      <button type="button" class="btn sm" id="btnDownloadGas">⬇ ดาวน์โหลดไฟล์ .gs</button>
+    </div>
+    <div id="cloudSetupMsg" class="cloud-msg"></div>
+
+    <div class="cloud-steps">
+      <b>วิธีสร้างฐานข้อมูล Google Sheets ฟรี (ทำครั้งเดียว ใช้ได้ทุกเครื่อง):</b>
+      <ol>
+        <li>เปิด <b>Google Sheets</b> ด้วยบัญชี Google ของหน่วยงาน (ตั้งไฟล์เป็นส่วนตัว Private ไม่ต้องแชร์สาธารณะ)</li>
+        <li>ไปที่เมนู <b>ส่วนขยาย (Extensions) → Apps Script</b> → ลบโค้ดเดิมออกทั้งหมด แล้วกดปุ่ม <b>📋 คัดลอกโค้ด Apps Script</b> ด้านบนมาวาง แล้วกดบันทึก (Ctrl+S)</li>
+        <li>ตั้งรหัสลับ: กดรูปฟันเฟือง <b>การตั้งค่าโปรเจกต์ (Project Settings)</b> ด้านซ้าย → เลื่อนลงไปที่ <b>คุณสมบัติสคริปต์ (Script Properties)</b> → กดเพิ่ม ชื่อคุณสมบัติ: <code>API_KEY</code> และตั้งรหัสลับของหน่วยงาน → กดบันทึก</li>
+        <li>กดปุ่ม <b>ทำให้ใช้งานได้ (Deploy) → การทำให้ใช้งานได้รายการใหม่ (New deployment)</b> → เลือกประเภท <b>เว็บแอป (Web app)</b> → ดำเนินการในฐานะ: <b>ฉัน (Me)</b> → ผู้ที่มีสิทธิ์เข้าถึง: <b>ทุกคน (Anyone)</b> → กด Deploy และอนุญาตสิทธิ์</li>
+        <li>คัดลอก <b>URL ของเว็บแอป</b> (ลงท้ายด้วย <code>/exec</code>) มาวางในช่องด้านบนพร้อมรหัส <code>API_KEY</code> แล้วกด <b>✔ ทดสอบการเชื่อมต่อ</b> — ระบบจะสร้าง 3 ชีตให้อัตโนมัติ ได้แก่ <b>สรุปเวร_WorkLoad</b>, <b>รายชื่อเคสผ่าตัด</b> และ <b>Records_JSON</b></li>
+      </ol>
+      <div class="cloud-pdpa">
+        <b>หมายเหตุ PDPA:</b> ข้อมูลผู้ป่วย (ชื่อ–สกุล, HN/AN, การผ่าตัด) เป็นข้อมูลสุขภาพส่วนบุคคล ควรใช้บัญชี Google ของหน่วยงาน/โรงพยาบาล ตั้งไฟล์เป็นส่วนตัว เก็บรหัส <code>API_KEY</code> เป็นความลับเฉพาะเจ้าหน้าที่ที่ได้รับอนุญาต และปฏิบัติตามนโยบายสารสนเทศของโรงพยาบาลครับ
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:12px;justify-content:flex-end">
+    <button type="button" class="btn" id="btnCloudClose">ปิดหน้าต่าง</button>
+  </div>
+</dialog>
+
 <script>
 "use strict";
 const $ = (s) => document.querySelector(s);
@@ -1047,7 +1181,8 @@ const LS = {
   wl2Rec: "orwl.wl2.records.v1", wl2Cur: "orwl.wl2.current.v1",
   supRec: "orwl.sup.records.v1", supCur: "orwl.sup.current.v1",
   staff: "orwl.staff.v1", tab: "orwl.tab.v1",
-  set: "orwl.settings.v1", key: "orwl.gkey", garuda: "orwl.garuda.v1"
+  set: "orwl.settings.v1", key: "orwl.gkey", garuda: "orwl.garuda.v1",
+  cloudCfg: "orwl.cloud.cfg.v1", cloudKey: "orwl.cloud.key.v1"
 };
 const THAI_MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 const THAI_MONTH_SHORT = {
@@ -4345,6 +4480,507 @@ supRecords[currentSup.id] = currentSup;
 buildSupSheet();
 fillSup();
 
+/* ==================== CLOUD SYNC (GOOGLE SHEETS) ==================== */
+const CLOUD_FORM_NAMES = {
+  wl: "1. บันทึก Work load",
+  wlb: "5. Work load 2 (ทีม 1-2)",
+  wlb34: "5.2 Work load 2 (ทีม 3-4)",
+  wl2: "4. Work load ทีมเสริม",
+  memo: "2. ขอเสริมเจ้าหน้าที่",
+  memo2: "3. ขอเสริม (หอผู้ป่วย/งาน)",
+  sup: "6. นิเทศตรวจการ"
+};
+const cloudDlg = $("#cloudDlg");
+let cloudItemsCache = [];
+
+function getCloudCfg() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(LS.cloudCfg) || sessionStorage.getItem(LS.cloudCfg) || "null"); } catch {}
+  const remember = raw ? raw.remember !== false : true;
+  const key = (localStorage.getItem(LS.cloudKey) || sessionStorage.getItem(LS.cloudKey) || "").trim();
+  return {
+    url: String(raw?.url || "").trim(),
+    pdpaHidePatient: !!raw?.pdpaHidePatient,
+    remember,
+    key
+  };
+}
+function saveCloudCfg(cfg) {
+  const clean = { url: String(cfg.url || "").trim(), pdpaHidePatient: !!cfg.pdpaHidePatient, remember: !!cfg.remember };
+  const key = String(cfg.key || "").trim();
+  try {
+    if (clean.remember) {
+      localStorage.setItem(LS.cloudCfg, JSON.stringify(clean));
+      if (key) localStorage.setItem(LS.cloudKey, key); else localStorage.removeItem(LS.cloudKey);
+      sessionStorage.removeItem(LS.cloudCfg); sessionStorage.removeItem(LS.cloudKey);
+    } else {
+      sessionStorage.setItem(LS.cloudCfg, JSON.stringify(clean));
+      if (key) sessionStorage.setItem(LS.cloudKey, key); else sessionStorage.removeItem(LS.cloudKey);
+      localStorage.removeItem(LS.cloudCfg); localStorage.removeItem(LS.cloudKey);
+    }
+  } catch {}
+  updateCloudBadge();
+}
+function isCloudConfigured() {
+  const c = getCloudCfg();
+  return !!(c.url && c.key);
+}
+function updateCloudBadge() {
+  const on = isCloudConfigured();
+  $("#cloudDot")?.classList.toggle("on", on);
+}
+function showCloudMsg(elId, text, type = "info") {
+  const el = $(elId);
+  if (!el) return;
+  if (!text) { el.className = "cloud-msg"; el.textContent = ""; return; }
+  el.className = "cloud-msg show " + type;
+  el.textContent = text;
+}
+function setCloudTab(tab) {
+  const isSetup = tab === "setup";
+  $("#cTabHistory").classList.toggle("active", !isSetup);
+  $("#cTabSetup").classList.toggle("active", isSetup);
+  $("#cloudPaneHistory").style.display = isSetup ? "none" : "";
+  $("#cloudPaneSetup").style.display = isSetup ? "" : "none";
+}
+function loadCloudCfgToForm() {
+  const c = getCloudCfg();
+  $("#cloudUrl").value = c.url;
+  $("#cloudKey").value = c.key;
+  $("#cloudRemember").checked = c.remember;
+  $("#cloudPdpa").checked = c.pdpaHidePatient;
+}
+async function cloudCall(payload, overrideCfg = null) {
+  const cfg = overrideCfg || getCloudCfg();
+  if (!cfg.url) throw new Error("กรุณากรอก URL ของ Google Apps Script Web App ก่อน");
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(cfg.url)) {
+    throw new Error("URL ไม่ถูกต้อง — ต้องขึ้นต้นด้วย https://script.google.com/macros/s/... และลงท้ายด้วย /exec");
+  }
+  if (!cfg.key) throw new Error("กรุณากรอกรหัสลับเชื่อมต่อ (API_KEY) ก่อน");
+  let res;
+  try {
+    res = await fetch(cfg.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      redirect: "follow",
+      body: JSON.stringify({ ...payload, key: cfg.key })
+    });
+  } catch {
+    throw new Error("เชื่อมต่อ Google Sheets ไม่ได้ (ตรวจสอบอินเทอร์เน็ต หรือ URL ของ Web App)");
+  }
+  const text = await res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error("ไม่ได้รับข้อมูล JSON จาก Apps Script — กรุณาตรวจสอบว่า Deploy ตั้งสิทธิ์เป็น 'ทุกคน (Anyone)' และใช้ลิงก์ลงท้ายด้วย /exec");
+  }
+  return data;
+}
+function activeRecRef(tab = activeTab) {
+  if (tab === "wl") return current;
+  if (tab === "wlb") return currentWlb;
+  if (tab === "wlb34") return currentWlb34;
+  if (tab === "wl2") return currentWl2;
+  if (tab === "memo") return currentMemo;
+  if (tab === "memo2") return currentMemo2;
+  if (tab === "sup") return currentSup;
+  return current;
+}
+function buildCloudSaveData(tab = activeTab) {
+  const cfg = getCloudCfg();
+  const hidePii = !!cfg.pdpaHidePatient;
+  const rec = activeRecRef(tab);
+  const formName = CLOUD_FORM_NAMES[tab] || tab;
+  const cloneRec = JSON.parse(JSON.stringify(rec));
+  const summaryRows = [];
+  const caseRows = [];
+  const staffParts = [];
+  const searchTokens = [formName];
+  let totalSmall = 0, totalBig = 0, totalCases = 0;
+  let day = "", month = "", year = "", shift = "", dateText = "", label = "";
+
+  if (tab === "wl" || tab === "wlb" || tab === "wlb34") {
+    const ctx = wlCtx(tab);
+    const h = rec.header || {};
+    day = (h.day || "").trim(); month = (h.month || "").trim(); year = (h.year || "").trim(); shift = (h.shift || "").trim();
+    dateText = [day, month, year].filter(Boolean).join(" ");
+    label = recordLabel(rec);
+    searchTokens.push(dateText, shift, h.work || "");
+    const maxRows = ctx.isB ? WLB_ROWS : settings.rows;
+
+    for (const t of activeTeams(rec)) {
+      const tm = rec[t] || {};
+      const tNum = ctx.teamNums[t] || t.slice(-1);
+      const tLabel = "ทีม " + tNum;
+      const members = [];
+      for (const k of [1, 2, 3, 4, 5, 6]) {
+        const nm = (tm["scrub" + k] || "").trim();
+        const pos = (tm["scrub" + k + "Pos"] || "").trim();
+        if (nm) {
+          members.push(pos ? `${nm} (${pos})` : nm);
+          searchTokens.push(nm, pos);
+        }
+      }
+      const staffStr = members.join(", ");
+      if (staffStr) staffParts.push(`${tLabel}: ${staffStr}`);
+
+      let tSmall = 0, tBig = 0, tCount = 0;
+      const rows = (tm.rows || []).slice(0, maxRows);
+      rows.forEach((row) => {
+        if (isRowEmpty(row)) return;
+        tCount++;
+        if (row.small) tSmall++;
+        if (row.big) tBig++;
+        const cType = row.small ? "เล็ก" : (row.big ? "ใหญ่" : "");
+        const pName = hidePii ? (row.name ? "[ซ่อนตาม PDPA]" : "") : (row.name || "").trim();
+        const pHn = hidePii ? "" : (row.hn || "").trim();
+        const pAn = hidePii ? "" : (row.an || "").trim();
+        if (!hidePii) searchTokens.push(row.name || "", row.hn || "", row.an || "");
+        searchTokens.push(row.diagnosis || "", row.operation || "");
+        caseRows.push({
+          day, month, year, shift, team: tLabel, seq: tCount,
+          patientName: pName, hn: pHn, an: pAn,
+          diagnosis: (row.diagnosis || "").trim(),
+          operation: (row.operation || "").trim(),
+          opStart: (row.opStart || "").trim(),
+          opEnd: (row.opEnd || "").trim(),
+          caseType: cType, staff: staffStr
+        });
+      });
+
+      totalSmall += tSmall; totalBig += tBig; totalCases += tCount;
+      let paySummary = "";
+      if (tab === "wl") {
+        const ps = [];
+        if ((tm.total || "").trim()) ps.push(`RN ${tm.total}`);
+        if ((tm.assistTotal || "").trim() && teamHasAssistant(t, rec)) ps.push(`ผชพ. ${tm.assistTotal}`);
+        paySummary = ps.join(" / ");
+      } else {
+        const teamNames = new Set([1, 2, 3, 4, 5, 6].map((k) => (tm["scrub" + k] || "").trim()).filter(Boolean));
+        const ps = (rec.summary || []).filter((s) => s && s.name && teamNames.has(s.name.trim()) && (s.amount || s.over))
+          .map((s) => `${s.name.trim()}: ${s.amount || ""}/${s.over || "0"}`);
+        paySummary = ps.join("; ");
+      }
+      if (staffStr || tCount > 0) {
+        summaryRows.push({ day, month, year, shift, team: tLabel, staff: staffStr, small: tSmall, big: tBig, total: tCount, paySummary });
+      }
+    }
+  } else if (tab === "wl2") {
+    dateText = (rec.date || "").trim();
+    label = wl2Label(rec);
+    searchTokens.push(dateText, label);
+    (rec.teams || []).forEach((tm, idx) => {
+      const tLabel = "ทีมเสริม " + (idx + 1);
+      const members = [
+        ...(tm.scrubs || []), ...(tm.aides || []), ...(tm.porters || [])
+      ].map((x) => String(x || "").trim()).filter(Boolean);
+      const staffStr = members.join(", ");
+      if (staffStr) staffParts.push(`${tLabel}: ${staffStr}`);
+      searchTokens.push(...members);
+      let tSmall = 0, tBig = 0, tCount = 0;
+      (tm.rows || []).forEach((row) => {
+        if (!row || (!row.name && !row.hn && !row.an && !row.diag && !row.op && !row.small && !row.big)) return;
+        tCount++;
+        if (row.small) tSmall++;
+        if (row.big) tBig++;
+        const cType = row.small ? "เล็ก" : (row.big ? "ใหญ่" : "");
+        if (!hidePii) searchTokens.push(row.name || "", row.hn || "", row.an || "");
+        searchTokens.push(row.diag || "", row.op || "");
+        caseRows.push({
+          day: dateText, month: "", year: "", shift: "", team: tLabel, seq: tCount,
+          patientName: hidePii ? (row.name ? "[ซ่อนตาม PDPA]" : "") : (row.name || "").trim(),
+          hn: hidePii ? "" : (row.hn || "").trim(),
+          an: hidePii ? "" : (row.an || "").trim(),
+          diagnosis: (row.diag || "").trim(),
+          operation: (row.op || "").trim(),
+          opStart: "", opEnd: "", caseType: cType, staff: staffStr
+        });
+      });
+      totalSmall += tSmall; totalBig += tBig; totalCases += tCount;
+      if (staffStr || tCount > 0) {
+        summaryRows.push({ day: dateText, month: "", year: "", shift: "", team: tLabel, staff: staffStr, small: tSmall, big: tBig, total: tCount, paySummary: "" });
+      }
+    });
+  } else if (tab === "memo" || tab === "memo2") {
+    dateText = (rec.date || "").trim();
+    label = tab === "memo" ? memoLabel(rec) : memo2Label(rec);
+    const names = (rec.rows || []).map((r) => (r.name || "").trim()).filter(Boolean);
+    const firstShift = (rec.rows || []).find((r) => (r.shift || "").trim())?.shift || "";
+    shift = firstShift;
+    if (names.length) staffParts.push(names.join(", "));
+    searchTokens.push(dateText, shift, label, ...names);
+  } else if (tab === "sup") {
+    const firstDate = (rec.rows || []).find((r) => (r.date || "").trim())?.date || "";
+    dateText = firstDate;
+    label = supLabel(rec);
+    const names = (rec.rows || []).map((r) => (r.name || "").trim()).filter(Boolean);
+    if (names.length) staffParts.push(names.slice(0, 8).join(", ") + (names.length > 8 ? ` (+${names.length - 8} คน)` : ""));
+    searchTokens.push(dateText, label, ...names);
+  }
+
+  return {
+    action: "save",
+    id: rec.id,
+    formType: tab,
+    formName,
+    dateText,
+    year,
+    month,
+    day,
+    shift,
+    label: label || dateText || "ไม่ระบุวันที่",
+    smallCount: totalSmall,
+    bigCount: totalBig,
+    totalCases,
+    staffSummary: staffParts.join(" | "),
+    searchIndex: searchTokens.filter(Boolean).join(" ").toLowerCase(),
+    baseCloudUpdatedAt: Number(rec._cloudUpdatedAt || 0),
+    summaryRows,
+    caseRows,
+    payload: cloneRec
+  };
+}
+async function cloudSaveCurrent(force = false) {
+  if (!isCloudConfigured()) {
+    loadCloudCfgToForm();
+    setCloudTab("setup");
+    showCloudMsg("#cloudSetupMsg", "กรุณาตั้งค่า URL และรหัสลับเชื่อมต่อ Google Sheets ก่อนบันทึกขึ้นคลาวด์", "info");
+    if (!cloudDlg.open) cloudDlg.showModal();
+    return;
+  }
+  const btn1 = $("#btnCloudSave"), btn2 = $("#btnCloudSaveInDlg");
+  if (btn1) btn1.disabled = true;
+  if (btn2) btn2.disabled = true;
+  setStatus("☁ กำลังบันทึกขึ้น Google Sheets...");
+  if (cloudDlg.open) showCloudMsg("#cloudMsg", "⏳ กำลังบันทึกใบปัจจุบันขึ้น Google Sheets...", "info");
+  try {
+    const rec = activeRecRef(activeTab);
+    const data = buildCloudSaveData(activeTab);
+    data.force = !!force;
+    const res = await cloudCall(data);
+    if (res.conflict) {
+      const okOver = confirm(`⚠ ${res.error}\n\nกด "ตกลง" เพื่อบันทึกทับข้อมูลบน Google Sheets\nหรือกด "ยกเลิก" เพื่อเปิดดูข้อมูลล่าสุดบนคลาวด์ก่อน`);
+      if (okOver) {
+        if (btn1) btn1.disabled = false;
+        if (btn2) btn2.disabled = false;
+        return cloudSaveCurrent(true);
+      }
+      setStatus("ยกเลิกการบันทึกทับ");
+      if (cloudDlg.open) showCloudMsg("#cloudMsg", "ยกเลิกการบันทึกทับ — กด 'โหลดรายการล่าสุด' เพื่อดูข้อมูลจากเครื่องอื่น", "info");
+      return;
+    }
+    if (!res.ok) throw new Error(res.error || "บันทึกไม่สำเร็จ");
+    rec._cloudUpdatedAt = Number(res.updatedAt || Date.now());
+    saveNow();
+    const okMsg = `✔ บันทึกขึ้น Google Sheets แล้ว (${res.updatedText || ""}` + (res.caseCount ? ` · ${res.caseCount} เคส` : "") + ")";
+    setStatus("☁ " + okMsg);
+    if (cloudDlg.open) {
+      showCloudMsg("#cloudMsg", okMsg, "ok");
+      await cloudLoadList(true);
+    }
+  } catch (err) {
+    const msg = "✖ บันทึกขึ้นคลาวด์ไม่สำเร็จ: " + err.message;
+    setStatus(msg);
+    if (cloudDlg.open) showCloudMsg("#cloudMsg", msg, "err");
+    else alert(msg);
+  } finally {
+    if (btn1) btn1.disabled = false;
+    if (btn2) btn2.disabled = false;
+  }
+}
+function renderCloudList() {
+  const listEl = $("#cloudList");
+  const statsEl = $("#cloudStats");
+  if (!isCloudConfigured()) {
+    statsEl.style.display = "none";
+    listEl.innerHTML = `<div class="staff-empty">ยังไม่ได้เชื่อมต่อ Google Sheets — กดแท็บ <b>⚙ ตั้งค่า &amp; คู่มือเชื่อมต่อ</b> เพื่อตั้งค่าครั้งเดียว</div>`;
+    return;
+  }
+  const fType = $("#cloudFilterType").value || "all";
+  const q = ($("#cloudSearch").value || "").trim().toLowerCase();
+  const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+  const filtered = cloudItemsCache.filter((it) => {
+    if (fType !== "all" && it.formType !== fType) return false;
+    if (terms.length) {
+      const hay = (it.searchIndex || `${it.dateText} ${it.shift} ${it.formName} ${it.label} ${it.staffSummary}`).toLowerCase();
+      if (!terms.every((t) => hay.includes(t))) return false;
+    }
+    return true;
+  });
+
+  const sumSmall = filtered.reduce((a, b) => a + (b.smallCount || 0), 0);
+  const sumBig = filtered.reduce((a, b) => a + (b.bigCount || 0), 0);
+  const sumCases = filtered.reduce((a, b) => a + (b.totalCases || 0), 0);
+  statsEl.style.display = "flex";
+  statsEl.innerHTML = `<span>พบทั้งหมด <b>${filtered.length}</b> ใบ</span>` +
+    `<span>เคสเล็ก <b>${sumSmall}</b></span>` +
+    `<span>เคสใหญ่ <b>${sumBig}</b></span>` +
+    `<span>รวมเคสผ่าตัด <b>${sumCases}</b> เคส</span>`;
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="staff-empty">${cloudItemsCache.length ? "ไม่พบรายการที่ตรงกับคำค้นหา" : "ยังไม่มีข้อมูลบน Google Sheets — กดปุ่ม '☁ บันทึกใบปัจจุบันขึ้นคลาวด์' เพื่อเริ่มบันทึก"}</div>`;
+    return;
+  }
+  const badgeCls = (ft) => ft === "wlb" ? "wlb" : (ft === "wlb34" ? "wlb34" : (ft === "sup" ? "sup" : (ft === "memo" || ft === "memo2" ? "memo" : "wl")));
+  listEl.innerHTML =
+    `<div class="cloud-item head"><div>วันที่ / เวร</div><div>แบบฟอร์ม</div><div>รายชื่อทีม / รายละเอียด</div><div style="text-align:center">เคส (เล็ก/ใหญ่)</div><div style="text-align:right">จัดการ</div></div>` +
+    filtered.map((it) =>
+      `<div class="cloud-item">` +
+        `<div><b>${escapeHtml(it.dateText || it.label || "-")}</b>` +
+          (it.shift ? `<div class="cloud-sub">เวร ${escapeHtml(it.shift)}</div>` : "") +
+          (it.updatedText ? `<div class="cloud-sub">${escapeHtml(it.updatedText)}</div>` : "") +
+        `</div>` +
+        `<div><span class="cloud-badge ${badgeCls(it.formType)}">${escapeHtml(it.formName || CLOUD_FORM_NAMES[it.formType] || it.formType)}</span></div>` +
+        `<div class="cloud-staff">${escapeHtml(it.staffSummary || it.label || "-")}</div>` +
+        `<div class="cloud-cases">${it.totalCases ? `<b>${it.totalCases} เคส</b><div class="cloud-sub">ล ${it.smallCount} · ญ ${it.bigCount}</div>` : `<span class="cloud-sub">-</span>`}</div>` +
+        `<div class="cloud-acts">` +
+          `<button type="button" class="btn primary sm" data-cloud-open="${escapeHtml(it.id)}">📂 เปิดใบนี้</button>` +
+          `<button type="button" class="btn danger sm" data-cloud-del="${escapeHtml(it.id)}" title="ลบออกจาก Google Sheets">🗑</button>` +
+        `</div>` +
+      `</div>`
+    ).join("");
+}
+async function cloudLoadList(silent = false) {
+  if (!isCloudConfigured()) { renderCloudList(); return; }
+  const btn = $("#btnCloudRefresh");
+  if (btn) btn.disabled = true;
+  if (!silent) showCloudMsg("#cloudMsg", "⏳ กำลังโหลดรายการย้อนหลังจาก Google Sheets...", "info");
+  try {
+    const res = await cloudCall({ action: "list" });
+    if (!res.ok) throw new Error(res.error || "โหลดรายการไม่สำเร็จ");
+    cloudItemsCache = Array.isArray(res.items) ? res.items : [];
+    renderCloudList();
+    if (!silent) showCloudMsg("#cloudMsg", `✔ โหลดประวัติจาก Google Sheets สำเร็จ (${cloudItemsCache.length} ใบ)`, "ok");
+  } catch (err) {
+    showCloudMsg("#cloudMsg", "✖ โหลดรายการไม่สำเร็จ: " + err.message, "err");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+async function cloudOpenItem(id) {
+  showCloudMsg("#cloudMsg", "⏳ กำลังดึงข้อมูลใบงานจาก Google Sheets...", "info");
+  try {
+    const res = await cloudCall({ action: "get", id });
+    if (!res.ok || !res.payload) throw new Error(res.error || "ไม่พบข้อมูลเอกสาร");
+    const ft = res.formType || res.payload.type || "wl";
+    const rec = res.payload;
+    rec._cloudUpdatedAt = Number(res.updatedAt || Date.now());
+    if (ft === "wlb34") { switchTab("wlb34"); openWlb34Record(rec); }
+    else if (ft === "wlb") { switchTab("wlb"); openWlbRecord(rec); }
+    else if (ft === "wl2") { switchTab("wl2"); openWl2(rec); }
+    else if (ft === "memo") { switchTab("memo"); openMemo(rec); }
+    else if (ft === "memo2") { switchTab("memo2"); openMemo2(rec); }
+    else if (ft === "sup") { switchTab("sup"); openSup(rec); }
+    else { switchTab("wl"); openRecord(rec); }
+    cloudDlg.close();
+    setStatus(`☁ เปิดข้อมูลจาก Google Sheets (${CLOUD_FORM_NAMES[ft] || ft}) เรียบร้อยแล้ว`);
+  } catch (err) {
+    showCloudMsg("#cloudMsg", "✖ เปิดเอกสารไม่สำเร็จ: " + err.message, "err");
+  }
+}
+async function cloudDeleteItem(id) {
+  const it = cloudItemsCache.find((x) => x.id === id);
+  if (!confirm(`ลบข้อมูล "${it?.dateText || it?.label || id}" ออกจาก Google Sheets ถาวรใช่หรือไม่?`)) return;
+  showCloudMsg("#cloudMsg", "⏳ กำลังลบข้อมูลจาก Google Sheets...", "info");
+  try {
+    const res = await cloudCall({ action: "delete", id });
+    if (!res.ok) throw new Error(res.error || "ลบไม่สำเร็จ");
+    cloudItemsCache = cloudItemsCache.filter((x) => x.id !== id);
+    renderCloudList();
+    showCloudMsg("#cloudMsg", "✔ ลบข้อมูลออกจาก Google Sheets เรียบร้อยแล้ว", "ok");
+  } catch (err) {
+    showCloudMsg("#cloudMsg", "✖ ลบไม่สำเร็จ: " + err.message, "err");
+  }
+}
+
+$("#btnCloudSave").onclick = () => cloudSaveCurrent(false);
+$("#btnCloudSaveInDlg").onclick = () => cloudSaveCurrent(false);
+$("#btnCloud").onclick = () => {
+  closeAllPopups();
+  loadCloudCfgToForm();
+  showCloudMsg("#cloudMsg", "");
+  showCloudMsg("#cloudSetupMsg", "");
+  if (isCloudConfigured()) {
+    setCloudTab("history");
+    cloudDlg.showModal();
+    cloudLoadList(false);
+  } else {
+    setCloudTab("setup");
+    renderCloudList();
+    cloudDlg.showModal();
+  }
+};
+$("#cTabHistory").onclick = () => { setCloudTab("history"); if (isCloudConfigured() && !cloudItemsCache.length) cloudLoadList(false); else renderCloudList(); };
+$("#cTabSetup").onclick = () => { loadCloudCfgToForm(); setCloudTab("setup"); };
+$("#btnCloudClose").onclick = () => cloudDlg.close();
+$("#btnCloudRefresh").onclick = () => cloudLoadList(false);
+$("#cloudFilterType").onchange = renderCloudList;
+$("#cloudSearch").oninput = renderCloudList;
+$("#cloudList").addEventListener("click", (e) => {
+  const openBtn = e.target.closest("[data-cloud-open]");
+  if (openBtn) { cloudOpenItem(openBtn.dataset.cloudOpen); return; }
+  const delBtn = e.target.closest("[data-cloud-del]");
+  if (delBtn) { cloudDeleteItem(delBtn.dataset.cloudDel); return; }
+});
+$("#btnToggleCloudKey").onclick = () => {
+  const ip = $("#cloudKey");
+  ip.type = ip.type === "password" ? "text" : "password";
+  ip.focus();
+};
+$("#btnCloudCfgSave").onclick = () => {
+  const cfg = {
+    url: $("#cloudUrl").value.trim(),
+    key: $("#cloudKey").value.trim(),
+    remember: $("#cloudRemember").checked,
+    pdpaHidePatient: $("#cloudPdpa").checked
+  };
+  saveCloudCfg(cfg);
+  showCloudMsg("#cloudSetupMsg", "✔ บันทึกการตั้งค่าคลาวด์แล้ว — กด '✔ ทดสอบการเชื่อมต่อ' เพื่อยืนยัน", "ok");
+};
+$("#btnCloudTest").onclick = async () => {
+  const cfg = {
+    url: $("#cloudUrl").value.trim(),
+    key: $("#cloudKey").value.trim(),
+    remember: $("#cloudRemember").checked,
+    pdpaHidePatient: $("#cloudPdpa").checked
+  };
+  const btn = $("#btnCloudTest");
+  btn.disabled = true;
+  showCloudMsg("#cloudSetupMsg", "⏳ กำลังทดสอบการเชื่อมต่อ Google Sheets...", "info");
+  try {
+    const res = await cloudCall({ action: "ping" }, cfg);
+    if (!res.ok) throw new Error(res.error || "เชื่อมต่อไม่สำเร็จ");
+    saveCloudCfg(cfg);
+    showCloudMsg("#cloudSetupMsg", `✔ เชื่อมต่อสำเร็จ! ไฟล์ "${res.sheetName || "Google Sheets"}" (มีข้อมูล ${res.recordCount || 0} ใบ) พร้อมใช้งานแล้ว`, "ok");
+  } catch (err) {
+    showCloudMsg("#cloudSetupMsg", "✖ " + err.message, "err");
+  } finally {
+    btn.disabled = false;
+  }
+};
+$("#btnCopyGas").onclick = async () => {
+  const code = ($("#gasSource")?.textContent || "").trim();
+  if (!code) return showCloudMsg("#cloudSetupMsg", "ไม่พบโค้ด Apps Script", "err");
+  try {
+    await navigator.clipboard.writeText(code);
+    showCloudMsg("#cloudSetupMsg", "✔ คัดลอกโค้ด Google Apps Script แล้ว → นำไปวางใน Google Sheets → ส่วนขยาย → Apps Script", "ok");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = code; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    showCloudMsg("#cloudSetupMsg", "✔ คัดลอกโค้ด Google Apps Script แล้ว", "ok");
+  }
+};
+$("#btnDownloadGas").onclick = () => {
+  const code = ($("#gasSource")?.textContent || "").trim();
+  const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "google-apps-script.gs";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  showCloudMsg("#cloudSetupMsg", "✔ ดาวน์โหลดไฟล์ google-apps-script.gs แล้ว", "ok");
+};
+
+updateCloudBadge();
 switchTab(activeTab);
 syncSharedStaff(true);
 // ไม่จำการเข้าสู่ระบบ — ล้างค่าเก่า (ถ้ามี) และให้กรอกรหัสผ่านทุกครั้งที่เปิดหน้าเว็บ
@@ -4360,6 +4996,406 @@ if (document.fonts) {
 window.addEventListener("beforeprint", refitActiveSheet);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+<script type="text/plain" id="gasSource">
+/**
+ * OR Workload Forms — Google Sheets Cloud Sync API (Google Apps Script)
+ * รองรับการบันทึก เรียกดูย้อนหลัง ค้นหา และสรุปเคสผ่าตัด/รายชื่อทีม จากทุกเครื่อง ฟรี 100%
+ *
+ * วิธีติดตั้ง (ทำครั้งเดียว ใช้ได้ทุกเครื่อง):
+ * 1. สร้างไฟล์ Google Sheets ใหม่ในบัญชี Google ของหน่วยงาน (ตั้งไฟล์เป็นส่วนตัว Private)
+ * 2. ไปที่เมนู ส่วนขยาย (Extensions) -> Apps Script
+ * 3. ลบโค้ดเดิมทั้งหมด แล้ววางโค้ดไฟล์นี้ลงไป กดบันทึก (Ctrl+S)
+ * 4. ตั้งรหัสลับ (API_KEY):
+ *    - กดไอคอนฟันเฟือง "การตั้งค่าโปรเจกต์" (Project Settings) ด้านซ้าย
+ *    - เลื่อนลงไปที่ "คุณสมบัติสคริปต์" (Script Properties) -> กด "เพิ่มคุณสมบัติสคริปต์"
+ *    - ช่อง "คุณสมบัติ" (Property): API_KEY
+ *    - ช่อง "ค่า" (Value): ตั้งรหัสลับของหน่วยงาน (เช่น รหัส 8+ ตัวอักษรที่รู้เฉพาะในหน่วยงาน)
+ *    - กดบันทึกคุณสมบัติสคริปต์
+ * 5. กดปุ่ม "ทำให้ใช้งานได้" (Deploy) มุมขวาบน -> "การทำให้ใช้งานได้รายการใหม่" (New deployment)
+ *    - เลือกประเภท (ไอคอนฟันเฟือง): "เว็บแอป" (Web app)
+ *    - ดำเนินการในฐานะ (Execute as): "ฉัน" (Me)
+ *    - ผู้ที่มีสิทธิ์เข้าถึง (Who has access): "ทุกคน" (Anyone)
+ *      (ปลอดภัยเพราะต้องส่งรหัส API_KEY ทุกคำขอ และตัวไฟล์ Google Sheet ยังเป็นส่วนตัว)
+ *    - กด "ทำให้ใช้งานได้" -> อนุญาตสิทธิ์ (Authorize access)
+ *    - คัดลอก "URL ของเว็บแอป" (ลงท้ายด้วย /exec) ไปวางในหน้าเว็บปุ่ม "☁ ประวัติ/คลาวด์ -> ⚙ ตั้งค่า"
+ */
+
+const SHEET_SUMMARY = "สรุปเวร_WorkLoad";
+const SHEET_CASES = "รายชื่อเคสผ่าตัด";
+const SHEET_RECORDS = "Records_JSON";
+const TZ = "Asia/Bangkok";
+
+const HEADERS_SUMMARY = [
+  "รหัสใบ", "ฟอร์ม", "วันที่", "เดือน", "พ.ศ.", "เวร", "ทีม",
+  "รายชื่อทีม", "เคสเล็ก", "เคสใหญ่", "รวมเคส", "สรุปค่าตอบแทน", "อัปเดตล่าสุด"
+];
+const HEADERS_CASES = [
+  "รหัสใบ", "ฟอร์ม", "วันที่", "เดือน", "พ.ศ.", "เวร", "ทีม", "ลำดับ",
+  "ชื่อ-สกุลผู้ป่วย", "HN", "AN", "Diag", "Operation", "เวลาเริ่ม", "เวลาสิ้นสุด",
+  "ประเภทเคส", "รายชื่อทีมผ่าตัด", "อัปเดตล่าสุด"
+];
+const HEADERS_RECORDS = [
+  "id", "formType", "formName", "dateText", "year", "month", "day", "shift",
+  "label", "smallCount", "bigCount", "totalCases", "staffSummary",
+  "searchIndex", "updatedAt", "payloadJson"
+];
+
+function doGet() {
+  return jsonOut_({
+    ok: true,
+    service: "OR Workload Forms Cloud Sync API",
+    message: "API พร้อมใช้งาน — กรุณาเชื่อมต่อผ่านหน้าเว็บโปรแกรมแบบฟอร์มห้องผ่าตัด"
+  });
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "";
+    if (!raw) return jsonOut_({ ok: false, error: "ไม่พบข้อมูลคำขอ (empty body)" });
+
+    let req;
+    try {
+      req = JSON.parse(raw);
+    } catch (err) {
+      return jsonOut_({ ok: false, error: "รูปแบบ JSON ไม่ถูกต้อง" });
+    }
+
+    const expectedKey = (PropertiesService.getScriptProperties().getProperty("API_KEY") || "").trim();
+    if (!expectedKey) {
+      return jsonOut_({
+        ok: false,
+        error: "ยังไม่ได้ตั้งค่า API_KEY ใน Apps Script (ไปที่ Project Settings -> Script Properties -> เพิ่ม API_KEY)"
+      });
+    }
+    const providedKey = String(req.key || "").trim();
+    if (!providedKey || providedKey !== expectedKey) {
+      return jsonOut_({ ok: false, error: "รหัสลับเชื่อมต่อ (API_KEY) ไม่ถูกต้อง" });
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const action = String(req.action || "").trim();
+
+    if (action === "ping") {
+      const sheets = ensureSheets_(ss);
+      const count = Math.max(0, sheets.records.getLastRow() - 1);
+      return jsonOut_({
+        ok: true,
+        sheetName: ss.getName(),
+        recordCount: count,
+        message: "เชื่อมต่อ Google Sheets สำเร็จ"
+      });
+    }
+
+    if (action === "list") {
+      const sheets = ensureSheets_(ss);
+      return jsonOut_(handleList_(sheets.records, req));
+    }
+
+    if (action === "get") {
+      const sheets = ensureSheets_(ss);
+      return jsonOut_(handleGet_(sheets.records, req));
+    }
+
+    if (action === "save") {
+      const lock = LockService.getScriptLock();
+      lock.waitLock(15000);
+      try {
+        const sheets = ensureSheets_(ss);
+        return jsonOut_(handleSave_(sheets, req));
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    if (action === "delete") {
+      const lock = LockService.getScriptLock();
+      lock.waitLock(15000);
+      try {
+        const sheets = ensureSheets_(ss);
+        return jsonOut_(handleDelete_(sheets, req));
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    return jsonOut_({ ok: false, error: "ไม่รู้จักคำสั่ง: " + action });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: err && err.message ? err.message : String(err) });
+  }
+}
+
+function jsonOut_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function formatThaiNow_(ms) {
+  return Utilities.formatDate(new Date(ms), TZ, "dd/MM/yyyy HH:mm:ss");
+}
+
+function ensureSheet_(ss, name, headers, textCols) {
+  let sh = ss.getSheetByName(name);
+  let created = false;
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    created = true;
+  }
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sh.getRange(1, 1, 1, headers.length)
+      .setFontWeight("bold")
+      .setBackground("#1e3a8a")
+      .setFontColor("#ffffff")
+      .setHorizontalAlignment("center");
+    sh.setFrozenRows(1);
+    if (textCols && textCols.length) {
+      textCols.forEach(function (colIdx) {
+        sh.getRange(2, colIdx, Math.max(1, sh.getMaxRows() - 1), 1).setNumberFormat("@");
+      });
+    }
+    if (created) {
+      try { sh.autoResizeColumns(1, Math.min(headers.length, 14)); } catch (e) {}
+    }
+  }
+  return sh;
+}
+
+function ensureSheets_(ss) {
+  const summary = ensureSheet_(ss, SHEET_SUMMARY, HEADERS_SUMMARY, [1, 3, 5, 13]);
+  const cases = ensureSheet_(ss, SHEET_CASES, HEADERS_CASES, [1, 3, 5, 10, 11, 14, 15, 18]);
+  const records = ensureSheet_(ss, SHEET_RECORDS, HEADERS_RECORDS, [1, 4, 5, 7, 15, 16]);
+  return { summary: summary, cases: cases, records: records };
+}
+
+function findRowById_(sheet, id) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return -1;
+  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === String(id)) return i + 2;
+  }
+  return -1;
+}
+
+function deleteRowsById_(sheet, id) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  let deleted = 0;
+  for (let i = ids.length - 1; i >= 0; i--) {
+    if (String(ids[i][0]) === String(id)) {
+      sheet.deleteRow(i + 2);
+      deleted++;
+    }
+  }
+  return deleted;
+}
+
+function handleSave_(sheets, req) {
+  const id = String(req.id || "").trim();
+  if (!id) return { ok: false, error: "ไม่พบรหัสเอกสาร (id)" };
+
+  const payloadStr = typeof req.payload === "string"
+    ? req.payload
+    : JSON.stringify(req.payload || {});
+  if (payloadStr.length > 48000) {
+    return { ok: false, error: "ขนาดข้อมูลเกินขีดจำกัดต่อเซลล์ของ Google Sheets (48 KB)" };
+  }
+
+  const nowMs = Date.now();
+  const nowStr = formatThaiNow_(nowMs);
+  const recSheet = sheets.records;
+  const existingRow = findRowById_(recSheet, id);
+
+  if (existingRow >= 2 && !req.force) {
+    const serverUpdatedAt = Number(recSheet.getRange(existingRow, 15).getValue() || 0);
+    const baseUpdatedAt = Number(req.baseCloudUpdatedAt || 0);
+    if (serverUpdatedAt > 0 && baseUpdatedAt > 0 && serverUpdatedAt > baseUpdatedAt) {
+      return {
+        ok: false,
+        conflict: true,
+        serverUpdatedAt: serverUpdatedAt,
+        serverUpdatedText: formatThaiNow_(serverUpdatedAt),
+        error: "พบข้อมูลใหม่กว่าบน Google Sheets (อัปเดตเมื่อ " + formatThaiNow_(serverUpdatedAt) + ")"
+      };
+    }
+  }
+
+  const recRow = [
+    id,
+    String(req.formType || ""),
+    String(req.formName || ""),
+    String(req.dateText || ""),
+    String(req.year || ""),
+    String(req.month || ""),
+    String(req.day || ""),
+    String(req.shift || ""),
+    String(req.label || ""),
+    Number(req.smallCount || 0),
+    Number(req.bigCount || 0),
+    Number(req.totalCases || 0),
+    String(req.staffSummary || ""),
+    String(req.searchIndex || ""),
+    String(nowMs),
+    payloadStr
+  ];
+
+  if (existingRow >= 2) {
+    recSheet.getRange(existingRow, 1, 1, recRow.length).setValues([recRow]);
+  } else {
+    const nextRow = recSheet.getLastRow() + 1;
+    recSheet.getRange(nextRow, 1, 1, recRow.length).setValues([recRow]);
+  }
+
+  // อัปเดตตารางสรุปเวร (ลบแถวเก่าของ id นี้แล้วเขียนใหม่)
+  deleteRowsById_(sheets.summary, id);
+  const sumRows = Array.isArray(req.summaryRows) ? req.summaryRows : [];
+  if (sumRows.length) {
+    const outSum = sumRows.map(function (r) {
+      return [
+        id,
+        String(req.formName || ""),
+        String(r.day || req.day || ""),
+        String(r.month || req.month || ""),
+        String(r.year || req.year || ""),
+        String(r.shift || req.shift || ""),
+        String(r.team || ""),
+        String(r.staff || ""),
+        Number(r.small || 0),
+        Number(r.big || 0),
+        Number(r.total || 0),
+        String(r.paySummary || ""),
+        nowStr
+      ];
+    });
+    const startR = sheets.summary.getLastRow() + 1;
+    sheets.summary.getRange(startR, 1, outSum.length, 1).setNumberFormat("@");
+    sheets.summary.getRange(startR, 3, outSum.length, 1).setNumberFormat("@");
+    sheets.summary.getRange(startR, 5, outSum.length, 1).setNumberFormat("@");
+    sheets.summary.getRange(startR, 1, outSum.length, HEADERS_SUMMARY.length).setValues(outSum);
+  }
+
+  // อัปเดตตารางรายชื่อเคสผ่าตัด (ลบแถวเก่าของ id นี้แล้วเขียนใหม่)
+  deleteRowsById_(sheets.cases, id);
+  const caseRows = Array.isArray(req.caseRows) ? req.caseRows : [];
+  if (caseRows.length) {
+    const outCases = caseRows.map(function (c) {
+      return [
+        id,
+        String(req.formName || ""),
+        String(c.day || req.day || ""),
+        String(c.month || req.month || ""),
+        String(c.year || req.year || ""),
+        String(c.shift || req.shift || ""),
+        String(c.team || ""),
+        Number(c.seq || 0),
+        String(c.patientName || ""),
+        String(c.hn || ""),
+        String(c.an || ""),
+        String(c.diagnosis || ""),
+        String(c.operation || ""),
+        String(c.opStart || ""),
+        String(c.opEnd || ""),
+        String(c.caseType || ""),
+        String(c.staff || ""),
+        nowStr
+      ];
+    });
+    const startC = sheets.cases.getLastRow() + 1;
+    sheets.cases.getRange(startC, 1, outCases.length, 1).setNumberFormat("@");
+    sheets.cases.getRange(startC, 3, outCases.length, 1).setNumberFormat("@");
+    sheets.cases.getRange(startC, 5, outCases.length, 1).setNumberFormat("@");
+    sheets.cases.getRange(startC, 10, outCases.length, 2).setNumberFormat("@");
+    sheets.cases.getRange(startC, 14, outCases.length, 2).setNumberFormat("@");
+    sheets.cases.getRange(startC, 1, outCases.length, HEADERS_CASES.length).setValues(outCases);
+  }
+
+  return {
+    ok: true,
+    id: id,
+    updatedAt: nowMs,
+    updatedText: nowStr,
+    summaryCount: sumRows.length,
+    caseCount: caseRows.length
+  };
+}
+
+function handleList_(recSheet, req) {
+  const lastRow = recSheet.getLastRow();
+  if (lastRow < 2) return { ok: true, items: [], total: 0 };
+
+  // อ่านเฉพาะคอลัมน์ 1..15 (ข้าม payloadJson คอลัมน์ 16 เพื่อความเร็ว)
+  const vals = recSheet.getRange(2, 1, lastRow - 1, 15).getValues();
+  const filterType = String(req.formType || "").trim();
+  const q = String(req.q || "").trim().toLowerCase();
+
+  const items = [];
+  for (let i = 0; i < vals.length; i++) {
+    const r = vals[i];
+    const id = String(r[0] || "").trim();
+    if (!id) continue;
+    const formType = String(r[1] || "");
+    if (filterType && filterType !== "all" && formType !== filterType) continue;
+    const searchIdx = String(r[13] || "").toLowerCase();
+    if (q && searchIdx.indexOf(q) === -1) continue;
+    const updatedAt = Number(r[14] || 0);
+    items.push({
+      id: id,
+      formType: formType,
+      formName: String(r[2] || ""),
+      dateText: String(r[3] || ""),
+      year: String(r[4] || ""),
+      month: String(r[5] || ""),
+      day: String(r[6] || ""),
+      shift: String(r[7] || ""),
+      label: String(r[8] || ""),
+      smallCount: Number(r[9] || 0),
+      bigCount: Number(r[10] || 0),
+      totalCases: Number(r[11] || 0),
+      staffSummary: String(r[12] || ""),
+      searchIndex: searchIdx,
+      updatedAt: updatedAt,
+      updatedText: updatedAt ? formatThaiNow_(updatedAt) : ""
+    });
+  }
+
+  items.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  return { ok: true, items: items, total: items.length };
+}
+
+function handleGet_(recSheet, req) {
+  const id = String(req.id || "").trim();
+  if (!id) return { ok: false, error: "กรุณาระบุ id" };
+  const rowIdx = findRowById_(recSheet, id);
+  if (rowIdx < 2) return { ok: false, error: "ไม่พบเอกสารนี้บน Google Sheets (อาจถูกลบไปแล้ว)" };
+
+  const row = recSheet.getRange(rowIdx, 1, 1, 16).getValues()[0];
+  let payload = null;
+  try {
+    payload = JSON.parse(String(row[15] || "{}"));
+  } catch (err) {
+    return { ok: false, error: "ข้อมูล JSON บน Google Sheets เสียหาย" };
+  }
+  return {
+    ok: true,
+    id: String(row[0]),
+    formType: String(row[1]),
+    formName: String(row[2]),
+    updatedAt: Number(row[14] || 0),
+    payload: payload
+  };
+}
+
+function handleDelete_(sheets, req) {
+  const id = String(req.id || "").trim();
+  if (!id) return { ok: false, error: "กรุณาระบุ id" };
+  const d1 = deleteRowsById_(sheets.records, id);
+  deleteRowsById_(sheets.summary, id);
+  deleteRowsById_(sheets.cases, id);
+  return { ok: true, id: id, deleted: d1 };
 }
 </script>
 </body>
