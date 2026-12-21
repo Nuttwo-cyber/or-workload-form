@@ -469,6 +469,7 @@
   .cloud-steps ol { margin:6px 0 4px 18px; padding:0; }
   .cloud-steps li { margin-bottom:4px; }
   .cloud-pdpa { background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:8px; padding:8px 10px; font-size:12.5px; margin-top:8px; }
+  .cloud-url-hint { font-size:12px; color:#0f766e; margin-top:4px; line-height:1.35; }
   @media (max-width: 760px) {
     .cloud-item { grid-template-columns:1fr; gap:4px; }
     .cloud-item.head { display:none; }
@@ -584,7 +585,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v6.2</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v6.3</span>
 </div>
 
 <div class="workspace">
@@ -1120,7 +1121,7 @@
     <div id="cloudMsg" class="cloud-msg"></div>
     <div id="cloudStats" class="cloud-stats" style="display:none"></div>
     <div class="cloud-list" id="cloudList">
-      <div class="staff-empty">ยังไม่ได้เชื่อมต่อ Google Sheets — กดแท็บ <b>⚙ ตั้งค่า &amp; คู่มือเชื่อมต่อ</b> เพื่อตั้งค่าครั้งเดียว</div>
+      <div class="staff-empty">ยังไม่ได้เชื่อมต่อ Google Sheets — กดแท็บ <b>⚙ ตั้งค่า &amp; คู่มือเชื่อมต่อ</b> เพื่อกรอกรหัสลับ (API_KEY)</div>
     </div>
   </div>
 
@@ -1129,7 +1130,11 @@
     <div class="grid2">
       <label class="full">
         <span>URL ของ Google Apps Script Web App (ลงท้ายด้วย /exec)</span>
-        <input type="url" id="cloudUrl" placeholder="https://script.google.com/macros/s/......................../exec" autocomplete="off">
+        <div class="row" style="flex-wrap:nowrap">
+          <input type="url" id="cloudUrl" placeholder="https://script.google.com/macros/s/......................../exec" autocomplete="off">
+          <button type="button" class="btn sm" id="btnResetCloudUrl" title="คืนค่าลิงก์เริ่มต้นของหน่วยงาน" style="flex:none">↺ ใช้ลิงก์เริ่มต้น</button>
+        </div>
+        <div class="cloud-url-hint">✓ ตั้งค่าลิงก์ Google Sheets ของหน่วยงานไว้แล้วอัตโนมัติ — เครื่องใหม่กรอกเฉพาะรหัสลับ (API_KEY) ด้านล่างได้เลย (แก้ไขหรือกดคืนค่าเริ่มต้นได้ภายหลัง)</div>
       </label>
       <label class="full">
         <span>รหัสลับเชื่อมต่อ (API_KEY ที่ตั้งไว้ใน Apps Script)</span>
@@ -4546,6 +4551,8 @@ buildSupSheet();
 fillSup();
 
 /* ==================== CLOUD SYNC (GOOGLE SHEETS) ==================== */
+const DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycbxuZp85025lUntt49NhrJY4mVxMKA-KZja5rJnl_Hn047iAReGGaZamusPlzYHOVghe/exec";
+const CLOUD_NEED_KEY_MSG = "ตั้งค่าลิงก์ Google Sheets ของหน่วยงานไว้แล้ว — กรุณากรอกเฉพาะรหัสลับ (API_KEY) แล้วกด 'ทดสอบการเชื่อมต่อ' หรือ 'บันทึกการตั้งค่า'";
 const CLOUD_FORM_NAMES = {
   wl: "1. บันทึก Work load",
   wlb: "5. Work load 2 (ทีม 1-2)",
@@ -4564,14 +4571,15 @@ function getCloudCfg() {
   const remember = raw ? raw.remember !== false : true;
   const key = (localStorage.getItem(LS.cloudKey) || sessionStorage.getItem(LS.cloudKey) || "").trim();
   return {
-    url: String(raw?.url || "").trim(),
+    url: String(raw?.url || "").trim() || DEFAULT_CLOUD_URL,
     pdpaHidePatient: !!raw?.pdpaHidePatient,
     remember,
     key
   };
 }
 function saveCloudCfg(cfg) {
-  const clean = { url: String(cfg.url || "").trim(), pdpaHidePatient: !!cfg.pdpaHidePatient, remember: !!cfg.remember };
+  const url = String(cfg.url || "").trim() || DEFAULT_CLOUD_URL;
+  const clean = { url, pdpaHidePatient: !!cfg.pdpaHidePatient, remember: !!cfg.remember };
   const key = String(cfg.key || "").trim();
   try {
     if (clean.remember) {
@@ -4815,8 +4823,9 @@ async function cloudSaveCurrent(force = false) {
   if (!isCloudConfigured()) {
     loadCloudCfgToForm();
     setCloudTab("setup");
-    showCloudMsg("#cloudSetupMsg", "กรุณาตั้งค่า URL และรหัสลับเชื่อมต่อ Google Sheets ก่อนบันทึกขึ้นคลาวด์", "info");
+    showCloudMsg("#cloudSetupMsg", CLOUD_NEED_KEY_MSG, "info");
     if (!cloudDlg.open) cloudDlg.showModal();
+    $("#cloudKey").focus();
     return;
   }
   const btn1 = $("#btnCloudSave"), btn2 = $("#btnCloudSaveInDlg");
@@ -4864,7 +4873,7 @@ function renderCloudList() {
   const statsEl = $("#cloudStats");
   if (!isCloudConfigured()) {
     statsEl.style.display = "none";
-    listEl.innerHTML = `<div class="staff-empty">ยังไม่ได้เชื่อมต่อ Google Sheets — กดแท็บ <b>⚙ ตั้งค่า &amp; คู่มือเชื่อมต่อ</b> เพื่อตั้งค่าครั้งเดียว</div>`;
+    listEl.innerHTML = `<div class="staff-empty">ยังไม่ได้เชื่อมต่อ Google Sheets — กดแท็บ <b>⚙ ตั้งค่า &amp; คู่มือเชื่อมต่อ</b> เพื่อกรอกรหัสลับ (API_KEY)</div>`;
     return;
   }
   const fType = $("#cloudFilterType").value || "all";
@@ -4973,16 +4982,18 @@ $("#btnCloud").onclick = () => {
   showCloudMsg("#cloudSetupMsg", "");
   if (isCloudConfigured()) {
     setCloudTab("history");
-    cloudDlg.showModal();
+    if (!cloudDlg.open) cloudDlg.showModal();
     cloudLoadList(false);
   } else {
     setCloudTab("setup");
+    showCloudMsg("#cloudSetupMsg", CLOUD_NEED_KEY_MSG, "info");
     renderCloudList();
-    cloudDlg.showModal();
+    if (!cloudDlg.open) cloudDlg.showModal();
+    $("#cloudKey").focus();
   }
 };
 $("#cTabHistory").onclick = () => { setCloudTab("history"); if (isCloudConfigured() && !cloudItemsCache.length) cloudLoadList(false); else renderCloudList(); };
-$("#cTabSetup").onclick = () => { loadCloudCfgToForm(); setCloudTab("setup"); };
+$("#cTabSetup").onclick = () => { loadCloudCfgToForm(); setCloudTab("setup"); if (!isCloudConfigured()) $("#cloudKey").focus(); };
 $("#btnCloudClose").onclick = () => cloudDlg.close();
 $("#btnCloudRefresh").onclick = () => cloudLoadList(false);
 $("#cloudFilterType").onchange = renderCloudList;
@@ -4993,24 +5004,37 @@ $("#cloudList").addEventListener("click", (e) => {
   const delBtn = e.target.closest("[data-cloud-del]");
   if (delBtn) { cloudDeleteItem(delBtn.dataset.cloudDel); return; }
 });
+$("#btnResetCloudUrl").onclick = () => {
+  $("#cloudUrl").value = DEFAULT_CLOUD_URL;
+  showCloudMsg("#cloudSetupMsg", "✔ คืนค่า URL เริ่มต้นของหน่วยงานแล้ว — กด 'บันทึกการตั้งค่า' หรือ 'ทดสอบการเชื่อมต่อ' เพื่อยืนยัน", "info");
+};
 $("#btnToggleCloudKey").onclick = () => {
   const ip = $("#cloudKey");
   ip.type = ip.type === "password" ? "text" : "password";
   ip.focus();
 };
 $("#btnCloudCfgSave").onclick = () => {
+  const url = $("#cloudUrl").value.trim() || DEFAULT_CLOUD_URL;
+  $("#cloudUrl").value = url;
   const cfg = {
-    url: $("#cloudUrl").value.trim(),
+    url,
     key: $("#cloudKey").value.trim(),
     remember: $("#cloudRemember").checked,
     pdpaHidePatient: $("#cloudPdpa").checked
   };
   saveCloudCfg(cfg);
-  showCloudMsg("#cloudSetupMsg", "✔ บันทึกการตั้งค่าคลาวด์แล้ว — กด '✔ ทดสอบการเชื่อมต่อ' เพื่อยืนยัน", "ok");
+  if (!cfg.key) {
+    showCloudMsg("#cloudSetupMsg", "บันทึก URL แล้ว — กรุณากรอกรหัสลับเชื่อมต่อ (API_KEY) เพื่อเปิดใช้งานคลาวด์", "info");
+    $("#cloudKey").focus();
+  } else {
+    showCloudMsg("#cloudSetupMsg", "✔ บันทึกการตั้งค่าคลาวด์แล้ว — กด '✔ ทดสอบการเชื่อมต่อ' เพื่อยืนยัน", "ok");
+  }
 };
 $("#btnCloudTest").onclick = async () => {
+  const url = $("#cloudUrl").value.trim() || DEFAULT_CLOUD_URL;
+  $("#cloudUrl").value = url;
   const cfg = {
-    url: $("#cloudUrl").value.trim(),
+    url,
     key: $("#cloudKey").value.trim(),
     remember: $("#cloudRemember").checked,
     pdpaHidePatient: $("#cloudPdpa").checked
