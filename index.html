@@ -616,7 +616,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v6.4</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v6.5</span>
 </div>
 
 <div class="workspace">
@@ -2464,17 +2464,21 @@ function recalcWlb(kind = (activeTab === "wlb34" ? "wlb34" : "wlb")) {
         const isAssist = isAssistantPerson(curName, effPos);
         const isFixed = !isAssist && isFixedSupportPerson(curName, effPos);
         const tNum = teamNums[teamKey] || teamKey.slice(-1);
-        if (c.s + c.b) {
-          if (isFixed) {
-            if (!slot.manualOt) slot.ot = "350";
-            if (!slot.manualWl) slot.wl = "-";
-            if (!slot.manualAmt) {
-              const sumVal = Math.round((parseWlbMoney(slot.ot) + parseWlbMoney(slot.wl)) * 100) / 100;
-              slot.amount = fmtNum(sumVal);
-            }
-            hintTitle = `ทีม ${tNum} · ${effPos || "ผู้ช่วยเหลือคนไข้/พนักงานเปล"} (OT ${slot.ot || "350"} · ไม่มี work load · รวม ${slot.amount || "350"} บาท)`;
-          } else {
-            const baseMin = isAssist ? Number(settings.assistMinTotal ?? 400) : Number(settings.minTotal ?? 770);
+        const totalCases = c.s + c.b;
+        if (isFixed) {
+          if (!slot.manualOt) slot.ot = "350";
+          if (!slot.manualWl) slot.wl = "-";
+          if (!slot.manualAmt) {
+            const sumVal = Math.round((parseWlbMoney(slot.ot) + parseWlbMoney(slot.wl)) * 100) / 100;
+            slot.amount = fmtNum(sumVal);
+          }
+          hintTitle = totalCases > 0
+            ? `ทีม ${tNum} · ${effPos || "ผู้ช่วยเหลือคนไข้/พนักงานเปล"} (OT ${slot.ot || "350"} · ไม่มี work load · รวม ${slot.amount || "350"} บาท)`
+            : `ทีม ${tNum} · ${effPos || "ผู้ช่วยเหลือคนไข้/พนักงานเปล"} (0 เคส · คงที่ 350 บาท · ไม่มี work load · รวม ${slot.amount || "350"} บาท)`;
+        } else {
+          const baseMin = isAssist ? Number(settings.assistMinTotal ?? 400) : Number(settings.minTotal ?? 770);
+          const roleLabel = isAssist ? "ผู้ช่วยพยาบาล พกส." : "RN";
+          if (totalCases > 0) {
             const pay = isAssist
               ? calcPay(c, settings.assistRateSmall ?? 60, settings.assistRateBig ?? 125, baseMin)
               : calcPay(c, settings.rateSmall, settings.rateBig, baseMin);
@@ -2487,18 +2491,17 @@ function recalcWlb(kind = (activeTab === "wlb34" ? "wlb34" : "wlb")) {
                 : pay.final;
               slot.amount = fmtNum(sumVal);
             }
-            hintTitle = `ทีม ${tNum} · ${isAssist ? "ผู้ช่วยพยาบาล พกส." : "RN"} (เล็ก ${c.s} ใหญ่ ${c.b} = ${fmtNum(pay.raw)}${pay.floored ? "→ขั้นต่ำ " + fmtNum(pay.final) : ""} · OT ${fmtNum(baseMin)} + work load ${fmtNum(excess)} = ${fmtNum(pay.final)})`;
-          }
-        } else {
-          if (!slot.manualOt) slot.ot = "";
-          if (!slot.manualWl) slot.wl = "";
-          if (!slot.manualAmt) {
-            if ((slot.ot || "").trim() || (slot.wl || "").trim()) {
-              const sumVal = Math.round((parseWlbMoney(slot.ot) + parseWlbMoney(slot.wl)) * 100) / 100;
+            hintTitle = `ทีม ${tNum} · ${roleLabel} (เล็ก ${c.s} ใหญ่ ${c.b} = ${fmtNum(pay.raw)}${pay.floored ? "→ขั้นต่ำ " + fmtNum(pay.final) : ""} · OT ${fmtNum(baseMin)} + work load ${fmtNum(excess)} = ${fmtNum(pay.final)})`;
+          } else {
+            if (!slot.manualOt) slot.ot = fmtNum(baseMin);
+            if (!slot.manualWl) slot.wl = "0";
+            if (!slot.manualAmt) {
+              const sumVal = (slot.manualOt || slot.manualWl)
+                ? Math.round((parseWlbMoney(slot.ot) + parseWlbMoney(slot.wl)) * 100) / 100
+                : baseMin;
               slot.amount = fmtNum(sumVal);
-            } else {
-              slot.amount = "";
             }
+            hintTitle = `ทีม ${tNum} · ${roleLabel} (0 เคส · ค่าตอบแทนขั้นต่ำ OT ${fmtNum(baseMin)} บาท)`;
           }
         }
       } else {
