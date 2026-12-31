@@ -616,7 +616,7 @@
   <button class="btn primary" id="btnPrint">🖨 พิมพ์</button>
   <button class="btn" id="btnLock" title="ล็อกหน้าจอและออกจากระบบ">🔒 ล็อก</button>
   <span class="status" id="status"></span>
-  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v6.5</span>
+  <span class="ver" title="เวอร์ชันโปรแกรมปัจจุบัน">v6.6</span>
 </div>
 
 <div class="workspace">
@@ -4758,6 +4758,84 @@ function activeRecRef(tab = activeTab) {
   if (tab === "sup") return currentSup;
   return current;
 }
+function tabRecordsMap(tab = activeTab) {
+  if (tab === "wl") return records;
+  if (tab === "wlb") return wlbRecords;
+  if (tab === "wlb34") return wlb34Records;
+  if (tab === "wl2") return wl2Records;
+  if (tab === "memo") return memoRecords;
+  if (tab === "memo2") return memo2Records;
+  if (tab === "sup") return supRecords;
+  return records;
+}
+function cloudSigOf(tab = activeTab, rec = activeRecRef(tab)) {
+  if (!rec) return `${tab}||`;
+  if (tab === "wl" || tab === "wlb" || tab === "wlb34") {
+    const h = rec.header || {};
+    const day = String(h.day || "").trim();
+    const month = String(h.month || "").trim();
+    const year = String(h.year || "").trim();
+    const shift = String(h.shift || "").trim();
+    return `${tab}|${day}|${month}|${year}|${shift}`;
+  }
+  if (tab === "wl2") {
+    return `${tab}|${String(rec.date || "").trim()}|`;
+  }
+  if (tab === "memo" || tab === "memo2") {
+    const dateText = String(rec.date || "").trim();
+    const firstShift = String((rec.rows || []).find((r) => (r && r.shift || "").trim())?.shift || "").trim();
+    return `${tab}|${dateText}|${firstShift}`;
+  }
+  if (tab === "sup") {
+    const firstDate = String((rec.rows || []).find((r) => (r && r.date || "").trim())?.date || "").trim();
+    return `${tab}|${firstDate}|`;
+  }
+  return `${tab}||`;
+}
+function cloudShiftLabel(tab = activeTab, rec = activeRecRef(tab)) {
+  if (!rec) return "รายการใหม่";
+  if (tab === "wl" || tab === "wlb" || tab === "wlb34") {
+    const h = rec.header || {};
+    const shift = String(h.shift || "").trim();
+    const dateText = [h.day, h.month, h.year].map((x) => String(x || "").trim()).filter(Boolean).join(" ");
+    if (shift) return `เวร ${shift}`;
+    if (dateText) return `วันที่ ${dateText}`;
+    return "รายการใหม่";
+  }
+  if (tab === "memo" || tab === "memo2") {
+    const firstShift = String((rec.rows || []).find((r) => (r && r.shift || "").trim())?.shift || "").trim();
+    if (firstShift) return `เวร ${firstShift}`;
+    const dateText = String(rec.date || "").trim();
+    return dateText ? `วันที่ ${dateText}` : "รายการใหม่";
+  }
+  const dateText = tab === "sup"
+    ? String((rec.rows || []).find((r) => (r && r.date || "").trim())?.date || "").trim()
+    : String(rec.date || "").trim();
+  return dateText ? `วันที่ ${dateText}` : "รายการใหม่";
+}
+function forkRecordForCloud(tab = activeTab, rec = activeRecRef(tab)) {
+  if (!rec) return rec;
+  const map = tabRecordsMap(tab);
+  const oldId = rec.id;
+  if (oldId && map && map[oldId] === rec) {
+    map[oldId] = JSON.parse(JSON.stringify(rec));
+  }
+  rec.id = uid();
+  delete rec._cloudUpdatedAt;
+  delete rec._cloudSig;
+  rec.updatedAt = Date.now();
+  saveNow();
+  return rec;
+}
+function maybeForkIfShiftChanged(tab = activeTab, rec = activeRecRef(tab)) {
+  if (!rec) return { forked: false, shiftLabel: "" };
+  const curSig = cloudSigOf(tab, rec);
+  if ((rec._cloudUpdatedAt || rec._cloudSig) && rec._cloudSig && curSig !== rec._cloudSig) {
+    forkRecordForCloud(tab, rec);
+    return { forked: true, shiftLabel: cloudShiftLabel(tab, rec) };
+  }
+  return { forked: false, shiftLabel: "" };
+}
 function buildCloudSaveData(tab = activeTab) {
   const cfg = getCloudCfg();
   const hidePii = !!cfg.pdpaHidePatient;
@@ -4929,18 +5007,25 @@ async function cloudSaveCurrent(force = false) {
   if (cloudDlg.open) showCloudMsg("#cloudMsg", "⏳ กำลังบันทึกใบปัจจุบันขึ้น Google Sheets...", "info");
   try {
     const rec = activeRecRef(activeTab);
+    const forkInfo = maybeForkIfShiftChanged(activeTab, rec);
+    if (forkInfo.forked) {
+      const forkMsg = `☁ ตรวจพบวันที่/เวรเปลี่ยน — บันทึกเป็นรายการใหม่ (${forkInfo.shiftLabel}) ไม่ทับเวรเดิม`;
+      setStatus(forkMsg);
+      if (cloudDlg.open) showCloudMsg("#cloudMsg", forkMsg, "info");
+    }
     const data = buildCloudSaveData(activeTab);
     data.force = !!force;
     const res = await cloudCall(data);
     if (res.conflict) {
-      const okOver = confirm(`⚠ ${res.error}\n\nกด "ตกลง" เพื่อบันทึกทับข้อมูลบน Google Sheets\nหรือกด "ยกเลิก" เพื่อเปิดดูข้อมูลล่าสุดบนคลาวด์ก่อน`);
-      if (okOver) {
+      const okFork = confirm(`⚠ ${res.error}\n\nกด "ตกลง" เพื่อบันทึกเป็นรายการใหม่แยกต่างหาก (ไม่ทับข้อมูลเดิมบนคลาวด์)\nหรือกด "ยกเลิก" เพื่อยกเลิกการบันทึก`);
+      if (okFork) {
+        forkRecordForCloud(activeTab, rec);
         if (btn1) btn1.disabled = false;
         if (btn2) btn2.disabled = false;
-        return cloudSaveCurrent(true);
+        return cloudSaveCurrent(false);
       }
-      setStatus("ยกเลิกการบันทึกทับ");
-      if (cloudDlg.open) showCloudMsg("#cloudMsg", "ยกเลิกการบันทึกทับ — กด 'โหลดรายการล่าสุด' เพื่อดูข้อมูลจากเครื่องอื่น", "info");
+      setStatus("ยกเลิกการบันทึก — ไม่ทับข้อมูลเดิมบนคลาวด์");
+      if (cloudDlg.open) showCloudMsg("#cloudMsg", "ยกเลิกการบันทึก — กด 'โหลดรายการล่าสุด' เพื่อดูข้อมูลจากเครื่องอื่น", "info");
       return;
     }
     if (!res.ok) {
@@ -4954,8 +5039,9 @@ async function cloudSaveCurrent(force = false) {
       throw new Error(errText);
     }
     rec._cloudUpdatedAt = Number(res.updatedAt || Date.now());
+    rec._cloudSig = cloudSigOf(activeTab, rec);
     saveNow();
-    const okMsg = `✔ บันทึกขึ้น Google Sheets แล้ว (${res.updatedText || ""}` + (res.caseCount ? ` · ${res.caseCount} เคส` : "") + ")";
+    const okMsg = (forkInfo.forked ? `✔ บันทึกเป็นรายการใหม่ (${forkInfo.shiftLabel}) แล้ว (` : `✔ บันทึกขึ้น Google Sheets แล้ว (`) + `${res.updatedText || ""}` + (res.caseCount ? ` · ${res.caseCount} เคส` : "") + ")";
     setStatus("☁ " + okMsg);
     if (cloudDlg.open) {
       showCloudMsg("#cloudMsg", okMsg, "ok");
@@ -5059,6 +5145,7 @@ async function cloudOpenItem(id) {
     const ft = res.formType || res.payload.type || "wl";
     const rec = res.payload;
     rec._cloudUpdatedAt = Number(res.updatedAt || Date.now());
+    rec._cloudSig = cloudSigOf(ft, rec);
     if (ft === "wlb34") { switchTab("wlb34"); openWlb34Record(rec); }
     else if (ft === "wlb") { switchTab("wlb"); openWlbRecord(rec); }
     else if (ft === "wl2") { switchTab("wl2"); openWl2(rec); }
@@ -5066,6 +5153,12 @@ async function cloudOpenItem(id) {
     else if (ft === "memo2") { switchTab("memo2"); openMemo2(rec); }
     else if (ft === "sup") { switchTab("sup"); openSup(rec); }
     else { switchTab("wl"); openRecord(rec); }
+    const openedRec = activeRecRef(ft);
+    if (openedRec) {
+      openedRec._cloudUpdatedAt = Number(res.updatedAt || Date.now());
+      openedRec._cloudSig = cloudSigOf(ft, openedRec);
+      saveNow();
+    }
     cloudDlg.close();
     setStatus(`☁ เปิดข้อมูลจาก Google Sheets (${CLOUD_FORM_NAMES[ft] || ft}) เรียบร้อยแล้ว`);
   } catch (err) {
@@ -5189,6 +5282,12 @@ $("#cloudKeyForm").addEventListener("submit", async (e) => {
     }
 
     const rec = activeRecRef(activeTab);
+    const forkInfo = maybeForkIfShiftChanged(activeTab, rec);
+    if (forkInfo.forked) {
+      const forkMsg = `☁ ตรวจพบวันที่/เวรเปลี่ยน — บันทึกเป็นรายการใหม่ (${forkInfo.shiftLabel}) ไม่ทับเวรเดิม`;
+      setStatus(forkMsg);
+      showCloudMsg("#cloudKeyMsg", forkMsg, "info");
+    }
     const data = buildCloudSaveData(activeTab);
     data.force = false;
     const res = await cloudCall(data, candidateCfg);
@@ -5206,18 +5305,20 @@ $("#cloudKeyForm").addEventListener("submit", async (e) => {
     if (cloudKeyDlg.open) cloudKeyDlg.close();
 
     if (res.conflict) {
-      const okOver = confirm(`⚠ ${res.error}\n\nกด "ตกลง" เพื่อบันทึกทับข้อมูลบน Google Sheets\nหรือกด "ยกเลิก" เพื่อเปิดดูข้อมูลล่าสุดบนคลาวด์ก่อน`);
-      if (okOver) {
-        await cloudSaveCurrent(true);
+      const okFork = confirm(`⚠ ${res.error}\n\nกด "ตกลง" เพื่อบันทึกเป็นรายการใหม่แยกต่างหาก (ไม่ทับข้อมูลเดิมบนคลาวด์)\nหรือกด "ยกเลิก" เพื่อยกเลิกการบันทึก`);
+      if (okFork) {
+        forkRecordForCloud(activeTab, rec);
+        await cloudSaveCurrent(false);
       } else {
-        setStatus("ยกเลิกการบันทึกทับ");
+        setStatus("ยกเลิกการบันทึก — ไม่ทับข้อมูลเดิมบนคลาวด์");
       }
       return;
     }
 
     rec._cloudUpdatedAt = Number(res.updatedAt || Date.now());
+    rec._cloudSig = cloudSigOf(activeTab, rec);
     saveNow();
-    const okMsg = `✔ บันทึกขึ้น Google Sheets แล้ว (${res.updatedText || ""}` + (res.caseCount ? ` · ${res.caseCount} เคส` : "") + ")";
+    const okMsg = (forkInfo.forked ? `✔ บันทึกเป็นรายการใหม่ (${forkInfo.shiftLabel}) แล้ว (` : `✔ บันทึกขึ้น Google Sheets แล้ว (`) + `${res.updatedText || ""}` + (res.caseCount ? ` · ${res.caseCount} เคส` : "") + ")";
     setStatus("☁ " + okMsg);
   } catch (err) {
     if (mySeq !== quickKeyReqSeq) return;
